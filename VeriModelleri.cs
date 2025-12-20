@@ -1,0 +1,100 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace EVYELI4TARAFADA
+{
+    public enum EvyeTipi
+    {
+        Radiuslu,
+        Kose45,
+        Duz
+    }
+
+    public class TasBilgisi
+    {
+        public double En { get; set; }
+        public double Boy { get; set; }
+        public double Kalinlik { get; set; } // Nominal (Örn: 20)
+        public double GercekKalinlik { get; set; } // Ölçülen (Örn: 19.5) - Damar takibi için
+        public double GuvenlikMesafesi { get; set; } // 45 Derece Kesimler için Yüksek Güvenlik
+        public double TesterePayi { get; set; }
+        public double TablaReferansMesafesi { get; set; }
+        public double DalmaMiktari { get; set; }
+        public double CitaGenisligi { get; set; } // Damar Takibi Çıta Genişliği
+
+        public List<EvyeBilgisi> Evyeler { get; set; } = new List<EvyeBilgisi>();
+    }
+
+    public class EvyeBilgisi
+    {
+        public EvyeTipi Tip { get; set; }
+        public double BaslangicX { get; set; }
+        public double BaslangicY { get; set; }
+        public double En { get; set; }
+        public double Boy { get; set; }
+        public double KoseRadiusu { get; set; }
+        public double FrezeCapi { get; set; }
+
+        // Çökertme (Flush Mount)
+        public double CokertmeGenisligi { get; set; }
+        public double CokertmeDerinligi { get; set; }
+    }
+
+    public class MakineAyarlari
+    {
+        public double TestereCapi { get; set; }
+        public double IlerlemeHizi { get; set; }
+        public double DalmaHizi { get; set; }
+        public double DevirHizi { get; set; }
+        public double PivotMesafesi { get; set; }
+        public double KesimAcisi { get; set; } = 45.0;
+
+        public double GuvenlikMesafesi { get; set; } = 50.0; // 45'lik işler için
+        public double DuzKesimGuvenlikMesafesi { get; set; } = 20.0; // Düz işler ve Freze için (Daha alçak)
+
+        public double EvyeIcOfset { get; set; } = 0; // Kullanıcı tanımlı iç ofset
+        public bool FrezeModuAktif { get; set; } = true;
+        public double TezgahCitaBoslugu { get; set; } = 3.0; // Çıta ile tezgah arası boşluk
+
+        // Varsayılan dalma miktarı ayarı (Opsiyonel)
+        public double DalmaMiktari { get; set; } = 2.0;
+
+        public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
+        public FrezeAyarlari Freze { get; set; } = new FrezeAyarlari();
+    }
+
+    public class FrezeAyarlari
+    {
+        public string AktifEtmeKodu { get; set; } = "M50";
+        public string PasifEtmeKodu { get; set; } = "M51";
+        public double X_Ofseti { get; set; }
+        public double Y_Ofseti { get; set; }
+        public double Z_Ofseti { get; set; }
+        public double Cap { get; set; }
+    }
+
+    public class Toleranslar
+    {
+        public double On_Z_Farki { get; set; } = 0;
+        public double On_Kaciklik_Farki { get; set; } = 0;
+        public double Sag_Z_Farki { get; set; } = 0;
+        public double Sag_Kaciklik_Farki { get; set; } = 0;
+        public double Arka_Z_Farki { get; set; } = 0;
+        public double Arka_Kaciklik_Farki { get; set; } = 0;
+        public double Sol_Z_Farki { get; set; } = 0;
+        public double Sol_Kaciklik_Farki { get; set; } = 0;
+    }
+
+    public class KesimPlani
+    {
+        public bool Kenar1_45Derece { get; set; }
+        public bool Kenar2_45Derece { get; set; }
+        public bool Kenar3_45Derece { get; set; }
+        public bool Kenar4_45Derece { get; set; }
+
+        public bool Kenar1_Cita { get; set; } // Sol
+        public bool Kenar2_Cita { get; set; } // Ön
+        public bool Kenar3_Cita { get; set; } // Sağ
+        public bool Kenar4_Cita { get; set; } // Arka
+    }
+}
