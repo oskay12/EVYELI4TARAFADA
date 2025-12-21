@@ -49,6 +49,13 @@ namespace EVYELI4TARAFADA
         public double PivotMesafesi { get; set; }
         public double KesimAcisi { get; set; } = 45.0;
 
+        // --- MOTOR / PNÖMATİK YAPILANDIRMASI ---
+        public bool MotorluAciEkseni { get; set; } = false; // True: Servo A, False: Pnömatik Valf
+
+        // Pnömatik ayarlarını ayrı bir sınıfta topladık
+        public PnomatikAyarlari Pnomatik { get; set; } = new PnomatikAyarlari();
+        // ----------------------------------------
+
         public double GuvenlikMesafesi { get; set; } = 50.0; // 45'lik işler için
         public double DuzKesimGuvenlikMesafesi { get; set; } = 20.0; // Düz işler ve Freze için (Daha alçak)
 
@@ -61,6 +68,19 @@ namespace EVYELI4TARAFADA
 
         public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
         public FrezeAyarlari Freze { get; set; } = new FrezeAyarlari();
+    }
+
+    // YENİ EKLENEN SINIF: Parametrik M Kodları
+    public class PnomatikAyarlari
+    {
+        public double BeklemeSuresi { get; set; } = 2.0; // Saniye
+
+        // Varsayılan değerler senin makinenin kodları (M61->M60 ve M62->M63)
+        public string Kod_Yatir_Tetik { get; set; } = "M61";
+        public string Kod_Yatir_Islem { get; set; } = "M60";
+
+        public string Kod_Kaldir_Tetik { get; set; } = "M62";
+        public string Kod_Kaldir_Islem { get; set; } = "M63";
     }
 
     public class FrezeAyarlari
