@@ -69,6 +69,7 @@ namespace EVYELI4TARAFADA
         // Programı bitir
         public void Bitir()
         {
+            _kodlar.AppendLine("G0X0Y0C0A0");
             _kodlar.AppendLine("M5");  // Motor durdur
             _kodlar.AppendLine("M30"); // Program sonu ve başa dön
         }

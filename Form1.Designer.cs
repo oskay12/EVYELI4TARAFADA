@@ -83,6 +83,7 @@
             label5 = new Label();
             icoff = new TextBox();
             panel2 = new Panel();
+            label18 = new Label();
             label17 = new Label();
             realstone = new TextBox();
             label27 = new Label();
@@ -91,12 +92,11 @@
             label3 = new Label();
             label4 = new Label();
             tasKalinligi = new TextBox();
-            label8 = new Label();
             button7 = new Button();
             button6 = new Button();
             button5 = new Button();
             button4 = new Button();
-            label18 = new Label();
+            label8 = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             panel1.SuspendLayout();
             panel9.SuspendLayout();
@@ -613,6 +613,7 @@
             // panel2
             // 
             panel2.BackColor = Color.CadetBlue;
+            panel2.Controls.Add(label8);
             panel2.Controls.Add(label18);
             panel2.Controls.Add(label17);
             panel2.Controls.Add(realstone);
@@ -622,12 +623,22 @@
             panel2.Controls.Add(label3);
             panel2.Controls.Add(label4);
             panel2.Controls.Add(tasKalinligi);
-            panel2.Controls.Add(label8);
             panel2.Controls.Add(testerePayi);
             panel2.Location = new Point(10, 42);
             panel2.Name = "panel2";
             panel2.Size = new Size(285, 248);
             panel2.TabIndex = 203;
+            // 
+            // label18
+            // 
+            label18.AutoSize = true;
+            label18.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold, GraphicsUnit.Point);
+            label18.ForeColor = Color.Gainsboro;
+            label18.Location = new Point(15, 224);
+            label18.Name = "label18";
+            label18.Size = new Size(252, 13);
+            label18.TabIndex = 153;
+            label18.Text = "(BOŞ BIRAKILIRSA 3.5MM KABUL EDİLİR)";
             // 
             // label17
             // 
@@ -707,17 +718,6 @@
             tasKalinligi.Size = new Size(100, 35);
             tasKalinligi.TabIndex = 136;
             // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.Font = new Font("Microsoft Sans Serif", 14.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label8.ForeColor = Color.White;
-            label8.Location = new Point(0, 98);
-            label8.Name = "label8";
-            label8.Size = new Size(139, 24);
-            label8.TabIndex = 116;
-            label8.Text = "Z Ayar Değeri";
-            // 
             // button7
             // 
             button7.BackColor = Color.CadetBlue;
@@ -771,16 +771,16 @@
             button4.UseVisualStyleBackColor = false;
             button4.Click += button4_Click;
             // 
-            // label18
+            // label8
             // 
-            label18.AutoSize = true;
-            label18.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold, GraphicsUnit.Point);
-            label18.ForeColor = Color.Gainsboro;
-            label18.Location = new Point(15, 224);
-            label18.Name = "label18";
-            label18.Size = new Size(252, 13);
-            label18.TabIndex = 153;
-            label18.Text = "(BOŞ BIRAKILIRSA 3.5MM KABUL EDİLİR)";
+            label8.AutoSize = true;
+            label8.Font = new Font("Microsoft Sans Serif", 14.25F, FontStyle.Bold, GraphicsUnit.Point);
+            label8.ForeColor = Color.White;
+            label8.Location = new Point(0, 98);
+            label8.Name = "label8";
+            label8.Size = new Size(132, 24);
+            label8.TabIndex = 154;
+            label8.Text = "Z MESAFESİ";
             // 
             // Form1
             // 
@@ -913,15 +913,15 @@
         private Label label3;
         private Label label4;
         private TextBox tasKalinligi;
-        private Label label8;
         private Button button7;
         private Button button6;
         private Button button5;
         private Button button4;
-        private TextBox realstone;
-        private Label label27;
         private TextBox txtCitaGenislik;
         private Label label17;
         private Label label18;
+        private TextBox realstone;
+        private Label label27;
+        private Label label8;
     }
 }

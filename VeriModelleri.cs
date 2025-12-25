@@ -13,8 +13,7 @@ namespace EVYELI4TARAFADA
     public class TasBilgisi
     {
         public double En { get; set; }
-        public double Boy { get; set; }
-        public double Kalinlik { get; set; } // Nominal (Örn: 20)
+        public double Boy { get; set; } 
         public double GercekKalinlik { get; set; } // Ölçülen (Örn: 19.5) - Damar takibi için
         public double GuvenlikMesafesi { get; set; } // 45 Derece Kesimler için Yüksek Güvenlik
         public double TesterePayi { get; set; }
@@ -47,6 +46,8 @@ namespace EVYELI4TARAFADA
         public double DalmaHizi { get; set; }
         public double DevirHizi { get; set; }
         public double PivotMesafesi { get; set; }
+
+      
         public double KesimAcisi { get; set; } = 45.0;
 
         // --- MOTOR / PNÖMATİK YAPILANDIRMASI ---
@@ -62,6 +63,8 @@ namespace EVYELI4TARAFADA
         public double EvyeIcOfset { get; set; } = 0; // Kullanıcı tanımlı iç ofset
         public bool FrezeModuAktif { get; set; } = true;
         public double TezgahCitaBoslugu { get; set; } = 3.0; // Çıta ile tezgah arası boşluk
+
+        public double YatayKesimYaklasmaMesafesi { get; set; } = 10.0;
 
         // Varsayılan dalma miktarı ayarı (Opsiyonel)
         public double DalmaMiktari { get; set; } = 2.0;

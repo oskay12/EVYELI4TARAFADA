@@ -185,13 +185,12 @@ namespace EVYELI4TARAFADA
         {
             TasBilgisi t = new TasBilgisi();
             t.En = SayiAl(tasEnA.Text, "Taþ Eni");
-            t.Boy = SayiAl(tasBoyB.Text, "Taþ Boyu");
-            t.Kalinlik = SayiAl(tasKalinligi.Text, "Tabla Sýfýrý");
+            t.Boy = SayiAl(tasBoyB.Text, "Taþ Boyu"); 
 
             double pay = SayiAl(testerePayi.Text, "Testere Payý");
             t.TesterePayi = (pay == 0) ? 3.5 : pay; 
 
-            double zRef = SayiAl(tasKalinligi.Text, "Z Referans (180)");
+            double zRef = SayiAl(tasKalinligi.Text, "Z Referans");
             t.TablaReferansMesafesi = (zRef == 0) ? 40 : zRef;
 
             t.DalmaMiktari = _ayarlar.DalmaMiktari;

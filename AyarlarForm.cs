@@ -13,7 +13,7 @@ namespace EVYELI4TARAFADA
         // 1. Genel
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
         private TextBox txtDuzGuvenlik;
-        private TextBox txtCitaBoslugu, txtTahtayaDaldir;
+        private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatayKesimYaklasmaMesafesi;
 
         // 2. Kafa / Pnömatik
         private CheckBox chkMotorlu;
@@ -54,6 +54,7 @@ namespace EVYELI4TARAFADA
             txtPivot.Text = _ayarlar.PivotMesafesi.ToString();
             txtCitaBoslugu.Text = _ayarlar.TezgahCitaBoslugu.ToString();
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
+            txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
             txtDevir.Text = _ayarlar.DevirHizi.ToString();
             txtIlerleme.Text = _ayarlar.IlerlemeHizi.ToString();
             txtDalma.Text = _ayarlar.DalmaHizi.ToString();
@@ -109,6 +110,7 @@ namespace EVYELI4TARAFADA
             _ayarlar.EvyeIcOfset = Oku(txtIcOfset);
             _ayarlar.TezgahCitaBoslugu = Oku(txtCitaBoslugu);
             _ayarlar.DalmaMiktari = Oku(txtTahtayaDaldir);
+            _ayarlar.YatayKesimYaklasmaMesafesi = Oku(txtYatayKesimYaklasmaMesafesi);
 
             double aci = Oku(txtKesimAcisi);
             _ayarlar.KesimAcisi = (aci > 0 && aci <= 90) ? aci : 45.0;
@@ -216,12 +218,13 @@ namespace EVYELI4TARAFADA
             AddLabelText(tabGenel, "Varsayılan Dalma (Z F):", ref txtDalma, 260);
             AddLabelText(tabGenel, "Bukmec Ara Toleransı:", ref txtCitaBoslugu, 300);
             AddLabelText(tabGenel, "Tahtaya Daldır (mm):", ref txtTahtayaDaldir, 340);
+            AddLabelText(tabGenel, "Açılı Kesim Dalma Mesafesi(mm):", ref txtYatayKesimYaklasmaMesafesi, 380);
 
             // Pivot Hesaplayıcı
             GroupBox grpCalib = new GroupBox
             {
                 Text = "Pivot Hesaplayıcı",
-                Top = 380,
+                Top = 420,
                 Left = 15,
                 Width = 480,
                 Height = 100,
@@ -248,7 +251,7 @@ namespace EVYELI4TARAFADA
             GroupBox grpOfset = new GroupBox
             {
                 Text = "Evye İç Ofset Ayarı",
-                Top = 490,
+                Top = 530,
                 Left = 15,
                 Width = 480,
                 Height = 100,
@@ -300,14 +303,14 @@ namespace EVYELI4TARAFADA
 
             // --- TAB 4: KALİBRASYON ---
             TabPage tabTol = new TabPage("Kalibrasyon");
-            AddLabelText(tabTol, "ÖN - Z Farkı:", ref txtOnZ, 20);
-            AddLabelText(tabTol, "ÖN - Kaçıklık Farkı:", ref txtOnKacik, 50);
-            AddLabelText(tabTol, "ARKA - Z Farkı:", ref txtArkaZ, 100);
-            AddLabelText(tabTol, "ARKA - Kaçıklık Farkı:", ref txtArkaKacik, 130);
-            AddLabelText(tabTol, "SAĞ - Z Farkı:", ref txtSagZ, 180);
-            AddLabelText(tabTol, "SAĞ - Kaçıklık Farkı:", ref txtSagKacik, 210);
-            AddLabelText(tabTol, "SOL - Z Farkı:", ref txtSolZ, 260);
-            AddLabelText(tabTol, "SOL - Kaçıklık Farkı:", ref txtSolKacik, 290);
+            AddLabelText(tabTol, "ÖN 0° - Z Farkı:", ref txtOnZ, 20);
+            AddLabelText(tabTol, "ÖN 0° - Kaçıklık Farkı:", ref txtOnKacik, 50);
+            AddLabelText(tabTol, "ARKA 180° - Z Farkı:", ref txtArkaZ, 100);
+            AddLabelText(tabTol, "ARKA 180° - Kaçıklık Farkı:", ref txtArkaKacik, 130);
+            AddLabelText(tabTol, "SAĞ 90° - Z Farkı:", ref txtSagZ, 180);
+            AddLabelText(tabTol, "SAĞ 90° - Kaçıklık Farkı:", ref txtSagKacik, 210);
+            AddLabelText(tabTol, "SOL -90° - Z Farkı:", ref txtSolZ, 260);
+            AddLabelText(tabTol, "SOL -90° - Kaçıklık Farkı:", ref txtSolKacik, 290);
             tabs.TabPages.Add(tabTol);
 
             Button btnKaydet = new Button { Text = "KAYDET", Top = 660, Left = 200, Width = 120, Height = 40, BackColor = Color.Green, ForeColor = Color.White };
