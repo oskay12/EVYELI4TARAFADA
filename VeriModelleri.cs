@@ -13,7 +13,7 @@ namespace EVYELI4TARAFADA
     public class TasBilgisi
     {
         public double En { get; set; }
-        public double Boy { get; set; } 
+        public double Boy { get; set; }
         public double GercekKalinlik { get; set; } // Ölçülen (Örn: 19.5) - Damar takibi için
         public double GuvenlikMesafesi { get; set; } // 45 Derece Kesimler için Yüksek Güvenlik
         public double TesterePayi { get; set; }
@@ -47,8 +47,13 @@ namespace EVYELI4TARAFADA
         public double DevirHizi { get; set; }
         public double PivotMesafesi { get; set; }
 
-      
         public double KesimAcisi { get; set; } = 45.0;
+
+        // --- YENİ EKLENEN KRİTİK ÖZELLİK ---
+        // Eğer bu değer > 0 ise, kinematik hesapla bulunan Z yerine
+        // direkt olarak kullanıcının sahada tespit ettiği bu Z derinliği kullanılır.
+        public double ManuelYatikZ { get; set; } = 0;
+        // -----------------------------------
 
         // --- MOTOR / PNÖMATİK YAPILANDIRMASI ---
         public bool MotorluAciEkseni { get; set; } = false; // True: Servo A, False: Pnömatik Valf
@@ -73,7 +78,6 @@ namespace EVYELI4TARAFADA
         public FrezeAyarlari Freze { get; set; } = new FrezeAyarlari();
     }
 
-    // YENİ EKLENEN SINIF: Parametrik M Kodları
     public class PnomatikAyarlari
     {
         public double BeklemeSuresi { get; set; } = 2.0; // Saniye

@@ -15,6 +15,10 @@ namespace EVYELI4TARAFADA
         private TextBox txtDuzGuvenlik;
         private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatayKesimYaklasmaMesafesi;
 
+        // Manuel Z ve Bilgi Labelı
+        private TextBox txtManuelYatikZ;
+        private Label lblCanliTeorikZ;
+
         // 2. Kafa / Pnömatik
         private CheckBox chkMotorlu;
         private GroupBox grpPnomatik;
@@ -22,7 +26,7 @@ namespace EVYELI4TARAFADA
         private TextBox txtKodYatirTetik, txtKodYatirIslem;
         private TextBox txtKodKaldirTetik, txtKodKaldirIslem;
 
-        // 3. Freze (Checkbox YOK, sadece değerler)
+        // 3. Freze
         private TextBox txtFrezeX, txtFrezeY, txtFrezeZ, txtFrezeCap, txtFrezeAktif, txtFrezePasif;
 
         // 4. Toleranslar
@@ -35,26 +39,100 @@ namespace EVYELI4TARAFADA
 
         public AyarlarForm()
         {
-            // Ayarları yükle
             _ayarlar = AyarYoneticisi.Yukle();
 
-            // Null kontrolü
             if (_ayarlar == null) _ayarlar = new MakineAyarlari();
             if (_ayarlar.Freze == null) _ayarlar.Freze = new FrezeAyarlari();
             if (_ayarlar.Kalibrasyon == null) _ayarlar.Kalibrasyon = new Toleranslar();
             if (_ayarlar.Pnomatik == null) _ayarlar.Pnomatik = new PnomatikAyarlari();
 
-            InitializeUI();
-            VerileriYukle();
+            InitializeUI(); // Önce arayüzü çiz
+            VerileriYukle(); // Sonra verileri doldur
+
+            // Tüm kutular dolduktan sonra ilk hesaplamayı yap
+            GuncelTeorikZyiHesaplaVeGoster();
+        }
+
+        // --- BURASI KRİTİK: GÜVENLİ HESAPLAMA METODU ---
+        private void GuncelTeorikZyiHesaplaVeGoster()
+        {
+            // EN ÖNEMLİ KISIM: Eğer formdaki herhangi bir eleman henüz çizilmediyse (null ise) işlemi durdur.
+            // Bu satır o hatayı %100 engeller.
+            if (lblCanliTeorikZ == null || txtCalibZ_Dik == null || txtCalibZ_Yatik == null ||
+                txtPivot == null || txtKesimAcisi == null || txtCalibCap == null || txtManuelYatikZ == null)
+                return;
+
+            try
+            {
+                double OkuGuvenli(TextBox t)
+                {
+                    if (string.IsNullOrWhiteSpace(t.Text)) return 0;
+                    return double.TryParse(t.Text, out double v) ? v : 0;
+                }
+
+                // 1. Z-Dik girilmediyse hesaplama yapma
+                double zDikReferans = OkuGuvenli(txtCalibZ_Dik);
+                if (zDikReferans == 0 && string.IsNullOrWhiteSpace(txtCalibZ_Dik.Text)) // Kutu boşsa veya 0 ise
+                {
+                    lblCanliTeorikZ.Text = "Hesaplama için Z-Dik giriniz...";
+                    lblCanliTeorikZ.ForeColor = Color.Gray;
+                    return;
+                }
+
+                double pivot = OkuGuvenli(txtPivot);
+                double aci = OkuGuvenli(txtKesimAcisi);
+                if (aci <= 0) aci = 45.0;
+
+                double zYatikKutu = OkuGuvenli(txtCalibZ_Yatik);
+                int yon = (zYatikKutu >= zDikReferans) ? 1 : -1;
+
+                double capInput = OkuGuvenli(txtCalibCap);
+                double ayarCapi = (_ayarlar != null) ? _ayarlar.TestereCapi : 350;
+                double cap = (capInput > 0) ? capInput : ayarCapi;
+
+                double R = cap / 2.0;
+                double L = pivot + R;
+
+                double aciRadyan = aci * (Math.PI / 180.0);
+                double deltaZ = L * (1.0 - Math.Cos(aciRadyan));
+
+                double sonucZ = zDikReferans + (deltaZ * yon);
+
+                lblCanliTeorikZ.Text = $"Tahmini Koordinat (Z): {sonucZ:F3}";
+
+                double manuelZ = OkuGuvenli(txtManuelYatikZ);
+                if (manuelZ > 0)
+                {
+                    double fark = Math.Abs(sonucZ - manuelZ);
+                    if (fark > 0.1)
+                        lblCanliTeorikZ.ForeColor = Color.Red;
+                    else
+                        lblCanliTeorikZ.ForeColor = Color.Green;
+                }
+                else
+                {
+                    lblCanliTeorikZ.ForeColor = Color.Blue;
+                }
+            }
+            catch
+            {
+                lblCanliTeorikZ.Text = "---";
+            }
+        }
+
+        private void Input_TextChanged(object sender, EventArgs e)
+        {
+            GuncelTeorikZyiHesaplaVeGoster();
         }
 
         private void VerileriYukle()
         {
-            // --- GENEL ---
             txtPivot.Text = _ayarlar.PivotMesafesi.ToString();
             txtCitaBoslugu.Text = _ayarlar.TezgahCitaBoslugu.ToString();
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
             txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
+            txtManuelYatikZ.Text = _ayarlar.ManuelYatikZ.ToString();
+
             txtDevir.Text = _ayarlar.DevirHizi.ToString();
             txtIlerleme.Text = _ayarlar.IlerlemeHizi.ToString();
             txtDalma.Text = _ayarlar.DalmaHizi.ToString();
@@ -63,19 +141,17 @@ namespace EVYELI4TARAFADA
             txtDuzGuvenlik.Text = _ayarlar.DuzKesimGuvenlikMesafesi.ToString();
             txtIcOfset.Text = _ayarlar.EvyeIcOfset.ToString();
 
-            // --- KAFA / PNÖMATİK ---
+            txtCalibCap.Text = _ayarlar.TestereCapi.ToString();
+
             chkMotorlu.Checked = _ayarlar.MotorluAciEkseni;
             txtPnoBekleme.Text = _ayarlar.Pnomatik.BeklemeSuresi.ToString();
-
             txtKodYatirTetik.Text = _ayarlar.Pnomatik.Kod_Yatir_Tetik;
             txtKodYatirIslem.Text = _ayarlar.Pnomatik.Kod_Yatir_Islem;
-
             txtKodKaldirTetik.Text = _ayarlar.Pnomatik.Kod_Kaldir_Tetik;
             txtKodKaldirIslem.Text = _ayarlar.Pnomatik.Kod_Kaldir_Islem;
 
             grpPnomatik.Enabled = !chkMotorlu.Checked;
 
-            // --- FREZE ---
             txtFrezeX.Text = _ayarlar.Freze.X_Ofseti.ToString();
             txtFrezeY.Text = _ayarlar.Freze.Y_Ofseti.ToString();
             txtFrezeZ.Text = _ayarlar.Freze.Z_Ofseti.ToString();
@@ -83,7 +159,6 @@ namespace EVYELI4TARAFADA
             txtFrezeAktif.Text = _ayarlar.Freze.AktifEtmeKodu;
             txtFrezePasif.Text = _ayarlar.Freze.PasifEtmeKodu;
 
-            // --- TOLERANSLAR ---
             txtOnZ.Text = _ayarlar.Kalibrasyon.On_Z_Farki.ToString();
             txtOnKacik.Text = _ayarlar.Kalibrasyon.On_Kaciklik_Farki.ToString();
             txtArkaZ.Text = _ayarlar.Kalibrasyon.Arka_Z_Farki.ToString();
@@ -99,8 +174,9 @@ namespace EVYELI4TARAFADA
             double Oku(TextBox t) => double.TryParse(t.Text, out double v) ? v : 0;
 
             // Genel
-            double cap = Oku(txtCalibCap);
-            _ayarlar.TestereCapi = (cap > 0) ? cap : 350;
+            double capInput = Oku(txtCalibCap);
+            _ayarlar.TestereCapi = (capInput > 0) ? capInput : _ayarlar.TestereCapi;
+
             _ayarlar.PivotMesafesi = Oku(txtPivot);
             _ayarlar.DevirHizi = Oku(txtDevir);
             _ayarlar.IlerlemeHizi = Oku(txtIlerleme);
@@ -112,10 +188,11 @@ namespace EVYELI4TARAFADA
             _ayarlar.DalmaMiktari = Oku(txtTahtayaDaldir);
             _ayarlar.YatayKesimYaklasmaMesafesi = Oku(txtYatayKesimYaklasmaMesafesi);
 
+            _ayarlar.ManuelYatikZ = Oku(txtManuelYatikZ);
+
             double aci = Oku(txtKesimAcisi);
             _ayarlar.KesimAcisi = (aci > 0 && aci <= 90) ? aci : 45.0;
 
-            // Kafa / Pnömatik
             _ayarlar.MotorluAciEkseni = chkMotorlu.Checked;
             if (_ayarlar.Pnomatik == null) _ayarlar.Pnomatik = new PnomatikAyarlari();
 
@@ -125,9 +202,7 @@ namespace EVYELI4TARAFADA
             _ayarlar.Pnomatik.Kod_Kaldir_Tetik = txtKodKaldirTetik.Text;
             _ayarlar.Pnomatik.Kod_Kaldir_Islem = txtKodKaldirIslem.Text;
 
-            // Freze
             if (_ayarlar.Freze == null) _ayarlar.Freze = new FrezeAyarlari();
-
             _ayarlar.Freze.X_Ofseti = Oku(txtFrezeX);
             _ayarlar.Freze.Y_Ofseti = Oku(txtFrezeY);
             _ayarlar.Freze.Z_Ofseti = Oku(txtFrezeZ);
@@ -135,7 +210,6 @@ namespace EVYELI4TARAFADA
             _ayarlar.Freze.AktifEtmeKodu = txtFrezeAktif.Text;
             _ayarlar.Freze.PasifEtmeKodu = txtFrezePasif.Text;
 
-            // Toleranslar
             if (_ayarlar.Kalibrasyon == null) _ayarlar.Kalibrasyon = new Toleranslar();
             _ayarlar.Kalibrasyon.On_Z_Farki = Oku(txtOnZ);
             _ayarlar.Kalibrasyon.On_Kaciklik_Farki = Oku(txtOnKacik);
@@ -146,8 +220,16 @@ namespace EVYELI4TARAFADA
             _ayarlar.Kalibrasyon.Sol_Z_Farki = Oku(txtSolZ);
             _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki = Oku(txtSolKacik);
 
-            // Diske Kaydet
             AyarYoneticisi.Kaydet(_ayarlar);
+
+            if (_ayarlar.ManuelYatikZ > 0)
+            {
+                MessageBox.Show($"DİKKAT: Manuel Yatık Z ({_ayarlar.ManuelYatikZ} mm) tanımlı!\n" +
+                                "Makine Z hesaplamasını yok sayacak ve bu değere inecek.\n" +
+                                "Testere değiştiğinde veya tahta değiştiğinde bu değeri kontrol ediniz!",
+                                "Kritik Hatırlatma", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
             MessageBox.Show("Ayarlar ve Parametreler başarıyla kaydedildi.", "Bilgi");
             this.Close();
         }
@@ -174,6 +256,16 @@ namespace EVYELI4TARAFADA
 
         private void btnCalibHesapla_Click(object sender, EventArgs e)
         {
+            DialogResult cevap = MessageBox.Show(
+                "DİKKAT! Pivot Mesafesi Hesaplama Modu.\n\n" +
+                "Bu işlem SADECE makine ilk kurulurken veya A eksen motoru sökülüp takıldığında yapılmalıdır.\n\n" +
+                "Eğer sadece TESTERE DEĞİŞTİRDİYSENİZ bu işlemi YAPMAYIN!\n" +
+                "Sadece 'Testere Çapı'nı güncelleyip kaydedin, Pivot sabit kalmalıdır.\n\n" +
+                "Yine de Pivotu yeniden hesaplamak istiyor musunuz?",
+                "Kritik Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Stop);
+
+            if (cevap == DialogResult.No) return;
+
             try
             {
                 if (!double.TryParse(txtCalibCap.Text, out double cap) || cap <= 0) { MessageBox.Show("Çap giriniz."); return; }
@@ -189,7 +281,7 @@ namespace EVYELI4TARAFADA
                 double pivot = (zFarki / carpan) - yaricap;
 
                 txtPivot.Text = pivot.ToString("F2");
-                MessageBox.Show($"Hesaplanan Pivot: {pivot:F2} mm", "Başarılı");
+                MessageBox.Show($"Hesaplanan Pivot: {pivot:F2} mm\nLütfen bu değeri kaydedin ve motor değişmedikçe oynama yapmayın.", "Başarılı");
             }
             catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
         }
@@ -201,11 +293,11 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Size = new Size(540, 780);
+            this.Size = new Size(560, 820);
             this.Text = "Makine Ayarları";
             this.StartPosition = FormStartPosition.CenterParent;
 
-            TabControl tabs = new TabControl { Dock = DockStyle.Top, Height = 650 };
+            TabControl tabs = new TabControl { Dock = DockStyle.Top, Height = 680 };
 
             // --- TAB 1: GENEL ---
             TabPage tabGenel = new TabPage("Genel / Kinematik");
@@ -218,13 +310,29 @@ namespace EVYELI4TARAFADA
             AddLabelText(tabGenel, "Varsayılan Dalma (Z F):", ref txtDalma, 260);
             AddLabelText(tabGenel, "Bukmec Ara Toleransı:", ref txtCitaBoslugu, 300);
             AddLabelText(tabGenel, "Tahtaya Daldır (mm):", ref txtTahtayaDaldir, 340);
-            AddLabelText(tabGenel, "Açılı Kesim Dalma Mesafesi(mm):", ref txtYatayKesimYaklasmaMesafesi, 380);
+            AddLabelText(tabGenel, "Açılı Kesim Yaklaşma (mm):", ref txtYatayKesimYaklasmaMesafesi, 380);
+
+            Label lblManZ = new Label { Text = "MANUEL 45° Z (DİKKAT):", Top = 420, Left = 20, AutoSize = true, ForeColor = Color.Red, Font = new Font("Arial", 8, FontStyle.Bold) };
+            txtManuelYatikZ = new TextBox { Top = 417, Left = 220, Width = 100 };
+            tabGenel.Controls.Add(lblManZ);
+            tabGenel.Controls.Add(txtManuelYatikZ);
+
+            lblCanliTeorikZ = new Label
+            {
+                Text = "Teorik İniş (Z): ---",
+                Top = 420,
+                Left = 330,
+                AutoSize = true,
+                ForeColor = Color.DarkBlue,
+                Font = new Font("Arial", 9, FontStyle.Italic)
+            };
+            tabGenel.Controls.Add(lblCanliTeorikZ);
 
             // Pivot Hesaplayıcı
             GroupBox grpCalib = new GroupBox
             {
-                Text = "Pivot Hesaplayıcı",
-                Top = 420,
+                Text = "Pivot Hesaplayıcı (SADECE KURULUMDA)",
+                Top = 460,
                 Left = 15,
                 Width = 480,
                 Height = 100,
@@ -232,7 +340,6 @@ namespace EVYELI4TARAFADA
             };
             Label l1 = new Label { Text = "Testere Çapı:", Top = 25, Left = 10, AutoSize = true };
             txtCalibCap = new TextBox { Top = 22, Left = 90, Width = 50 };
-            if (_ayarlar != null) txtCalibCap.Text = _ayarlar.TestereCapi.ToString();
 
             Label l2 = new Label { Text = "Dik Z:", Top = 25, Left = 150, AutoSize = true };
             txtCalibZ_Dik = new TextBox { Top = 22, Left = 190, Width = 50 };
@@ -251,7 +358,7 @@ namespace EVYELI4TARAFADA
             GroupBox grpOfset = new GroupBox
             {
                 Text = "Evye İç Ofset Ayarı",
-                Top = 530,
+                Top = 570,
                 Left = 15,
                 Width = 480,
                 Height = 100,
@@ -286,7 +393,7 @@ namespace EVYELI4TARAFADA
             tabKafa.Controls.Add(grpPnomatik);
             tabs.TabPages.Add(tabKafa);
 
-            // --- TAB 3: FREZE (KOŞULLU EKLEME) ---
+            // --- TAB 3: FREZE ---
             TabPage tabFreze = new TabPage("Freze");
             AddLabelText(tabFreze, "X Ofseti:", ref txtFrezeX, 20);
             AddLabelText(tabFreze, "Y Ofseti:", ref txtFrezeY, 60);
@@ -295,7 +402,6 @@ namespace EVYELI4TARAFADA
             AddLabelText(tabFreze, "Aktif Kodu:", ref txtFrezeAktif, 180);
             AddLabelText(tabFreze, "Pasif Kodu:", ref txtFrezePasif, 220);
 
-            // DÜZELTME BURADA: Sadece Freze Modu Aktifse Sekmeyi Ekle
             if (_ayarlar.FrezeModuAktif)
             {
                 tabs.TabPages.Add(tabFreze);
@@ -313,11 +419,22 @@ namespace EVYELI4TARAFADA
             AddLabelText(tabTol, "SOL -90° - Kaçıklık Farkı:", ref txtSolKacik, 290);
             tabs.TabPages.Add(tabTol);
 
-            Button btnKaydet = new Button { Text = "KAYDET", Top = 660, Left = 200, Width = 120, Height = 40, BackColor = Color.Green, ForeColor = Color.White };
+            Button btnKaydet = new Button { Text = "KAYDET", Top = 690, Left = 200, Width = 120, Height = 40, BackColor = Color.Green, ForeColor = Color.White };
             btnKaydet.Click += btnKaydet_Click;
 
             this.Controls.Add(tabs);
             this.Controls.Add(btnKaydet);
+
+            // --- HATA ÇÖZÜMÜ: OLAYLARI EN SONA TAŞIDIK ---
+            // Tüm kontroller çizildikten sonra olayları bağla
+            txtPivot.TextChanged += Input_TextChanged;
+            txtKesimAcisi.TextChanged += Input_TextChanged;
+            txtManuelYatikZ.TextChanged += Input_TextChanged;
+            txtCalibCap.TextChanged += Input_TextChanged;
+
+            // İşte eksik olanlar:
+            txtCalibZ_Dik.TextChanged += Input_TextChanged;
+            txtCalibZ_Yatik.TextChanged += Input_TextChanged;
         }
 
         private void AddLabelText(TabPage page, string lbl, ref TextBox txt, int top)
