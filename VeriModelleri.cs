@@ -14,12 +14,12 @@ namespace EVYELI4TARAFADA
     {
         public double En { get; set; }
         public double Boy { get; set; }
-        public double GercekKalinlik { get; set; } // Ölçülen (Örn: 19.5) - Damar takibi için
-        public double GuvenlikMesafesi { get; set; } // 45 Derece Kesimler için Yüksek Güvenlik
+        public double GercekKalinlik { get; set; }
+        public double GuvenlikMesafesi { get; set; }
         public double TesterePayi { get; set; }
         public double TablaReferansMesafesi { get; set; }
         public double DalmaMiktari { get; set; }
-        public double CitaGenisligi { get; set; } // Damar Takibi Çıta Genişliği
+        public double CitaGenisligi { get; set; }
 
         public List<EvyeBilgisi> Evyeler { get; set; } = new List<EvyeBilgisi>();
     }
@@ -33,8 +33,6 @@ namespace EVYELI4TARAFADA
         public double Boy { get; set; }
         public double KoseRadiusu { get; set; }
         public double FrezeCapi { get; set; }
-
-        // Çökertme (Flush Mount)
         public double CokertmeGenisligi { get; set; }
         public double CokertmeDerinligi { get; set; }
     }
@@ -48,30 +46,22 @@ namespace EVYELI4TARAFADA
         public double PivotMesafesi { get; set; }
 
         public double KesimAcisi { get; set; } = 45.0;
+         
+        public double ManuelYatikZ { get; set; } = 0; // Sahada elle girilen Z
+        public double GirisOfseti { get; set; } = 50.0; // Taşa girmeden önceki güvenli mesafe
+        public double CikisOfseti { get; set; } = 20.0; // Taştan çıktıktan sonraki mesafe
+        // ---------------------------------------
 
-        // --- YENİ EKLENEN KRİTİK ÖZELLİK ---
-        // Eğer bu değer > 0 ise, kinematik hesapla bulunan Z yerine
-        // direkt olarak kullanıcının sahada tespit ettiği bu Z derinliği kullanılır.
-        public double ManuelYatikZ { get; set; } = 0;
-        // -----------------------------------
-
-        // --- MOTOR / PNÖMATİK YAPILANDIRMASI ---
-        public bool MotorluAciEkseni { get; set; } = false; // True: Servo A, False: Pnömatik Valf
-
-        // Pnömatik ayarlarını ayrı bir sınıfta topladık
+        public bool MotorluAciEkseni { get; set; } = false;
         public PnomatikAyarlari Pnomatik { get; set; } = new PnomatikAyarlari();
-        // ----------------------------------------
 
-        public double GuvenlikMesafesi { get; set; } = 50.0; // 45'lik işler için
-        public double DuzKesimGuvenlikMesafesi { get; set; } = 20.0; // Düz işler ve Freze için (Daha alçak)
+        public double GuvenlikMesafesi { get; set; } = 50.0;
+        public double DuzKesimGuvenlikMesafesi { get; set; } = 20.0;
 
-        public double EvyeIcOfset { get; set; } = 0; // Kullanıcı tanımlı iç ofset
+        public double EvyeIcOfset { get; set; } = 0;
         public bool FrezeModuAktif { get; set; } = true;
-        public double TezgahCitaBoslugu { get; set; } = 3.0; // Çıta ile tezgah arası boşluk
-
+        public double TezgahCitaBoslugu { get; set; } = 3.0;
         public double YatayKesimYaklasmaMesafesi { get; set; } = 10.0;
-
-        // Varsayılan dalma miktarı ayarı (Opsiyonel)
         public double DalmaMiktari { get; set; } = 2.0;
 
         public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
@@ -80,12 +70,9 @@ namespace EVYELI4TARAFADA
 
     public class PnomatikAyarlari
     {
-        public double BeklemeSuresi { get; set; } = 2.0; // Saniye
-
-        // Varsayılan değerler senin makinenin kodları (M61->M60 ve M62->M63)
+        public double BeklemeSuresi { get; set; } = 2.0;
         public string Kod_Yatir_Tetik { get; set; } = "M61";
         public string Kod_Yatir_Islem { get; set; } = "M60";
-
         public string Kod_Kaldir_Tetik { get; set; } = "M62";
         public string Kod_Kaldir_Islem { get; set; } = "M63";
     }
@@ -118,10 +105,9 @@ namespace EVYELI4TARAFADA
         public bool Kenar2_45Derece { get; set; }
         public bool Kenar3_45Derece { get; set; }
         public bool Kenar4_45Derece { get; set; }
-
-        public bool Kenar1_Cita { get; set; } // Sol
-        public bool Kenar2_Cita { get; set; } // Ön
-        public bool Kenar3_Cita { get; set; } // Sağ
-        public bool Kenar4_Cita { get; set; } // Arka
+        public bool Kenar1_Cita { get; set; }
+        public bool Kenar2_Cita { get; set; }
+        public bool Kenar3_Cita { get; set; }
+        public bool Kenar4_Cita { get; set; }
     }
 }

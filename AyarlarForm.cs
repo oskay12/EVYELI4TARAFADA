@@ -9,19 +9,19 @@ namespace EVYELI4TARAFADA
         private MakineAyarlari _ayarlar;
 
         // --- KONTROLLER ---
-
         // 1. Genel
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
         private TextBox txtDuzGuvenlik;
         private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatayKesimYaklasmaMesafesi;
 
-        // Manuel Z ve Bilgi Labelı
+        // YENİ: Giriş/Çıkış ve Manuel Z
+        private TextBox txtGirisOfset, txtCikisOfset;
         private TextBox txtManuelYatikZ;
         private Label lblCanliTeorikZ;
 
         // 2. Kafa / Pnömatik
         private CheckBox chkMotorlu;
-        private GroupBox grpPnomatik;
+        private Panel pnlPnomatik;
         private TextBox txtPnoBekleme;
         private TextBox txtKodYatirTetik, txtKodYatirIslem;
         private TextBox txtKodKaldirTetik, txtKodKaldirIslem;
@@ -46,18 +46,16 @@ namespace EVYELI4TARAFADA
             if (_ayarlar.Kalibrasyon == null) _ayarlar.Kalibrasyon = new Toleranslar();
             if (_ayarlar.Pnomatik == null) _ayarlar.Pnomatik = new PnomatikAyarlari();
 
-            InitializeUI(); // Önce arayüzü çiz
-            VerileriYukle(); // Sonra verileri doldur
+            InitializeUI();
+            VerileriYukle();
 
-            // Tüm kutular dolduktan sonra ilk hesaplamayı yap
+            // Açılışta hesaplama
             GuncelTeorikZyiHesaplaVeGoster();
         }
 
-        // --- BURASI KRİTİK: GÜVENLİ HESAPLAMA METODU ---
         private void GuncelTeorikZyiHesaplaVeGoster()
         {
-            // EN ÖNEMLİ KISIM: Eğer formdaki herhangi bir eleman henüz çizilmediyse (null ise) işlemi durdur.
-            // Bu satır o hatayı %100 engeller.
+            // Null Güvenlik Kontrolü
             if (lblCanliTeorikZ == null || txtCalibZ_Dik == null || txtCalibZ_Yatik == null ||
                 txtPivot == null || txtKesimAcisi == null || txtCalibCap == null || txtManuelYatikZ == null)
                 return;
@@ -70,9 +68,9 @@ namespace EVYELI4TARAFADA
                     return double.TryParse(t.Text, out double v) ? v : 0;
                 }
 
-                // 1. Z-Dik girilmediyse hesaplama yapma
+                // Z-Dik girilmediyse hesaplama yapma
                 double zDikReferans = OkuGuvenli(txtCalibZ_Dik);
-                if (zDikReferans == 0 && string.IsNullOrWhiteSpace(txtCalibZ_Dik.Text)) // Kutu boşsa veya 0 ise
+                if (zDikReferans == 0 && string.IsNullOrWhiteSpace(txtCalibZ_Dik.Text))
                 {
                     lblCanliTeorikZ.Text = "Hesaplama için Z-Dik giriniz...";
                     lblCanliTeorikZ.ForeColor = Color.Gray;
@@ -98,20 +96,20 @@ namespace EVYELI4TARAFADA
 
                 double sonucZ = zDikReferans + (deltaZ * yon);
 
-                lblCanliTeorikZ.Text = $"Tahmini Koordinat (Z): {sonucZ:F3}";
+                lblCanliTeorikZ.Text = $"Tahmini Z: {sonucZ:F3} mm";
 
                 double manuelZ = OkuGuvenli(txtManuelYatikZ);
                 if (manuelZ > 0)
                 {
                     double fark = Math.Abs(sonucZ - manuelZ);
                     if (fark > 0.1)
-                        lblCanliTeorikZ.ForeColor = Color.Red;
+                        lblCanliTeorikZ.ForeColor = Color.FromArgb(220, 53, 69);
                     else
-                        lblCanliTeorikZ.ForeColor = Color.Green;
+                        lblCanliTeorikZ.ForeColor = Color.FromArgb(40, 167, 69);
                 }
                 else
                 {
-                    lblCanliTeorikZ.ForeColor = Color.Blue;
+                    lblCanliTeorikZ.ForeColor = Color.FromArgb(0, 123, 255);
                 }
             }
             catch
@@ -131,7 +129,11 @@ namespace EVYELI4TARAFADA
             txtCitaBoslugu.Text = _ayarlar.TezgahCitaBoslugu.ToString();
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
             txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
+
+            // Yeni Alanlar
             txtManuelYatikZ.Text = _ayarlar.ManuelYatikZ.ToString();
+            txtGirisOfset.Text = _ayarlar.GirisOfseti.ToString();
+            txtCikisOfset.Text = _ayarlar.CikisOfseti.ToString();
 
             txtDevir.Text = _ayarlar.DevirHizi.ToString();
             txtIlerleme.Text = _ayarlar.IlerlemeHizi.ToString();
@@ -150,7 +152,7 @@ namespace EVYELI4TARAFADA
             txtKodKaldirTetik.Text = _ayarlar.Pnomatik.Kod_Kaldir_Tetik;
             txtKodKaldirIslem.Text = _ayarlar.Pnomatik.Kod_Kaldir_Islem;
 
-            grpPnomatik.Enabled = !chkMotorlu.Checked;
+            pnlPnomatik.Enabled = !chkMotorlu.Checked;
 
             txtFrezeX.Text = _ayarlar.Freze.X_Ofseti.ToString();
             txtFrezeY.Text = _ayarlar.Freze.Y_Ofseti.ToString();
@@ -173,7 +175,6 @@ namespace EVYELI4TARAFADA
         {
             double Oku(TextBox t) => double.TryParse(t.Text, out double v) ? v : 0;
 
-            // Genel
             double capInput = Oku(txtCalibCap);
             _ayarlar.TestereCapi = (capInput > 0) ? capInput : _ayarlar.TestereCapi;
 
@@ -188,7 +189,10 @@ namespace EVYELI4TARAFADA
             _ayarlar.DalmaMiktari = Oku(txtTahtayaDaldir);
             _ayarlar.YatayKesimYaklasmaMesafesi = Oku(txtYatayKesimYaklasmaMesafesi);
 
+            // Yeni Veriler
             _ayarlar.ManuelYatikZ = Oku(txtManuelYatikZ);
+            _ayarlar.GirisOfseti = Oku(txtGirisOfset);
+            _ayarlar.CikisOfseti = Oku(txtCikisOfset);
 
             double aci = Oku(txtKesimAcisi);
             _ayarlar.KesimAcisi = (aci > 0 && aci <= 90) ? aci : 45.0;
@@ -224,10 +228,7 @@ namespace EVYELI4TARAFADA
 
             if (_ayarlar.ManuelYatikZ > 0)
             {
-                MessageBox.Show($"DİKKAT: Manuel Yatık Z ({_ayarlar.ManuelYatikZ} mm) tanımlı!\n" +
-                                "Makine Z hesaplamasını yok sayacak ve bu değere inecek.\n" +
-                                "Testere değiştiğinde veya tahta değiştiğinde bu değeri kontrol ediniz!",
-                                "Kritik Hatırlatma", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"DİKKAT: Manuel Yatık Z ({_ayarlar.ManuelYatikZ} mm) tanımlı!\nMakine Z hesaplamasını yok sayacak ve bu değere inecek.", "Kritik Hatırlatma", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
             MessageBox.Show("Ayarlar ve Parametreler başarıyla kaydedildi.", "Bilgi");
@@ -257,11 +258,7 @@ namespace EVYELI4TARAFADA
         private void btnCalibHesapla_Click(object sender, EventArgs e)
         {
             DialogResult cevap = MessageBox.Show(
-                "DİKKAT! Pivot Mesafesi Hesaplama Modu.\n\n" +
-                "Bu işlem SADECE makine ilk kurulurken veya A eksen motoru sökülüp takıldığında yapılmalıdır.\n\n" +
-                "Eğer sadece TESTERE DEĞİŞTİRDİYSENİZ bu işlemi YAPMAYIN!\n" +
-                "Sadece 'Testere Çapı'nı güncelleyip kaydedin, Pivot sabit kalmalıdır.\n\n" +
-                "Yine de Pivotu yeniden hesaplamak istiyor musunuz?",
+                "DİKKAT! Pivot Mesafesi Hesaplama Modu.\n\nBu işlem SADECE makine ilk kurulurken veya motor sökülüp takıldığında yapılmalıdır.\nSadece testere değiştirdiyseniz bu işlemi YAPMAYIN!\n\nYine de Pivotu yeniden hesaplamak istiyor musunuz?",
                 "Kritik Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Stop);
 
             if (cevap == DialogResult.No) return;
@@ -281,176 +278,446 @@ namespace EVYELI4TARAFADA
                 double pivot = (zFarki / carpan) - yaricap;
 
                 txtPivot.Text = pivot.ToString("F2");
-                MessageBox.Show($"Hesaplanan Pivot: {pivot:F2} mm\nLütfen bu değeri kaydedin ve motor değişmedikçe oynama yapmayın.", "Başarılı");
+                MessageBox.Show($"Hesaplanan Pivot: {pivot:F2} mm", "Başarılı");
             }
             catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
         }
 
         private void chkMotorlu_CheckedChanged(object sender, EventArgs e)
         {
-            grpPnomatik.Enabled = !chkMotorlu.Checked;
+            pnlPnomatik.Enabled = !chkMotorlu.Checked;
+            if (!chkMotorlu.Checked)
+            {
+                pnlPnomatik.BackColor = Color.White;
+            }
+            else
+            {
+                pnlPnomatik.BackColor = Color.FromArgb(245, 245, 245);
+            }
         }
 
         private void InitializeUI()
         {
-            this.Size = new Size(560, 820);
+            this.Size = new Size(900, 700);
             this.Text = "Makine Ayarları";
             this.StartPosition = FormStartPosition.CenterParent;
+            this.BackColor = Color.FromArgb(240, 242, 245);
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
 
-            TabControl tabs = new TabControl { Dock = DockStyle.Top, Height = 680 };
+            // Modern Tab Control
+            TabControl tabs = new TabControl
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Point(20, 8),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular)
+            };
+            tabs.Margin = new Padding(10);
 
             // --- TAB 1: GENEL ---
-            TabPage tabGenel = new TabPage("Genel / Kinematik");
-            AddLabelText(tabGenel, "Pivot Mesafesi (mm):", ref txtPivot, 20);
-            AddLabelText(tabGenel, "Yatma Açısı (Derece):", ref txtKesimAcisi, 60);
-            AddLabelText(tabGenel, "Z Güvenlik (45°):", ref txtGuvenlikMesafe, 100);
-            AddLabelText(tabGenel, "Z Güvenlik (Düz/Freze):", ref txtDuzGuvenlik, 140);
-            AddLabelText(tabGenel, "Varsayılan Devir (S):", ref txtDevir, 180);
-            AddLabelText(tabGenel, "Varsayılan İlerleme (F):", ref txtIlerleme, 220);
-            AddLabelText(tabGenel, "Varsayılan Dalma (Z F):", ref txtDalma, 260);
-            AddLabelText(tabGenel, "Bukmec Ara Toleransı:", ref txtCitaBoslugu, 300);
-            AddLabelText(tabGenel, "Tahtaya Daldır (mm):", ref txtTahtayaDaldir, 340);
-            AddLabelText(tabGenel, "Açılı Kesim Yaklaşma (mm):", ref txtYatayKesimYaklasmaMesafesi, 380);
+            TabPage tabGenel = CreateModernTab("Genel Ayarlar");
 
-            Label lblManZ = new Label { Text = "MANUEL 45° Z (DİKKAT):", Top = 420, Left = 20, AutoSize = true, ForeColor = Color.Red, Font = new Font("Arial", 8, FontStyle.Bold) };
-            txtManuelYatikZ = new TextBox { Top = 417, Left = 220, Width = 100 };
-            tabGenel.Controls.Add(lblManZ);
-            tabGenel.Controls.Add(txtManuelYatikZ);
+            Panel mainPanel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                Padding = new Padding(20)
+            };
+
+            int yPos = 20;
+
+            // Kinematik Parametreler Kartı
+            Panel cardKinematik = CreateCard("Kinematik Parametreler", yPos);
+            int cardY = 40;
+            AddModernInput(cardKinematik, "Pivot Mesafesi", "mm", ref txtPivot, cardY); cardY += 50;
+            AddModernInput(cardKinematik, "Yatma Açısı", "°", ref txtKesimAcisi, cardY); cardY += 50;
+            AddModernInput(cardKinematik, "Z Güvenlik (45°)", "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;
+            AddModernInput(cardKinematik, "Z Güvenlik (Düz)", "mm", ref txtDuzGuvenlik, cardY); cardY += 50;
+            cardKinematik.Height = cardY + 20;
+            mainPanel.Controls.Add(cardKinematik);
+            yPos += cardKinematik.Height + 20;
+
+            // İşleme Hızları Kartı
+            Panel cardHizlar = CreateCard("İşleme Hızları", yPos);
+            cardY = 40;
+            AddModernInput(cardHizlar, "Devir Hızı", "RPM", ref txtDevir, cardY); cardY += 50;
+            AddModernInput(cardHizlar, "İlerleme Hızı", "mm/dk", ref txtIlerleme, cardY); cardY += 50;
+            AddModernInput(cardHizlar, "Dalma Hızı", "mm/dk", ref txtDalma, cardY); cardY += 50;
+            cardHizlar.Height = cardY + 20;
+            mainPanel.Controls.Add(cardHizlar);
+            yPos += cardHizlar.Height + 20;
+
+            // Pozisyon Ayarları Kartı
+            Panel cardPozisyon = CreateCard("Pozisyon Ayarları", yPos);
+            cardY = 40;
+            AddModernInput(cardPozisyon, "Bukmec Ara Tolerans", "mm", ref txtCitaBoslugu, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, "Tahtaya Dalma", "mm", ref txtTahtayaDaldir, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, "Açılı Yaklaşma", "mm", ref txtYatayKesimYaklasmaMesafesi, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, "Giriş Mesafesi", "mm", ref txtGirisOfset, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, "Çıkış Mesafesi", "mm", ref txtCikisOfset, cardY); cardY += 50;
+            cardPozisyon.Height = cardY + 20;
+            mainPanel.Controls.Add(cardPozisyon);
+            yPos += cardPozisyon.Height + 20;
+
+            // Manuel Z Ayarı - Kritik Uyarı Kartı
+            Panel cardManuelZ = CreateWarningCard("Manuel Yatık Z Ayarı", yPos);
+            cardY = 40;
+
+            Label lblWarning = new Label
+            {
+                Text = "⚠ DİKKAT: Bu değer girilirse otomatik Z hesaplaması devre dışı kalır!",
+                ForeColor = Color.FromArgb(220, 53, 69),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(25, cardY)
+            };
+            cardManuelZ.Controls.Add(lblWarning);
+            cardY += 30;
+
+            AddModernInput(cardManuelZ, "Manuel 45° Z", "mm", ref txtManuelYatikZ, cardY); cardY += 50;
 
             lblCanliTeorikZ = new Label
             {
                 Text = "Teorik İniş (Z): ---",
-                Top = 420,
-                Left = 330,
-                AutoSize = true,
-                ForeColor = Color.DarkBlue,
-                Font = new Font("Arial", 9, FontStyle.Italic)
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 30,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 123, 255),
+                TextAlign = ContentAlignment.MiddleLeft,
+                BackColor = Color.FromArgb(230, 240, 255),
+                Padding = new Padding(10, 5, 5, 5)
             };
-            tabGenel.Controls.Add(lblCanliTeorikZ);
+            cardManuelZ.Controls.Add(lblCanliTeorikZ);
+            cardY += 45;
 
-            // Pivot Hesaplayıcı
-            GroupBox grpCalib = new GroupBox
-            {
-                Text = "Pivot Hesaplayıcı (SADECE KURULUMDA)",
-                Top = 460,
-                Left = 15,
-                Width = 480,
-                Height = 100,
-                BackColor = Color.WhiteSmoke
-            };
-            Label l1 = new Label { Text = "Testere Çapı:", Top = 25, Left = 10, AutoSize = true };
-            txtCalibCap = new TextBox { Top = 22, Left = 90, Width = 50 };
+            cardManuelZ.Height = cardY + 20;
+            mainPanel.Controls.Add(cardManuelZ);
+            yPos += cardManuelZ.Height + 20;
 
-            Label l2 = new Label { Text = "Dik Z:", Top = 25, Left = 150, AutoSize = true };
-            txtCalibZ_Dik = new TextBox { Top = 22, Left = 190, Width = 50 };
-            Label l3 = new Label { Text = "Yatık Z:", Top = 25, Left = 250, AutoSize = true };
-            txtCalibZ_Yatik = new TextBox { Top = 22, Left = 300, Width = 50 };
-            Button btnCalib = new Button { Text = "HESAPLA", Top = 55, Left = 150, Width = 100, Height = 30, BackColor = Color.Orange };
-            btnCalib.Click += btnCalibHesapla_Click;
-
-            grpCalib.Controls.Add(l1); grpCalib.Controls.Add(txtCalibCap);
-            grpCalib.Controls.Add(l2); grpCalib.Controls.Add(txtCalibZ_Dik);
-            grpCalib.Controls.Add(l3); grpCalib.Controls.Add(txtCalibZ_Yatik);
-            grpCalib.Controls.Add(btnCalib);
-            tabGenel.Controls.Add(grpCalib);
-
-            // İç Ofset Ayarı
-            GroupBox grpOfset = new GroupBox
-            {
-                Text = "Evye İç Ofset Ayarı",
-                Top = 570,
-                Left = 15,
-                Width = 480,
-                Height = 100,
-                BackColor = Color.LightYellow
-            };
-            Label l4 = new Label { Text = "Kayıtlı Ofset:", Top = 25, Left = 10, AutoSize = true };
-            txtIcOfset = new TextBox { Top = 22, Left = 100, Width = 80 };
-            Label l5 = new Label { Text = "Taş Kalınlık:", Top = 60, Left = 10, AutoSize = true };
-            txtTestKalinlik = new TextBox { Top = 57, Left = 100, Width = 80 };
-            Button btnOfset = new Button { Text = "HESAPLA", Top = 55, Left = 200, Width = 100, Height = 25, BackColor = Color.CadetBlue };
-            btnOfset.Click += btnOfsetHesapla_Click;
-
-            grpOfset.Controls.Add(l4); grpOfset.Controls.Add(txtIcOfset);
-            grpOfset.Controls.Add(l5); grpOfset.Controls.Add(txtTestKalinlik); grpOfset.Controls.Add(btnOfset);
-            tabGenel.Controls.Add(grpOfset);
+            tabGenel.Controls.Add(mainPanel);
             tabs.TabPages.Add(tabGenel);
 
-            // --- TAB 2: KAFA AYARLARI ---
-            TabPage tabKafa = new TabPage("Kafa / Açı Sistemi");
-            chkMotorlu = new CheckBox { Text = "Servo Motorlu Açı Ekseni (A) Var", Top = 20, Left = 20, AutoSize = true, Font = new Font("Arial", 10, FontStyle.Bold) };
-            chkMotorlu.CheckedChanged += chkMotorlu_CheckedChanged;
-            tabKafa.Controls.Add(chkMotorlu);
+            // --- TAB 2: KALİBRASYON ---
+            TabPage tabCalib = CreateModernTab("Kalibrasyon");
+            Panel panelCalib = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
 
-            grpPnomatik = new GroupBox { Text = "Pnömatik (Valfli) Sistem Parametreleri", Top = 60, Left = 15, Width = 480, Height = 300 };
-            AddLabelTextToGroup(grpPnomatik, "Bekleme Süresi (Sn):", ref txtPnoBekleme, 30);
-            Label lblBilgi = new Label { Text = "Makine M Kodlarını Aşağıya Tanımlayınız:", Top = 70, Left = 20, AutoSize = true, ForeColor = Color.Blue };
-            grpPnomatik.Controls.Add(lblBilgi);
-            AddLabelTextToGroup(grpPnomatik, "45'e Yatır - 1. Tetik (Örn: M61):", ref txtKodYatirTetik, 100);
-            AddLabelTextToGroup(grpPnomatik, "45'e Yatır - 2. İşlem (Örn: M60):", ref txtKodYatirIslem, 140);
-            AddLabelTextToGroup(grpPnomatik, "0'a Kaldır - 1. Tetik (Örn: M62):", ref txtKodKaldirTetik, 190);
-            AddLabelTextToGroup(grpPnomatik, "0'a Kaldır - 2. İşlem (Örn: M63):", ref txtKodKaldirIslem, 230);
-            tabKafa.Controls.Add(grpPnomatik);
+            yPos = 20;
+
+            // Pivot Hesaplayıcı
+            Panel cardPivot = CreateDangerCard("Pivot Hesaplayıcı - SADECE İLK KURULUMDA", yPos);
+            cardY = 40;
+
+            Label lblPivotUyari = new Label
+            {
+                Text = "⚠ BU İŞLEM SADECE MAKİNE İLK KURULURKEN VEYA MOTOR SÖKÜLDÜĞÜNDE YAPILIR!\nTestere değişiminde bu hesaplamayı YAPMAYIN!",
+                ForeColor = Color.FromArgb(220, 53, 69),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                AutoSize = false,
+                Width = 700,
+                Height = 45,
+                Location = new Point(25, cardY)
+            };
+            cardPivot.Controls.Add(lblPivotUyari);
+            cardY += 55;
+
+            AddModernInput(cardPivot, "Testere Çapı", "mm", ref txtCalibCap, cardY); cardY += 50;
+            AddModernInput(cardPivot, "Dik Z Koordinatı", "mm", ref txtCalibZ_Dik, cardY); cardY += 50;
+            AddModernInput(cardPivot, "Yatık Z Koordinatı", "mm", ref txtCalibZ_Yatik, cardY); cardY += 50;
+
+            Button btnCalib = CreateModernButton("PIVOT HESAPLA", 250, cardY, Color.FromArgb(220, 53, 69));
+            btnCalib.Click += btnCalibHesapla_Click;
+            cardPivot.Controls.Add(btnCalib);
+            cardY += 55;
+
+            cardPivot.Height = cardY + 20;
+            panelCalib.Controls.Add(cardPivot);
+            yPos += cardPivot.Height + 20;
+
+            // İç Ofset Hesaplayıcı
+            Panel cardOfset = CreateCard("Evye İç Ofset Hesaplayıcı", yPos);
+            cardY = 40;
+
+            AddModernInput(cardOfset, "Kayıtlı İç Ofset", "mm", ref txtIcOfset, cardY); cardY += 50;
+            AddModernInput(cardOfset, "Test Taş Kalınlığı", "mm", ref txtTestKalinlik, cardY); cardY += 50;
+
+            Button btnOfset = CreateModernButton("İÇ OFSET HESAPLA", 250, cardY, Color.FromArgb(23, 162, 184));
+            btnOfset.Click += btnOfsetHesapla_Click;
+            cardOfset.Controls.Add(btnOfset);
+            cardY += 55;
+
+            cardOfset.Height = cardY + 20;
+            panelCalib.Controls.Add(cardOfset);
+            yPos += cardOfset.Height + 20;
+
+            tabCalib.Controls.Add(panelCalib);
+            tabs.TabPages.Add(tabCalib);
+
+            // --- TAB 3: KAFA SİSTEMİ ---
+            TabPage tabKafa = CreateModernTab("Kafa Sistemi");
+            Panel panelKafa = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
+
+            yPos = 20;
+
+            Panel cardKafa = CreateCard("Açı Ekseni Tipi", yPos);
+
+            chkMotorlu = new CheckBox
+            {
+                Text = "  Servo Motorlu Açı Ekseni (A) Kullan",
+                Location = new Point(25, 45),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(52, 58, 64)
+            };
+            chkMotorlu.CheckedChanged += chkMotorlu_CheckedChanged;
+            cardKafa.Controls.Add(chkMotorlu);
+            cardKafa.Height = 90;
+            panelKafa.Controls.Add(cardKafa);
+            yPos += cardKafa.Height + 20;
+
+            // Pnömatik Ayarlar
+            Panel cardPno = CreateCard("Pnömatik Sistem Ayarları", yPos);
+            pnlPnomatik = new Panel
+            {
+                Location = new Point(15, 40),
+                Width = 720,
+                Height = 350,
+                BackColor = Color.White
+            };
+
+            cardY = 10;
+            AddModernInput(pnlPnomatik, "Bekleme Süresi", "sn", ref txtPnoBekleme, cardY); cardY += 50;
+
+            Label lblMKod = new Label
+            {
+                Text = "M Kod Tanımlamaları",
+                Location = new Point(15, cardY),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 123, 255),
+                AutoSize = true
+            };
+            pnlPnomatik.Controls.Add(lblMKod);
+            cardY += 35;
+
+            AddModernInput(pnlPnomatik, "45°'ye Yatır - Tetik", "", ref txtKodYatirTetik, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, "45°'ye Yatır İşlem", "", ref txtKodYatirIslem, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, "0°'a Kaldır - Tetik", "", ref txtKodKaldirTetik, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, "0°'a Kaldır - İşlem", "", ref txtKodKaldirIslem, cardY); cardY += 50; cardPno.Controls.Add(pnlPnomatik);
+            cardPno.Height = 410;
+            panelKafa.Controls.Add(cardPno);
+
+            tabKafa.Controls.Add(panelKafa);
             tabs.TabPages.Add(tabKafa);
 
-            // --- TAB 3: FREZE ---
-            TabPage tabFreze = new TabPage("Freze");
-            AddLabelText(tabFreze, "X Ofseti:", ref txtFrezeX, 20);
-            AddLabelText(tabFreze, "Y Ofseti:", ref txtFrezeY, 60);
-            AddLabelText(tabFreze, "Z Ofseti:", ref txtFrezeZ, 100);
-            AddLabelText(tabFreze, "Uç Çapı:", ref txtFrezeCap, 140);
-            AddLabelText(tabFreze, "Aktif Kodu:", ref txtFrezeAktif, 180);
-            AddLabelText(tabFreze, "Pasif Kodu:", ref txtFrezePasif, 220);
-
+            // --- TAB 4: FREZE ---
             if (_ayarlar.FrezeModuAktif)
             {
+                TabPage tabFreze = CreateModernTab("Freze");
+                Panel panelFreze = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
+
+                yPos = 20;
+                Panel cardFreze = CreateCard("Freze Parametreleri", yPos);
+                cardY = 40;
+
+                AddModernInput(cardFreze, "X Ofseti", "mm", ref txtFrezeX, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Y Ofseti", "mm", ref txtFrezeY, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Z Ofseti", "mm", ref txtFrezeZ, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Uç Çapı", "mm", ref txtFrezeCap, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Aktif M Kodu", "", ref txtFrezeAktif, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Pasif M Kodu", "", ref txtFrezePasif, cardY); cardY += 50;
+
+                cardFreze.Height = cardY + 20;
+                panelFreze.Controls.Add(cardFreze);
+                tabFreze.Controls.Add(panelFreze);
                 tabs.TabPages.Add(tabFreze);
             }
 
-            // --- TAB 4: KALİBRASYON ---
-            TabPage tabTol = new TabPage("Kalibrasyon");
-            AddLabelText(tabTol, "ÖN 0° - Z Farkı:", ref txtOnZ, 20);
-            AddLabelText(tabTol, "ÖN 0° - Kaçıklık Farkı:", ref txtOnKacik, 50);
-            AddLabelText(tabTol, "ARKA 180° - Z Farkı:", ref txtArkaZ, 100);
-            AddLabelText(tabTol, "ARKA 180° - Kaçıklık Farkı:", ref txtArkaKacik, 130);
-            AddLabelText(tabTol, "SAĞ 90° - Z Farkı:", ref txtSagZ, 180);
-            AddLabelText(tabTol, "SAĞ 90° - Kaçıklık Farkı:", ref txtSagKacik, 210);
-            AddLabelText(tabTol, "SOL -90° - Z Farkı:", ref txtSolZ, 260);
-            AddLabelText(tabTol, "SOL -90° - Kaçıklık Farkı:", ref txtSolKacik, 290);
+            // --- TAB 5: TOLERANSLAR ---
+            TabPage tabTol = CreateModernTab("Toleranslar");
+            Panel panelTol = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
+
+            yPos = 20;
+
+            // Ön Toleranslar
+            Panel cardOn = CreateCard("ÖN (0°) Toleranslar", yPos);
+            cardY = 40;
+            AddModernInput(cardOn, "Z Farkı", "mm", ref txtOnZ, cardY); cardY += 50;
+            AddModernInput(cardOn, "Kaçıklık Farkı", "mm", ref txtOnKacik, cardY); cardY += 50;
+            cardOn.Height = cardY + 20;
+            panelTol.Controls.Add(cardOn);
+            yPos += cardOn.Height + 20;
+
+            // Arka Toleranslar
+            Panel cardArka = CreateCard("ARKA (180°) Toleranslar", yPos);
+            cardY = 40;
+            AddModernInput(cardArka, "Z Farkı", "mm", ref txtArkaZ, cardY); cardY += 50;
+            AddModernInput(cardArka, "Kaçıklık Farkı", "mm", ref txtArkaKacik, cardY); cardY += 50;
+            cardArka.Height = cardY + 20;
+            panelTol.Controls.Add(cardArka);
+            yPos += cardArka.Height + 20;
+
+            // Sağ Toleranslar
+            Panel cardSag = CreateCard("SAĞ (90°) Toleranslar", yPos);
+            cardY = 40;
+            AddModernInput(cardSag, "Z Farkı", "mm", ref txtSagZ, cardY); cardY += 50;
+            AddModernInput(cardSag, "Kaçıklık Farkı", "mm", ref txtSagKacik, cardY); cardY += 50;
+            cardSag.Height = cardY + 20;
+            panelTol.Controls.Add(cardSag);
+            yPos += cardSag.Height + 20;
+
+            // Sol Toleranslar
+            Panel cardSol = CreateCard("SOL (-90°) Toleranslar", yPos);
+            cardY = 40;
+            AddModernInput(cardSol, "Z Farkı", "mm", ref txtSolZ, cardY); cardY += 50;
+            AddModernInput(cardSol, "Kaçıklık Farkı", "mm", ref txtSolKacik, cardY); cardY += 50;
+            cardSol.Height = cardY + 20;
+            panelTol.Controls.Add(cardSol);
+
+            tabTol.Controls.Add(panelTol);
             tabs.TabPages.Add(tabTol);
 
-            Button btnKaydet = new Button { Text = "KAYDET", Top = 690, Left = 200, Width = 120, Height = 40, BackColor = Color.Green, ForeColor = Color.White };
+            // Ana buton paneli
+            Panel bottomPanel = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 80,
+                BackColor = Color.White,
+                Padding = new Padding(20, 15, 20, 15)
+            };
+
+            Button btnKaydet = new Button
+            {
+                Text = "KAYDET VE KAPAT",
+                Size = new Size(200, 50),
+                Location = new Point(350, 15),
+                BackColor = Color.FromArgb(40, 167, 69),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnKaydet.FlatAppearance.BorderSize = 0;
             btnKaydet.Click += btnKaydet_Click;
+            bottomPanel.Controls.Add(btnKaydet);
 
             this.Controls.Add(tabs);
-            this.Controls.Add(btnKaydet);
+            this.Controls.Add(bottomPanel);
 
-            // --- HATA ÇÖZÜMÜ: OLAYLARI EN SONA TAŞIDIK ---
-            // Tüm kontroller çizildikten sonra olayları bağla
+            // Event'leri bağla
             txtPivot.TextChanged += Input_TextChanged;
             txtKesimAcisi.TextChanged += Input_TextChanged;
             txtManuelYatikZ.TextChanged += Input_TextChanged;
             txtCalibCap.TextChanged += Input_TextChanged;
-
-            // İşte eksik olanlar:
             txtCalibZ_Dik.TextChanged += Input_TextChanged;
             txtCalibZ_Yatik.TextChanged += Input_TextChanged;
         }
 
-        private void AddLabelText(TabPage page, string lbl, ref TextBox txt, int top)
+        private TabPage CreateModernTab(string title)
         {
-            Label l = new Label { Text = lbl, Top = top, Left = 20, AutoSize = true };
-            txt = new TextBox { Top = top - 3, Left = 220, Width = 100 };
-            page.Controls.Add(l);
-            page.Controls.Add(txt);
+            return new TabPage(title)
+            {
+                BackColor = Color.FromArgb(240, 242, 245),
+                Padding = new Padding(10),
+                Font = new Font("Segoe UI", 9F)
+            };
         }
 
-        private void AddLabelTextToGroup(GroupBox grp, string lbl, ref TextBox txt, int top)
+        private Panel CreateCard(string title, int top)
         {
-            Label l = new Label { Text = lbl, Top = top, Left = 20, AutoSize = true };
-            txt = new TextBox { Top = top - 3, Left = 250, Width = 100 };
-            grp.Controls.Add(l);
-            grp.Controls.Add(txt);
+            Panel card = new Panel
+            {
+                Top = top,
+                Left = 10,
+                Width = 750,
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.None
+            };
+
+            // Gölge efekti için
+            card.Paint += (s, e) =>
+            {
+                e.Graphics.DrawRectangle(new Pen(Color.FromArgb(220, 223, 230)), 0, 0, card.Width - 1, card.Height - 1);
+            };
+
+            Label lblTitle = new Label
+            {
+                Text = title,
+                Location = new Point(15, 12),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(52, 58, 64)
+            };
+            card.Controls.Add(lblTitle);
+
+            return card;
+        }
+
+        private Panel CreateWarningCard(string title, int top)
+        {
+            Panel card = CreateCard(title, top);
+            card.BackColor = Color.FromArgb(255, 250, 240);
+            return card;
+        }
+
+        private Panel CreateDangerCard(string title, int top)
+        {
+            Panel card = CreateCard(title, top);
+            card.BackColor = Color.FromArgb(255, 245, 245);
+            return card;
+        }
+
+        private void AddModernInput(Control parent, string labelText, string unit, ref TextBox textBox, int top)
+        {
+            Label lbl = new Label
+            {
+                Text = labelText,
+                Location = new Point(25, top + 5),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.FromArgb(73, 80, 87)
+            };
+            parent.Controls.Add(lbl);
+
+            textBox = new TextBox
+            {
+                Location = new Point(250, top),
+                Width = 150,
+                Height = 30,
+                Font = new Font("Segoe UI", 10F),
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            parent.Controls.Add(textBox);
+
+            if (!string.IsNullOrEmpty(unit))
+            {
+                Label lblUnit = new Label
+                {
+                    Text = unit,
+                    Location = new Point(410, top + 5),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 9F),
+                    ForeColor = Color.FromArgb(108, 117, 125)
+                };
+                parent.Controls.Add(lblUnit);
+            }
+        }
+
+        private Button CreateModernButton(string text, int left, int top, Color color)
+        {
+            Button btn = new Button
+            {
+                Text = text,
+                Location = new Point(left, top),
+                Size = new Size(200, 40),
+                BackColor = color,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            return btn;
         }
     }
 }
