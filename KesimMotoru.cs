@@ -8,16 +8,7 @@ namespace EVYELI4TARAFADA
     {
         private MakineAyarlari _ayarlar;
         private GCodeUretici _gcode;
-        private struct PointD
-        {
-            public double X;
-            public double Y;
-            public PointD(double x, double y)
-            {
-                X = x;
-                Y = y;
-            }
-        }
+        private struct PointD { public double X; public double Y; public PointD(double x, double y) { X = x; Y = y; } }
 
         public KesimMotoru(MakineAyarlari ayarlar)
         {
@@ -26,461 +17,293 @@ namespace EVYELI4TARAFADA
         }
 
         // --- KAFA HAREKETLERİ ---
-
         private void KafayiYatir(double cAcisi, double hedefAci)
         {
             _gcode.HizliGit(c: cAcisi);
-
-            if (_ayarlar.MotorluAciEkseni)
-            {
-                _gcode.HizliGit(a: -hedefAci);
-            }
+            if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -hedefAci);
             else
             {
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Yatir_Tetik);
-
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Yatir_Islem} (Kafa Yatiyor)");
-
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
             }
         }
 
         private void KafayiKaldir(double cAcisi)
         {
-            if (_ayarlar.MotorluAciEkseni)
-            {
-                _gcode.HizliGit(a: 0);
-                _gcode.HizliGit(c: cAcisi);
-            }
+            if (_ayarlar.MotorluAciEkseni) { _gcode.HizliGit(a: 0); _gcode.HizliGit(c: cAcisi); }
             else
             {
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Kaldir_Tetik);
-
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Kaldir_Islem} (Kafa Kalkiyor)");
-
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
-
                 _gcode.HizliGit(c: cAcisi);
             }
         }
 
         // --- ANA G-CODE ÜRETİMİ ---
-
         public void GCodeDosyasiOlustur(TasBilgisi tas, KesimPlani plan, string dosyaYolu)
         {
             // 1. GÜVENLİK YÜKSEKLİKLERİ
             double tahtaYuzeyiZ = -tas.TablaReferansMesafesi;
             double tasUstuZ = tahtaYuzeyiZ + tas.GercekKalinlik;
-
             double kafaYatmaGuvenlikZ = _ayarlar.GuvenlikMesafesi;
-
             double duzGuvenliZ = tasUstuZ + _ayarlar.DuzKesimGuvenlikMesafesi;
             if (duzGuvenliZ > kafaYatmaGuvenlikZ) duzGuvenliZ = kafaYatmaGuvenlikZ;
 
             _gcode.BaslangicKodlari(_ayarlar.DevirHizi, _ayarlar.IlerlemeHizi, kafaYatmaGuvenlikZ);
+            OfsetSonucu teorikOfset = KinematikHesaplayici.OfsetleriHesapla(_ayarlar, tas.GercekKalinlik);
 
-            OfsetSonucu teorikOfset = KinematikHesaplayici.OfsetleriHesapla(_ayarlar);
-
-            double yArka = 0;
-            double yOn = -tas.Boy;
-            double xSol = 0;
-            double xSag = tas.En;
-
+            double yArka = 0; double yOn = -tas.Boy; double xSol = 0; double xSag = tas.En;
             double duzKesimZ = tahtaYuzeyiZ - tas.DalmaMiktari;
-
             double kesimAcisi = _ayarlar.KesimAcisi > 0 ? _ayarlar.KesimAcisi : 45.0;
             double aciRadyan = kesimAcisi * (Math.PI / 180.0);
             double tanAci = Math.Tan(aciRadyan);
 
-            // GİRİŞ / ÇIKIŞ AYARLARI
             double GIRIS_PAYI = _ayarlar.GirisOfseti > 0 ? _ayarlar.GirisOfseti : 10.0;
             double CIKIS_PAYI = _ayarlar.CikisOfseti > 0 ? _ayarlar.CikisOfseti : 10.0;
 
             // =============================================================================
             // A) ÇITA (DAMAR TAKİBİ) KESİMLERİ 
             // =============================================================================
+            // DAMAR FARKI İPTAL EDİLDİ. 
+            // Sadece Boşluk ve Genişlik ile "Zincirleme" hesap yapılıyor.
 
-            double damarFarki = (tas.GercekKalinlik > 0) ? (20.0 - tas.GercekKalinlik) : 0;
-            double CITA_ARA_BOSLUK = _ayarlar.TezgahCitaBoslugu > 0 ? _ayarlar.TezgahCitaBoslugu : 3.0;
+            double CITA_ARA_BOSLUK = _ayarlar.TezgahCitaBoslugu > 0 ? _ayarlar.TezgahCitaBoslugu : 0;
 
             if (tas.CitaGenisligi > 0)
             {
-                double citaMesafesi = tas.CitaGenisligi + tas.TesterePayi;
+                // 1. ADIM MESAFESİ: Tezgah sınırından ne kadar uzaklaşacağız?
+                // = Bıçak Payı + Boşluk
+                double adim1_45lik = tas.TesterePayi + CITA_ARA_BOSLUK;
 
-                // 1. SOL ÇITA (Açılı: +90)
+                // 2. ADIM MESAFESİ: 45'lik kesimden ne kadar daha uzaklaşacağız?
+                // = Çıta Genişliği + Boşluk (Güvenlik payı olarak yine boşluk kadar açıyoruz)
+                double adim2_Duz = tas.CitaGenisligi + CITA_ARA_BOSLUK;
+
+                // -------------------------------------------------------------------------
+                // 1. SOL ÇITA (Tezgah: -90 / Çıta: +90) -> Ters Açı
+                // -------------------------------------------------------------------------
                 if (plan.Kenar1_Cita)
                 {
-                    double xDuzleme = xSol - citaMesafesi - tas.CitaGenisligi;
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiKaldir(-90);
-                    _gcode.HizliGit(x: xDuzleme, y: yArka + GIRIS_PAYI);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.HizliGit(z: duzGuvenliZ);
+                    // A) DÜZ KESİM (Kaba Kesim) -> En uzağa git
+                    // Konum: xSol - (Adım1 + Adım2)
+                    double xDuzleme = xSol - adim1_45lik - adim2_Duz;
 
-                    // 45 KESİM
-                    double xCita45 = xSol - citaMesafesi;
-                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
-                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki + damarFarki;
-                    double xHedef = xCita45 + xyOfset + tas.TesterePayi + CITA_ARA_BOSLUK;
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiKaldir(-90);
+                    _gcode.HizliGit(x: xDuzleme, y: yArka + GIRIS_PAYI); _gcode.HizliGit(z: duzGuvenliZ);
+                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ);
+
+                    // B) 45 KESİM (NET/PERDAH) -> +90 Derece
+                    // Konum: xSol - Adım1
+                    double xCita45 = xSol - adim1_45lik;
+
+                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki; // +90 (Sağ) ayarı
+                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
+
+                    // Bıçak +90 (/) durduğu için, ofseti EKLİYORUZ.
+                    double xHedef = xCita45 + xyOfset;
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                     double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                     double xBaslangic = xHedef + (zFarkiKisa * tanAci);
 
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiYatir(90, kesimAcisi);
-
-                    _gcode.HizliGit(x: xBaslangic, y: yOn-GIRIS_PAYI);
-                    _gcode.HizliGit(z: yaklasmaZ);
-
-                    _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: yArka+CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiYatir(90, kesimAcisi);
+                    _gcode.HizliGit(x: xBaslangic, y: yOn - GIRIS_PAYI); _gcode.HizliGit(z: yaklasmaZ);
+                    _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yArka + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2); _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                 }
 
-                // 2. ÖN ÇITA (Açılı: 180)
+                // -------------------------------------------------------------------------
+                // 2. ÖN ÇITA (Tezgah: 0 / Çıta: 180) -> Ters Açı
+                // -------------------------------------------------------------------------
                 if (plan.Kenar2_Cita)
                 {
-                    double yDuzleme = yOn - citaMesafesi - tas.CitaGenisligi - tas.TesterePayi;
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiKaldir(0);
-                    _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yDuzleme);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.HizliGit(z: duzGuvenliZ);
+                    // A) DÜZ KESİM
+                    double yDuzleme = yOn - adim1_45lik - adim2_Duz;
 
-                    // 45 KESİM
-                    double yCita45 = yOn - citaMesafesi;
-                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
-                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki + damarFarki;
-                    double yHedef = yCita45 + xyOfset + tas.TesterePayi + CITA_ARA_BOSLUK;
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiKaldir(0);
+                    _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yDuzleme); _gcode.HizliGit(z: duzGuvenliZ);
+                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ);
+
+                    // B) 45 KESİM -> 180 Derece (Arkaya Yatık)
+                    double yCita45 = yOn - adim1_45lik;
+
+                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki; // 180 (Arka) ayarı
+                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
+
+                    double yHedef = yCita45 + xyOfset;
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                     double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                     double yBaslangic = yHedef + (zFarkiKisa * tanAci);
 
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiYatir(180, kesimAcisi);
-
-                    _gcode.HizliGit(x: xSag + GIRIS_PAYI, y: yBaslangic);
-                    _gcode.HizliGit(z: yaklasmaZ);
-
-                    _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(x: xSol - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiYatir(180, kesimAcisi);
+                    _gcode.HizliGit(x: xSag + GIRIS_PAYI, y: yBaslangic); _gcode.HizliGit(z: yaklasmaZ);
+                    _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSol - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2); _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                 }
 
-                // 3. SAĞ ÇITA (Açılı: -90)
+                // -------------------------------------------------------------------------
+                // 3. SAĞ ÇITA (Tezgah: +90 / Çıta: -90) -> Ters Açı
+                // -------------------------------------------------------------------------
                 if (plan.Kenar3_Cita)
                 {
-                    double xDuzleme = xSag + citaMesafesi + tas.CitaGenisligi + tas.TesterePayi;
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiKaldir(-90);
-                    _gcode.HizliGit(x: xDuzleme, y: yArka + GIRIS_PAYI);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.HizliGit(z: duzGuvenliZ);
+                    // A) DÜZ KESİM
+                    double xDuzleme = xSag + adim1_45lik + adim2_Duz;
 
-                    // 45 KESİM
-                    double xCita45 = xSag + citaMesafesi;
-                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
-                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki + damarFarki;
-                    double xHedef = xCita45 - xyOfset - tas.TesterePayi - CITA_ARA_BOSLUK;
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiKaldir(-90);
+                    _gcode.HizliGit(x: xDuzleme, y: yArka + GIRIS_PAYI); _gcode.HizliGit(z: duzGuvenliZ);
+                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ);
+
+                    // B) 45 KESİM -> -90 Derece
+                    double xCita45 = xSag + adim1_45lik;
+
+                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki; // -90 (Sol) ayarı
+                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
+
+                    // Bıçak -90 (\) durduğu için ofseti ÇIKARIYORUZ.
+                    double xHedef = xCita45 - xyOfset;
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                     double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                     double xBaslangic = xHedef - (zFarkiKisa * tanAci);
 
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiYatir(-90, kesimAcisi);
-
-                    _gcode.HizliGit(x: xBaslangic, y: yArka + GIRIS_PAYI);
-                    _gcode.HizliGit(z: yaklasmaZ);
-
-                    _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiYatir(-90, kesimAcisi);
+                    _gcode.HizliGit(x: xBaslangic, y: yArka + GIRIS_PAYI); _gcode.HizliGit(z: yaklasmaZ);
+                    _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2); _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                 }
 
-                // 4. ARKA ÇITA (Açılı: 0)
+                // -------------------------------------------------------------------------
+                // 4. ARKA ÇITA (Tezgah: 180 / Çıta: 0) -> Ters Açı
+                // -------------------------------------------------------------------------
                 if (plan.Kenar4_Cita)
                 {
-                    double yDuzleme = yArka + citaMesafesi + tas.CitaGenisligi;
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiKaldir(0);
-                    _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yDuzleme);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.HizliGit(z: duzGuvenliZ);
+                    // A) DÜZ KESİM
+                    double yDuzleme = yArka + adim1_45lik + adim2_Duz;
 
-                    // 45 KESİM
-                    double yCita45 = yArka + citaMesafesi;
-                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
-                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki + damarFarki;
-                    double yHedef = yCita45 - xyOfset - tas.TesterePayi - CITA_ARA_BOSLUK;
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiKaldir(0);
+                    _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yDuzleme); _gcode.HizliGit(z: duzGuvenliZ);
+                    _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ);
+
+                    // B) 45 KESİM -> 0 Derece (Dik)
+                    double yCita45 = yArka + adim1_45lik;
+
+                    double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki; // 0 (Ön) ayarı
+                    double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
+
+                    double yHedef = yCita45 - xyOfset;
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                     double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                     double yBaslangic = yHedef - (zFarkiKisa * tanAci);
 
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiYatir(0, kesimAcisi);
-
-                    _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yBaslangic);
-                    _gcode.HizliGit(z: yaklasmaZ);
-
-                    _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                    _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiYatir(0, kesimAcisi);
+                    _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yBaslangic); _gcode.HizliGit(z: yaklasmaZ);
+                    _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2); _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                 }
             }
 
             // =========================================================
-            // B) DIŞ TEZGAH KESİMLERİ (GİRİŞ/ÇIKIŞ VE MANUEL Z DAHİL)
+            // B) DIŞ TEZGAH KESİMLERİ 
             // =========================================================
+            // DAMAR FARKI SİLİNDİ. (solDamarOfseti gibi değişkenler kaldırıldı)
 
             bool sonPozisyonYukarida = true;
 
-            // -------------------------------------------------------------------------
             // 1. SOL KENAR
-            // -------------------------------------------------------------------------
-            double solDamarOfseti = plan.Kenar1_Cita ? damarFarki : 0;
-
             if (plan.Kenar1_45Derece)
             {
-                // --- 45 DERECE KESİM ---
                 if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-
                 double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
-                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki + solDamarOfseti;
+                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                 double xHedef = xSol - xyOfset - tas.TesterePayi;
-
                 double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
-                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
-                double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
-                double xBaslangic = xHedef - (zFarkiKisa * tanAci);
-
-                _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                KafayiYatir(-90, kesimAcisi);
-
-                // GİRİŞ/ÇIKIŞ UYGULAMASI (Y EKSENİ)
-                _gcode.HizliGit(x: xBaslangic, y: yArka + GIRIS_PAYI);
-                _gcode.HizliGit(z: yaklasmaZ);
-
-                _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-
-                _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                sonPozisyonYukarida = true;
+                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef - (zFarkiKisa * tanAci);
+                _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiYatir(-90, kesimAcisi);
+                _gcode.HizliGit(x: xBaslangic, y: yArka + GIRIS_PAYI); _gcode.HizliGit(z: yaklasmaZ);
+                _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
+                _gcode.HizliGit(z: kafaYatmaGuvenlikZ); sonPozisyonYukarida = true;
             }
             else
             {
-                // --- DÜZ (90) KESİM ---
-                if (sonPozisyonYukarida)
-                {
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    KafayiKaldir(-90);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                }
-                else
-                {
-                    KafayiKaldir(-90);
-                }
-
-                // GİRİŞ/ÇIKIŞ UYGULAMASI
-                _gcode.HizliGit(x: xSol, y: yArka + GIRIS_PAYI);
-                _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.HizliGit(z: duzGuvenliZ);
-
-                sonPozisyonYukarida = false;
+                if (sonPozisyonYukarida) { _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiKaldir(-90); _gcode.HizliGit(z: duzGuvenliZ); } else { KafayiKaldir(-90); }
+                _gcode.HizliGit(x: xSol, y: yArka + GIRIS_PAYI); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
             }
 
-            // -------------------------------------------------------------------------
-            // 2. ÖN (ALT) KENAR
-            // -------------------------------------------------------------------------
-            double onDamarOfseti = plan.Kenar2_Cita ? damarFarki : 0;
-
+            // 2. ÖN KENAR
             if (plan.Kenar2_45Derece)
             {
                 if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-
                 double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
-                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki + onDamarOfseti;
+                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                 double yHedef = yOn - xyOfset - tas.TesterePayi;
-
                 double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
-                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
-                double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
-                double yBaslangic = yHedef - (zFarkiKisa * tanAci);
-
+                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef - (zFarkiKisa * tanAci);
                 KafayiYatir(0, kesimAcisi);
-
-                // GİRİŞ/ÇIKIŞ UYGULAMASI (X EKSENİ)
-                _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yBaslangic);
-                _gcode.HizliGit(z: yaklasmaZ);
-
-                _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-
-                _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                sonPozisyonYukarida = true;
+                _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yBaslangic); _gcode.HizliGit(z: yaklasmaZ);
+                _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
+                _gcode.HizliGit(z: kafaYatmaGuvenlikZ); sonPozisyonYukarida = true;
             }
             else
             {
-                if (sonPozisyonYukarida)
-                {
-                    KafayiKaldir(0);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                }
-                else
-                {
-                    KafayiKaldir(0);
-                }
-
-                _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yOn - tas.TesterePayi);
-                _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.HizliGit(z: duzGuvenliZ);
-
-                sonPozisyonYukarida = false;
+                if (sonPozisyonYukarida) { KafayiKaldir(0); _gcode.HizliGit(z: duzGuvenliZ); } else { KafayiKaldir(0); }
+                _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yOn - tas.TesterePayi); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
             }
 
-            // -------------------------------------------------------------------------
             // 3. SAĞ KENAR
-            // -------------------------------------------------------------------------
-            double sagDamarOfseti = plan.Kenar3_Cita ? damarFarki : 0;
-
             if (plan.Kenar3_45Derece)
             {
                 if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-
                 double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
-                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki + sagDamarOfseti;
+                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                 double xHedef = xSag + xyOfset + tas.TesterePayi;
-
                 double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
-                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
-                double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
-                double xBaslangic = xHedef + (zFarkiKisa * tanAci);
-
+                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef + (zFarkiKisa * tanAci);
                 KafayiYatir(90, kesimAcisi);
-
-                // GİRİŞ/ÇIKIŞ UYGULAMASI (Y EKSENİ)
-                _gcode.HizliGit(x: xBaslangic, y: yOn - GIRIS_PAYI);
-                _gcode.HizliGit(z: yaklasmaZ);
-
-                _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(y: yArka + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-
-                _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                sonPozisyonYukarida = true;
+                _gcode.HizliGit(x: xBaslangic, y: yOn - GIRIS_PAYI); _gcode.HizliGit(z: yaklasmaZ);
+                _gcode.KesimYap(x: xHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yArka + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.KesimYap(x: xBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
+                _gcode.HizliGit(z: kafaYatmaGuvenlikZ); sonPozisyonYukarida = true;
             }
             else
             {
-                if (sonPozisyonYukarida)
-                {
-                    KafayiKaldir(-90);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                }
-                else
-                {
-                    KafayiKaldir(-90);
-                }
-
-                _gcode.HizliGit(x: xSag + tas.TesterePayi, y: yOn - GIRIS_PAYI);
-                _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(y: yArka + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.HizliGit(z: duzGuvenliZ);
-
-                sonPozisyonYukarida = false;
+                if (sonPozisyonYukarida) { KafayiKaldir(-90); _gcode.HizliGit(z: duzGuvenliZ); } else { KafayiKaldir(-90); }
+                _gcode.HizliGit(x: xSag + tas.TesterePayi, y: yArka + GIRIS_PAYI); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
             }
 
-            // -------------------------------------------------------------------------
-            // 4. ARKA (ÜST) KENAR
-            // -------------------------------------------------------------------------
-            double arkaDamarOfseti = plan.Kenar4_Cita ? damarFarki : 0;
-
+            // 4. ARKA KENAR
             if (plan.Kenar4_45Derece)
             {
                 if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-
                 double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
-                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki + arkaDamarOfseti;
+                double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                 double yHedef = yArka + xyOfset + tas.TesterePayi;
-
                 double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
-
-                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
-                double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
-                double yBaslangic = yHedef + (zFarkiKisa * tanAci);
-
+                double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef + (zFarkiKisa * tanAci);
                 KafayiYatir(180, kesimAcisi);
-
-                // GİRİŞ/ÇIKIŞ UYGULAMASI (X EKSENİ)
-                _gcode.HizliGit(x: xSag + GIRIS_PAYI, y: yBaslangic);
-                _gcode.HizliGit(z: yaklasmaZ);
-
-                _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(x: xSol - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
-
-                _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                sonPozisyonYukarida = true;
+                _gcode.HizliGit(x: xSag + GIRIS_PAYI, y: yBaslangic); _gcode.HizliGit(z: yaklasmaZ);
+                _gcode.KesimYap(y: yHedef, z: zHedef, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSol - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.KesimYap(y: yBaslangic, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 2);
+                _gcode.HizliGit(z: kafaYatmaGuvenlikZ); sonPozisyonYukarida = true;
             }
             else
             {
-                if (sonPozisyonYukarida)
-                {
-                    KafayiKaldir(0);
-                    _gcode.HizliGit(z: duzGuvenliZ);
-                }
-                else
-                {
-                    KafayiKaldir(0);
-                }
-
-                _gcode.HizliGit(x: xSag + GIRIS_PAYI, y: yArka);
-                _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                _gcode.KesimYap(x: xSol - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
-                _gcode.HizliGit(z: duzGuvenliZ);
-
-                sonPozisyonYukarida = false;
+                if (sonPozisyonYukarida) { KafayiKaldir(0); _gcode.HizliGit(z: duzGuvenliZ); } else { KafayiKaldir(0); }
+                _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yArka); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
             }
 
             EvyeKesimleriniYap(tas, tahtaYuzeyiZ, kafaYatmaGuvenlikZ, duzGuvenliZ, teorikOfset, duzKesimZ, yOn, yArka, xSol, xSag, kesimAcisi, tanAci, tasUstuZ);
 
-            // İşlem sonu
             _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
             KafayiKaldir(0);
-
             _gcode.Bitir();
             _gcode.DosyayaKaydet(dosyaYolu);
         }
-
         private void EvyeKesimleriniYap(TasBilgisi tas, double tahtaZ, double kafaYatmaGuvenlikZ, double duzGuvenliZ, OfsetSonucu teorikOfset, double duzKesimZ, double yReferansOn, double yReferansArka, double xSol, double xSag, double aci, double tanAci, double tasUstuZ)
         {
             if (tas.Evyeler == null || tas.Evyeler.Count == 0) return;

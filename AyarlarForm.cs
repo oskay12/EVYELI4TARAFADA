@@ -13,6 +13,7 @@ namespace EVYELI4TARAFADA
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
         private TextBox txtDuzGuvenlik;
         private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatayKesimYaklasmaMesafesi;
+        private TextBox txtKalibTasKalinligi; // <--- YENİ: Kalibrasyon Taş Kalınlığı Kutusu
 
         // YENİ: Giriş/Çıkış ve Manuel Z
         private TextBox txtGirisOfset, txtCikisOfset;
@@ -129,6 +130,7 @@ namespace EVYELI4TARAFADA
             txtCitaBoslugu.Text = _ayarlar.TezgahCitaBoslugu.ToString();
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
             txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
+            txtKalibTasKalinligi.Text = _ayarlar.KalibrasyonTasKalinligi.ToString(); // <--- YENİ: Veriyi Yükle
 
             // Yeni Alanlar
             txtManuelYatikZ.Text = _ayarlar.ManuelYatikZ.ToString();
@@ -154,12 +156,16 @@ namespace EVYELI4TARAFADA
 
             pnlPnomatik.Enabled = !chkMotorlu.Checked;
 
-            txtFrezeX.Text = _ayarlar.Freze.X_Ofseti.ToString();
-            txtFrezeY.Text = _ayarlar.Freze.Y_Ofseti.ToString();
-            txtFrezeZ.Text = _ayarlar.Freze.Z_Ofseti.ToString();
-            txtFrezeCap.Text = _ayarlar.Freze.Cap.ToString();
-            txtFrezeAktif.Text = _ayarlar.Freze.AktifEtmeKodu;
-            txtFrezePasif.Text = _ayarlar.Freze.PasifEtmeKodu;
+            if (_ayarlar.FrezeModuAktif)
+            {
+                txtFrezeX.Text = _ayarlar.Freze.X_Ofseti.ToString();
+                txtFrezeY.Text = _ayarlar.Freze.Y_Ofseti.ToString();
+                txtFrezeZ.Text = _ayarlar.Freze.Z_Ofseti.ToString();
+                txtFrezeCap.Text = _ayarlar.Freze.Cap.ToString();
+
+                txtFrezeAktif.Text = _ayarlar.Freze.AktifEtmeKodu;
+                txtFrezePasif.Text = _ayarlar.Freze.PasifEtmeKodu;
+            }
 
             txtOnZ.Text = _ayarlar.Kalibrasyon.On_Z_Farki.ToString();
             txtOnKacik.Text = _ayarlar.Kalibrasyon.On_Kaciklik_Farki.ToString();
@@ -180,6 +186,7 @@ namespace EVYELI4TARAFADA
 
             _ayarlar.PivotMesafesi = Oku(txtPivot);
             _ayarlar.DevirHizi = Oku(txtDevir);
+            _ayarlar.KalibrasyonTasKalinligi = Oku(txtKalibTasKalinligi); // <--- YENİ: Veriyi Kaydet
             _ayarlar.IlerlemeHizi = Oku(txtIlerleme);
             _ayarlar.DalmaHizi = Oku(txtDalma);
             _ayarlar.GuvenlikMesafesi = Oku(txtGuvenlikMesafe);
@@ -206,13 +213,18 @@ namespace EVYELI4TARAFADA
             _ayarlar.Pnomatik.Kod_Kaldir_Tetik = txtKodKaldirTetik.Text;
             _ayarlar.Pnomatik.Kod_Kaldir_Islem = txtKodKaldirIslem.Text;
 
-            if (_ayarlar.Freze == null) _ayarlar.Freze = new FrezeAyarlari();
-            _ayarlar.Freze.X_Ofseti = Oku(txtFrezeX);
-            _ayarlar.Freze.Y_Ofseti = Oku(txtFrezeY);
-            _ayarlar.Freze.Z_Ofseti = Oku(txtFrezeZ);
-            _ayarlar.Freze.Cap = Oku(txtFrezeCap);
-            _ayarlar.Freze.AktifEtmeKodu = txtFrezeAktif.Text;
-            _ayarlar.Freze.PasifEtmeKodu = txtFrezePasif.Text;
+            if (_ayarlar.FrezeModuAktif)
+            {
+                if (_ayarlar.Freze == null) _ayarlar.Freze = new FrezeAyarlari();
+                _ayarlar.Freze.X_Ofseti = Oku(txtFrezeX);
+                _ayarlar.Freze.Y_Ofseti = Oku(txtFrezeY);
+                _ayarlar.Freze.Z_Ofseti = Oku(txtFrezeZ);
+                _ayarlar.Freze.Cap = Oku(txtFrezeCap);
+                _ayarlar.Freze.AktifEtmeKodu = txtFrezeAktif.Text;
+                _ayarlar.Freze.PasifEtmeKodu = txtFrezePasif.Text;
+            }
+
+          
 
             if (_ayarlar.Kalibrasyon == null) _ayarlar.Kalibrasyon = new Toleranslar();
             _ayarlar.Kalibrasyon.On_Z_Farki = Oku(txtOnZ);
@@ -259,7 +271,7 @@ namespace EVYELI4TARAFADA
         {
             DialogResult cevap = MessageBox.Show(
                 "DİKKAT! Pivot Mesafesi Hesaplama Modu.\n\nBu işlem SADECE makine ilk kurulurken veya motor sökülüp takıldığında yapılmalıdır.\nSadece testere değiştirdiyseniz bu işlemi YAPMAYIN!\n\nYine de Pivotu yeniden hesaplamak istiyor musunuz?",
-                "Kritik Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Stop);
+                "Kritik Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
 
             if (cevap == DialogResult.No) return;
 
@@ -333,6 +345,7 @@ namespace EVYELI4TARAFADA
             AddModernInput(cardKinematik, "Yatma Açısı", "°", ref txtKesimAcisi, cardY); cardY += 50;
             AddModernInput(cardKinematik, "Z Güvenlik (45°)", "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;
             AddModernInput(cardKinematik, "Z Güvenlik (Düz)", "mm", ref txtDuzGuvenlik, cardY); cardY += 50;
+            AddModernInput(cardKinematik, "Kalib. Taş Kalınlığı", "mm", ref txtKalibTasKalinligi, cardY); cardY += 50;
             cardKinematik.Height = cardY + 20;
             mainPanel.Controls.Add(cardKinematik);
             yPos += cardKinematik.Height + 20;
@@ -606,6 +619,7 @@ namespace EVYELI4TARAFADA
 
             // Event'leri bağla
             txtPivot.TextChanged += Input_TextChanged;
+            txtKalibTasKalinligi.TextChanged += (s, e) => GuncelTeorikZyiHesaplaVeGoster();
             txtKesimAcisi.TextChanged += Input_TextChanged;
             txtManuelYatikZ.TextChanged += Input_TextChanged;
             txtCalibCap.TextChanged += Input_TextChanged;

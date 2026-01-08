@@ -65,6 +65,7 @@ namespace EVYELI4TARAFADA
         public double DalmaMiktari { get; set; } = 2.0;
 
         public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
+        public double KalibrasyonTasKalinligi { get; set; } = 20.0;
         public FrezeAyarlari Freze { get; set; } = new FrezeAyarlari();
     }
 

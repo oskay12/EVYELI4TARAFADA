@@ -12,28 +12,39 @@ namespace EVYELI4TARAFADA
     public static class KinematikHesaplayici
     {
         // Makine 45 (veya başka açıya) yattığında oluşan fiziksel kaçıklığı hesaplar
-        public static OfsetSonucu OfsetleriHesapla(MakineAyarlari ayar)
+        public static OfsetSonucu OfsetleriHesapla(MakineAyarlari ayar, double mevcutTasKalinligi)
         {
             OfsetSonucu sonuc = new OfsetSonucu();
 
-            // Pivot: Motorun döndüğü mil ile testere göbeği arasındaki mesafe
-            // Yarıçap: Testerenin yarıçapı
-            // Toplam Kol: Dönme merkezinden en uca (elmasa) olan mesafe
+            // 1. TEMEL GEOMETRİ HESABI
             double testereYaricap = ayar.TestereCapi / 2.0;
             double toplamKolUzunlugu = ayar.PivotMesafesi + testereYaricap;
 
             if (toplamKolUzunlugu <= 0) return sonuc;
 
-            // Dinamik Açı Hesabı (Kullanıcı 47 girdiyse ona göre hesaplar)
             double aciDerece = ayar.KesimAcisi > 0 ? ayar.KesimAcisi : 45.0;
             double aciRadyan = aciDerece * (Math.PI / 180.0);
+            double tanAci = Math.Tan(aciRadyan);
 
-            // X Kaçıklığı (Sinüs bileşeni)
-            sonuc.X_Kaymasi = toplamKolUzunlugu * Math.Sin(aciRadyan);
+            // 2. TEORİK UÇ KAYMASI (Pivot noktasından bıçak ucuna kadar olan kayma)
+            double tipXKaymasi = toplamKolUzunlugu * Math.Sin(aciRadyan);
+            double tipZKaymasi = toplamKolUzunlugu * (1.0 - Math.Cos(aciRadyan));
 
-            // Z Kaybı (1 - Cosinus bileşeni)
-            // Uç ne kadar havaya kalkıyor?
-            sonuc.Z_Kaymasi = toplamKolUzunlugu * (1.0 - Math.Cos(aciRadyan));
+            // 3. DİNAMİK KALINLIK TELAFİSİ (Hardcoded Değil!)
+            // ayar.KalibrasyonKalinligi: Kullanıcının ayarlar ekranından girdiği referans değer (Örn: 12)
+            double kalibrasyonRef = ayar.KalibrasyonTasKalinligi > 0 ? ayar.KalibrasyonTasKalinligi : 0;
+
+            // Mevcut taş ile kalibrasyon taşı arasındaki fark
+            // ΔT = T_mevcut - T_ref
+            double kalinlikFarki = mevcutTasKalinligi - kalibrasyonRef;
+
+            // Yataydaki izdüşüm farkı: ΔX = ΔT * tan(θ)
+            double telafiX = kalinlikFarki * tanAci;
+
+            // SONUÇ: Teorik kaymadan sadece kalınlık farkından gelen sapmayı çıkartıyoruz.
+            // Bu sayede mevcutTasKalinligi == KalibrasyonKalinligi ise telafi 0 olur, ayarların bozulmaz.
+            sonuc.X_Kaymasi = tipXKaymasi - telafiX;
+            sonuc.Z_Kaymasi = tipZKaymasi;
 
             return sonuc;
         }

@@ -1,8 +1,9 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Linq;
+using System.Drawing;
 
 namespace EVYELI4TARAFADA
 {
@@ -11,20 +12,112 @@ namespace EVYELI4TARAFADA
         private MakineAyarlari _ayarlar;
         private List<EvyeBilgisi> _aktifEvyeler = new List<EvyeBilgisi>();
 
-        // --- DÝNAMÝK KONTROLLER (Damar Takibi) ---
+        // --- DÄ°NAMÄ°K KONTROLLER (Damar Takibi) ---
         private CheckBox chkDamarSol;
         private CheckBox chkDamarOn;
         private CheckBox chkDamarSag;
         private CheckBox chkDamarArka;
-
+        private RotatedLabel labelSol;
+        private RotatedLabel labelSag;
         public Form1()
         {
             InitializeComponent();
+
+            // --- 1. SOL ETÄ°KET (DÄ°KEY) ---
+            labelSol = new RotatedLabel();
+            // Label'a tÄ±klayÄ±nca checkbox mantÄ±ÄŸÄ± Ã§alÄ±ÅŸsÄ±n
+            labelSol.Click += (s, e) => RenkDegistir(checkBox1, cb1, labelSol);
+            AyarlarVeYerlestir(labelSol, cb1, "AÃ§Ä±lÄ± Kesim", -90);
+
+            // --- 2. SAÄž ETÄ°KET (DÄ°KEY) ---
+            labelSag = new RotatedLabel();
+            labelSag.Click += (s, e) => RenkDegistir(checkBox3, cb3, labelSag);
+            AyarlarVeYerlestir(labelSag, cb3, "AÃ§Ä±lÄ± Kesim", 90);
+
+            // --- 3. Ã–N VE ARKA (YATAY) ---
+            // label21 ve label23 zaten Designer'da var, sadece ayar Ã§ekiyoruz
+            label21.Click += (s, e) => RenkDegistir(checkBox2, cb2, label21);
+            YatayEtiketiHizala(label21, cb2, "AÃ§Ä±lÄ± Kesim");
+
+            label23.Click += (s, e) => RenkDegistir(checkBox4, cb4, label23);
+            YatayEtiketiHizala(label23, cb4, "AÃ§Ä±lÄ± Kesim");
+
+            // --- 4. KRÄ°TÄ°K NOKTA: EN SONDA BU FONKSÄ°YONU Ã‡AÄžIRIN ---
+            VarsayilanGorselleriYukle();
+        }
+        private void VarsayilanGorselleriYukle()
+        {
+            Color yesilRenk = Color.FromArgb(40, 167, 69);
+
+            // Checkbox'larÄ±n mantÄ±ksal olarak seÃ§ili olduÄŸundan emin ol
+            checkBox1.Checked = true;
+            checkBox2.Checked = true;
+            checkBox3.Checked = true;
+            checkBox4.Checked = true;
+
+            // --- SOL TARAF ---
+            cb1.BackColor = yesilRenk;
+            labelSol.BackColor = yesilRenk;
+            labelSol.Text = "AÃ§Ä±lÄ± Kesim";
+
+            // --- Ã–N TARAF ---
+            cb2.BackColor = yesilRenk;
+            label21.BackColor = yesilRenk;
+            label21.Text = "AÃ§Ä±lÄ± Kesim";
+
+            // --- SAÄž TARAF ---
+            cb3.BackColor = yesilRenk;
+            labelSag.BackColor = yesilRenk;
+            labelSag.Text = "AÃ§Ä±lÄ± Kesim";
+
+            // --- ARKA TARAF ---
+            cb4.BackColor = yesilRenk;
+            label23.BackColor = yesilRenk;
+            label23.Text = "AÃ§Ä±lÄ± Kesim";
+        }
+        private void AyarlarVeYerlestir(RotatedLabel lbl, Button hedefButon, string yazi, float aci)
+        {
+            lbl.Text = yazi;
+            lbl.Angle = aci;
+            lbl.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lbl.ForeColor = Color.White;
+
+            // BaÅŸlangÄ±Ã§ rengi YEÅžÄ°L olsun
+            lbl.BackColor = Color.FromArgb(40, 167, 69);
+
+            // Boyut ve Konum
+            lbl.Size = new Size(35, hedefButon.Height);
+            int x = hedefButon.Location.X + (hedefButon.Width / 2) - (lbl.Width / 2);
+            int y = hedefButon.Location.Y;
+            lbl.Location = new Point(x, y);
+
+            this.Controls.Add(lbl);
+            lbl.BringToFront();
         }
 
+        private void YatayEtiketiHizala(Label lbl, Button hedefButon, string yazi)
+        {
+            if (lbl == null) return;
+
+            lbl.Text = yazi;
+            lbl.AutoSize = false;
+            lbl.TextAlign = ContentAlignment.MiddleCenter;
+            lbl.ForeColor = Color.White;
+            lbl.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+
+            // BaÅŸlangÄ±Ã§ rengi YEÅžÄ°L olsun
+            lbl.BackColor = Color.FromArgb(40, 167, 69);
+
+            lbl.Size = new Size(hedefButon.Width, 30);
+            int x = hedefButon.Location.X;
+            int y = hedefButon.Location.Y + (hedefButon.Height / 2) - (lbl.Height / 2);
+
+            lbl.Location = new Point(x, y);
+            lbl.BringToFront();
+        }
         private void Form1_Load(object sender, EventArgs e)
         {
-            // Ýlk açýlýþta ayarlarý yükle
+            // Ä°lk aÃ§Ä±lÄ±ÅŸta ayarlarÄ± yÃ¼kle
             _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
 
             GorselGuncelle();
@@ -33,45 +126,45 @@ namespace EVYELI4TARAFADA
 
         private void GorselGuncelle()
         {
-            // Baþlýk güncellemesi
-            string frezeDurumu = _ayarlar.FrezeModuAktif ? "FREZE AKTÝF" : "SADECE TESTERE";
+            // BaÅŸlÄ±k gÃ¼ncellemesi
+            string frezeDurumu = _ayarlar.FrezeModuAktif ? "FREZE AKTÄ°F" : "SADECE TESTERE";
             this.Text = $"CNC Mermer ({frezeDurumu}) - Testere: {_ayarlar.TestereCapi}mm";
 
-            // TextBox varsayýlanlarý (Boþsa doldur)
+            // TextBox varsayÄ±lanlarÄ± (BoÅŸsa doldur)
             if (string.IsNullOrEmpty(testereHizi.Text)) testereHizi.Text = _ayarlar.DevirHizi.ToString();
             if (string.IsNullOrEmpty(ilerlemeHizi.Text)) ilerlemeHizi.Text = _ayarlar.IlerlemeHizi.ToString();
             if (string.IsNullOrEmpty(dalmaHizi.Text)) dalmaHizi.Text = _ayarlar.DalmaHizi.ToString();
             if (string.IsNullOrEmpty(testerecap.Text)) testerecap.Text = _ayarlar.TestereCapi.ToString();
 
-            // Geçici Ofset Kutularý
+            // GeÃ§ici Ofset KutularÄ±
             if (string.IsNullOrEmpty(yuzSeksenZsifir.Text)) yuzSeksenZsifir.Text = "40";
             if (string.IsNullOrEmpty(zKacikligi.Text)) zKacikligi.Text = "0";
             if (string.IsNullOrEmpty(xyKacikligi.Text)) xyKacikligi.Text = "0";
         }
 
-        // --- GÝZLÝ KISAYOL YAKALAMA (Freze Aç/Kapa) ---
+        // --- GÄ°ZLÄ° KISAYOL YAKALAMA (Freze AÃ§/Kapa) ---
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             // CTRL + SHIFT + ALT + 1 -> KAPAT
             if (keyData == (Keys.Control | Keys.Shift | Keys.Alt | Keys.D1))
             {
-                if (!_ayarlar.FrezeModuAktif) return true; // Zaten kapalý
+                if (!_ayarlar.FrezeModuAktif) return true; // Zaten kapalÄ±
 
                 _ayarlar.FrezeModuAktif = false;
                 AyarYoneticisi.Kaydet(_ayarlar);
                 GorselGuncelle();
-                MessageBox.Show("Freze Modu KAPATILDI.", "Sistem Ayarý");
+                MessageBox.Show("Freze Modu KAPATILDI.", "Sistem AyarÄ±");
                 return true;
             }
-            // CTRL + SHIFT + ALT + 2 -> AÇ
+            // CTRL + SHIFT + ALT + 2 -> AÃ‡
             if (keyData == (Keys.Control | Keys.Shift | Keys.Alt | Keys.D2))
             {
-                if (_ayarlar.FrezeModuAktif) return true; // Zaten açýk
+                if (_ayarlar.FrezeModuAktif) return true; // Zaten aÃ§Ä±k
 
                 _ayarlar.FrezeModuAktif = true;
                 AyarYoneticisi.Kaydet(_ayarlar);
                 GorselGuncelle();
-                MessageBox.Show("Freze Modu AÇILDI.", "Sistem Ayarý");
+                MessageBox.Show("Freze Modu AÃ‡ILDI.", "Sistem AyarÄ±");
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -79,41 +172,81 @@ namespace EVYELI4TARAFADA
 
         private void DamarTakibiKontrolleriniEkle()
         {
-            CheckBox DamarKutusuYap(string isim, int x, int y)
+            // --- YARDIMCI FONKSÄ°YON: YATAY (Ã–n/Arka) ---
+            CheckBox YatayDamarYap(string isim, int x, int y)
             {
                 CheckBox chk = new CheckBox();
-                chk.Text = "D";
                 chk.Name = isim;
-                chk.AutoSize = true;
+                chk.Text = "Ã‡ITA";
+                chk.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                chk.ForeColor = Color.White;
+                chk.BackColor = Color.FromArgb(52, 58, 64);
+                chk.Appearance = Appearance.Button;
+                chk.FlatStyle = FlatStyle.Flat;
+                chk.FlatAppearance.BorderColor = Color.FromArgb(13, 202, 240);
+                chk.FlatAppearance.CheckedBackColor = Color.FromArgb(13, 110, 253);
+                chk.AutoSize = false;
+                chk.Size = new Size(50, 22); // Yatay boyut
+                chk.TextAlign = ContentAlignment.MiddleCenter;
+                chk.Cursor = Cursors.Hand;
                 chk.Location = new Point(x, y);
-                chk.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-                chk.ForeColor = Color.DarkBlue;
-                chk.BackColor = Color.Transparent;
                 this.Controls.Add(chk);
                 chk.BringToFront();
                 return chk;
             }
 
-            // Koordinatlar tasarýmýndaki panellere (cb1, cb2...) göre ayarlandý
-            chkDamarSol = DamarKutusuYap("chkDamarSol", cb1.Location.X - 40, cb1.Location.Y + (cb1.Height / 2));
-            chkDamarOn = DamarKutusuYap("chkDamarOn", cb2.Location.X + (cb2.Width / 2), cb2.Location.Y + 25);
-            chkDamarSag = DamarKutusuYap("chkDamarSag", cb3.Location.X + 25, cb3.Location.Y + (cb3.Height / 2));
-            chkDamarArka = DamarKutusuYap("chkDamarArka", cb4.Location.X + (cb4.Width / 2), cb4.Location.Y - 25);
-        }
+            // --- YARDIMCI FONKSÄ°YON: DÄ°KEY (Sol/SaÄŸ) ---
+            CheckBox DikeyDamarYap(string isim, int x, int y, float aci)
+            {
+                RotatedCheckBox chk = new RotatedCheckBox();
+                chk.Name = isim;
+                chk.Text = "Ã‡ITA";
+                chk.Angle = aci; // AÃ§Ä± parametresi
+                chk.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+                chk.Cursor = Cursors.Hand;
 
-        // --- G-CODE OLUÞTURMA (KRÝTÝK BUTON) ---
+                // BoyutlarÄ± TERS Ã§eviriyoruz (GeniÅŸlik dar, YÃ¼kseklik uzun)
+                chk.Size = new Size(22, 50);
+
+                // Konum hesaplarken dikey ortalamayÄ± dÃ¼zeltmek iÃ§in
+                chk.Location = new Point(x, y); // Merkezi Ã§aÄŸÄ±ran yerde ayarlayacaÄŸÄ±z
+
+                this.Controls.Add(chk);
+                chk.BringToFront();
+                return chk;
+            }
+
+            // --- SOL KUTU (DÄ°KEY) ---
+            // cb1'in hemen soluna, dikey ortalÄ±
+            int solX = cb1.Location.X - 35; // Biraz sola kaydÄ±r
+            int solY = cb1.Location.Y + (cb1.Height / 2) - 25; // YÃ¼ksekliÄŸin yarÄ±sÄ± kadar yukarÄ± al
+            chkDamarSol = DikeyDamarYap("chkDamarSol", solX, solY, -90); // -90: AÅŸaÄŸÄ±dan yukarÄ±
+
+            // --- SAÄž KUTU (DÄ°KEY) ---
+            // cb3'Ã¼n saÄŸÄ±na
+            int sagX = cb3.Location.X + cb3.Width + 15;
+            int sagY = cb3.Location.Y + (cb3.Height / 2) - 25;
+            chkDamarSag = DikeyDamarYap("chkDamarSag", sagX, sagY, 90);  // 90: YukarÄ±dan aÅŸaÄŸÄ±
+
+            // --- Ã–N KUTU (YATAY - STANDART) ---
+            chkDamarOn = YatayDamarYap("chkDamarOn", cb2.Location.X + (cb2.Width / 2) - 25, cb2.Location.Y + 25);
+
+            // --- ARKA KUTU (YATAY - STANDART) ---
+            chkDamarArka = YatayDamarYap("chkDamarArka", cb4.Location.X + (cb4.Width / 2) - 25, cb4.Location.Y - 25);
+        }
+        // --- G-CODE OLUÅžTURMA (KRÄ°TÄ°K BUTON) ---
         private void button21_Click(object sender, EventArgs e)
         {
             try
             {
-                // 1. ADIM: DÝSKTEN EN GÜNCEL AYARLARI ZORLA YÜKLE (Restart sorununu çözer)
+                // 1. ADIM: DÄ°SKTEN EN GÃœNCEL AYARLARI ZORLA YÃœKLE (Restart sorununu Ã§Ã¶zer)
                 _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
 
-                // 2. ADIM: EKRANDAKÝ GEÇÝCÝ DEÐERLERÝ AYARLARA ÝÞLE
-                // (Kullanýcý ana ekranda hýzý veya çapý deðiþtirdiyse bunu kullan)
+                // 2. ADIM: EKRANDAKÄ° GEÃ‡Ä°CÄ° DEÄžERLERÄ° AYARLARA Ä°ÅžLE
+                // (KullanÄ±cÄ± ana ekranda hÄ±zÄ± veya Ã§apÄ± deÄŸiÅŸtirdiyse bunu kullan)
                 EkrannVerileriniAyarlaraIsle();
 
-                // 3. ADIM: TAÞ VE KESÝM BÝLGÝLERÝNÝ HAZIRLA
+                // 3. ADIM: TAÅž VE KESÄ°M BÄ°LGÄ°LERÄ°NÄ° HAZIRLA
                 TasBilgisi tas = VerileriOkuyanFonksiyon();
                 tas.Evyeler = _aktifEvyeler;
 
@@ -130,35 +263,35 @@ namespace EVYELI4TARAFADA
                     Kenar4_Cita = chkDamarArka.Checked
                 };
 
-                // 4. ADIM: MOTORU BAÞLAT VE ÜRET
+                // 4. ADIM: MOTORU BAÅžLAT VE ÃœRET
                 KesimMotoru motor = new KesimMotoru(_ayarlar);
-                string dosyaAdi = "GELÝSÝMOTOMASYON.txt";
+                string dosyaAdi = "GELÄ°SÄ°MOTOMASYON.txt";
 
                 motor.GCodeDosyasiOlustur(tas, plan, dosyaAdi);
 
-                // Baþarýlý olursa kapat (Ýsteðe baðlý, message box da verilebilir)
+                // BaÅŸarÄ±lÄ± olursa kapat (Ä°steÄŸe baÄŸlÄ±, message box da verilebilir)
                 Application.Exit();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Hata: " + ex.Message, "Uyarý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Hata: " + ex.Message, "UyarÄ±", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void EkrannVerileriniAyarlaraIsle()
         {
-            // Ana ekrandaki kutulardan deðerleri okuyup _ayarlar nesnesini günceller
+            // Ana ekrandaki kutulardan deÄŸerleri okuyup _ayarlar nesnesini gÃ¼nceller
             if (double.TryParse(testereHizi.Text, out double devir)) _ayarlar.DevirHizi = devir;
             if (double.TryParse(ilerlemeHizi.Text, out double ilerleme)) _ayarlar.IlerlemeHizi = ilerleme;
             if (double.TryParse(dalmaHizi.Text, out double dalma)) _ayarlar.DalmaHizi = dalma;
             if (double.TryParse(testerecap.Text, out double cap)) _ayarlar.TestereCapi = cap;
 
-            // Ofset Hesaplamalarý (Geçici kaçýklýk düzeltmeleri)
-            var teorik = KinematikHesaplayici.OfsetleriHesapla(_ayarlar);
+            // Ofset HesaplamalarÄ± (GeÃ§ici kaÃ§Ä±klÄ±k dÃ¼zeltmeleri)
+            var teorik = KinematikHesaplayici.OfsetleriHesapla(_ayarlar,Convert.ToDouble(realstone.Text));
 
             if (double.TryParse(zKacikligi.Text, out double manuelZ) && manuelZ != 0)
             {
-                // Z Kaçýklýðý girildiyse tüm Z ofsetlerini buna eþitle
+                // Z KaÃ§Ä±klÄ±ÄŸÄ± girildiyse tÃ¼m Z ofsetlerini buna eÅŸitle
                 double farkZ = manuelZ - teorik.Z_Kaymasi;
                 _ayarlar.Kalibrasyon.On_Z_Farki = farkZ;
                 _ayarlar.Kalibrasyon.Arka_Z_Farki = farkZ;
@@ -168,7 +301,7 @@ namespace EVYELI4TARAFADA
 
             if (double.TryParse(xyKacikligi.Text, out double manuelXY) && manuelXY != 0)
             {
-                // XY Kaçýklýðý girildiyse tüm XY ofsetlerini buna eþitle
+                // XY KaÃ§Ä±klÄ±ÄŸÄ± girildiyse tÃ¼m XY ofsetlerini buna eÅŸitle
                 double farkXY = manuelXY - teorik.X_Kaymasi;
                 _ayarlar.Kalibrasyon.On_Kaciklik_Farki = farkXY;
                 _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki = farkXY;
@@ -186,28 +319,28 @@ namespace EVYELI4TARAFADA
         private TasBilgisi VerileriOkuyanFonksiyon()
         {
             TasBilgisi t = new TasBilgisi();
-            t.En = SayiAl(tasEnA.Text, "Taþ Eni");
-            t.Boy = SayiAl(tasBoyB.Text, "Taþ Boyu");
+            t.En = SayiAl(tasEnA.Text, "TaÅŸ Eni");
+            t.Boy = SayiAl(tasBoyB.Text, "TaÅŸ Boyu");
 
-            double pay = SayiAl(testerePayi.Text, "Testere Payý");
+            double pay = SayiAl(testerePayi.Text, "Testere PayÄ±");
             t.TesterePayi = (pay == 0) ? 3.5 : pay;
 
             double zRef = SayiAl(tasKalinligi.Text, "Z Referans");
             t.TablaReferansMesafesi = (zRef == 0) ? 40 : zRef;
 
             t.DalmaMiktari = _ayarlar.DalmaMiktari;
-            t.GercekKalinlik = SayiAl(realstone.Text, "Taþýn Gerçek Kalýnlýðý");
+            t.GercekKalinlik = SayiAl(realstone.Text, "TaÅŸÄ±n GerÃ§ek KalÄ±nlÄ±ÄŸÄ±");
             t.CitaGenisligi = SayiAl(txtCitaGenislik.Text);
 
             return t;
         }
 
-        private double SayiAl(string text, string alanAdi = "Deðer")
+        private double SayiAl(string text, string alanAdi = "DeÄŸer")
         {
             if (string.IsNullOrWhiteSpace(text)) return 0;
-            // Kültür baðýmsýz ondalýk okuma (Nokta veya Virgül)
+            // KÃ¼ltÃ¼r baÄŸÄ±msÄ±z ondalÄ±k okuma (Nokta veya VirgÃ¼l)
             if (!double.TryParse(text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double sonuc))
-                throw new Exception($"{alanAdi} alanýna geçerli bir sayý giriniz.");
+                throw new Exception($"{alanAdi} alanÄ±na geÃ§erli bir sayÄ± giriniz.");
             return sonuc;
         }
 
@@ -215,27 +348,27 @@ namespace EVYELI4TARAFADA
         {
             using (var yoneticiFormu = new EvyeYoneticiForm(_aktifEvyeler))
             {
-                // Form kapandýðýnda veya OK dendiðinde listeyi güncelle
+                // Form kapandÄ±ÄŸÄ±nda veya OK dendiÄŸinde listeyi gÃ¼ncelle
                 yoneticiFormu.ShowDialog();
 
                 _aktifEvyeler = yoneticiFormu.EvyeListesi;
 
                 if (_aktifEvyeler.Count > 0)
                 {
-                    // UYARI: Freze kapalý ama radiuslu evye varsa
+                    // UYARI: Freze kapalÄ± ama radiuslu evye varsa
                     if (!_ayarlar.FrezeModuAktif && _aktifEvyeler.Any(x => x.Tip == EvyeTipi.Radiuslu))
                     {
-                        MessageBox.Show("DÝKKAT: Freze Modu KAPALI!\nRadiuslu evyeler köþe dönüþü yapýlmadan (DÝKDÖRTGEN) açýlacaktýr.", "Uyarý", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("DÄ°KKAT: Freze Modu KAPALI!\nRadiuslu evyeler kÃ¶ÅŸe dÃ¶nÃ¼ÅŸÃ¼ yapÄ±lmadan (DÄ°KDÃ–RTGEN) aÃ§Ä±lacaktÄ±r.", "UyarÄ±", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
 
-                    // Buton metnini güncelle veya bilgi ver
-                    // (Örn: btnEvyeYonet.Text = $"Evyeler ({_aktifEvyeler.Count})")
-                    MessageBox.Show($"{_aktifEvyeler.Count} adet evye tanýmlandý.", "Bilgi");
+                    // Buton metnini gÃ¼ncelle veya bilgi ver
+                    // (Ã–rn: btnEvyeYonet.Text = $"Evyeler ({_aktifEvyeler.Count})")
+                    MessageBox.Show($"{_aktifEvyeler.Count} adet evye tanÄ±mlandÄ±.", "Bilgi");
                 }
             }
         }
 
-        // --- ARAYÜZ ETKÝLEÞÝMLERÝ ---
+        // --- ARAYÃœZ ETKÄ°LEÅžÄ°MLERÄ° ---
         private void button2_Click(object sender, EventArgs e)
         {
             if (sifre.Text == "1234")
@@ -243,26 +376,46 @@ namespace EVYELI4TARAFADA
                 AyarlarForm ayarFormu = new AyarlarForm();
                 ayarFormu.ShowDialog();
 
-                // Form kapandýktan sonra ayarlarý hemen tazele (Restart gerekmeksizin)
+                // Form kapandÄ±ktan sonra ayarlarÄ± hemen tazele (Restart gerekmeksizin)
                 _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
                 GorselGuncelle();
             }
-            else MessageBox.Show("Hatalý Þifre!");
+            else MessageBox.Show("HatalÄ± Åžifre!");
         }
 
-        // Renk Deðiþtirme (Görsel toggle mantýðý)
-        private void RenkDegistir(CheckBox cb, Control panel)
+        private void RenkDegistir(CheckBox cb, Control panel, Label targetLabel)
         {
-            if (cb.Checked) { cb.Checked = false; panel.BackColor = Color.Red; }
-            else { cb.Checked = true; panel.BackColor = Color.Green; }
+            if (targetLabel == null) return;
+
+            Color aktifRenk = Color.FromArgb(40, 167, 69);   // YeÅŸil
+            Color pasifRenk = Color.FromArgb(220, 53, 69);   // KÄ±rmÄ±zÄ±
+
+            if (cb.Checked)
+            {
+                // Kapatma Ä°ÅŸlemi
+                cb.Checked = false;
+                targetLabel.Text = "DÃ¼z Kesim"; // Metni kÄ±salttÄ±m sÄ±ÄŸmasÄ± iÃ§in
+
+                targetLabel.BackColor = pasifRenk;
+                panel.BackColor = pasifRenk;
+            }
+            else
+            {
+                // AÃ§ma Ä°ÅŸlemi
+                cb.Checked = true;
+                targetLabel.Text = "AÃ§Ä±lÄ± Kesim";
+
+                targetLabel.BackColor = aktifRenk;
+                panel.BackColor = aktifRenk;
+            }
         }
 
-        private void cb1_Click(object sender, EventArgs e) { RenkDegistir(checkBox1, cb1); }
-        private void cb2_Click(object sender, EventArgs e) { RenkDegistir(checkBox2, cb2); }
-        private void cb3_Click(object sender, EventArgs e) { RenkDegistir(checkBox3, cb3); }
-        private void cb4_Click(object sender, EventArgs e) { RenkDegistir(checkBox4, cb4); }
+        private void cb1_Click(object sender, EventArgs e) { RenkDegistir(checkBox1, cb1, labelSol); }
+        private void cb2_Click(object sender, EventArgs e) { RenkDegistir(checkBox2, cb2, label21); }
+        private void cb3_Click(object sender, EventArgs e) { RenkDegistir(checkBox3, cb3, labelSag); }
+        private void cb4_Click(object sender, EventArgs e) { RenkDegistir(checkBox4, cb4, label23); }
 
-        // Placeholderlar (Görsel güncelleme fonksiyonlarý)
+        // Placeholderlar (GÃ¶rsel gÃ¼ncelleme fonksiyonlarÄ±)
         private void UpdateEvyeGorsel() { }
         private void radioButton1_CheckedChanged(object sender, EventArgs e) { UpdateEvyeGorsel(); }
         private void radioButton2_CheckedChanged(object sender, EventArgs e) { UpdateEvyeGorsel(); }
@@ -273,10 +426,106 @@ namespace EVYELI4TARAFADA
         private void label2_Click(object sender, EventArgs e) { }
         private void tasKalinligi_TextChanged(object sender, EventArgs e) { }
 
-        // Evye butonlarýný tek bir fonksiyona yönlendirdik
+        // Evye butonlarÄ±nÄ± tek bir fonksiyona yÃ¶nlendirdik
         private void button7_Click(object sender, EventArgs e) { BtnEvyeYonet_Click(sender, e); }
         private void button6_Click(object sender, EventArgs e) { BtnEvyeYonet_Click(sender, e); }
         private void button5_Click(object sender, EventArgs e) { BtnEvyeYonet_Click(sender, e); }
         private void button4_Click(object sender, EventArgs e) { BtnEvyeYonet_Click(sender, e); }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool ReleaseCapture();
+        private void panel1_MouseDown(object sender, MouseEventArgs e)
+        {
+            { if (e.Button == MouseButtons.Left) { ReleaseCapture(); SendMessage(Handle, 0xA1, 0x2, 0); } }
+        }
+
+        private void label20_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}
+
+public class RotatedLabel : Label
+{
+    public float Angle { get; set; } = 90;
+
+    public RotatedLabel()
+    {
+        this.AutoSize = false;
+        this.DoubleBuffered = true; // Titremeyi engeller
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+
+        // FÄ±rÃ§a rengi (Disabled ise gri, deÄŸilse ForeColor)
+        using (Brush brush = new SolidBrush(this.Enabled ? this.ForeColor : Color.Gray))
+        {
+            SizeF textSize = e.Graphics.MeasureString(this.Text, this.Font);
+
+            // Merkeze taÅŸÄ±
+            e.Graphics.TranslateTransform(this.Width / 2, this.Height / 2);
+            // DÃ¶ndÃ¼r
+            e.Graphics.RotateTransform(Angle);
+
+            // Tam ortaya Ã§iz
+            e.Graphics.DrawString(this.Text, this.Font, brush, -(textSize.Width / 2), -(textSize.Height / 2));
+
+            e.Graphics.ResetTransform();
+        }
+    }
+}
+
+public class RotatedCheckBox : CheckBox
+{
+    public float Angle { get; set; } = -90; // VarsayÄ±lan: AÅŸaÄŸÄ±dan yukarÄ±ya
+
+    public RotatedCheckBox()
+    {
+        // Buton gÃ¶rÃ¼nÃ¼mÃ¼ veriyoruz
+        this.Appearance = Appearance.Button;
+        this.AutoSize = false;
+        // Titremeyi Ã¶nler
+        this.DoubleBuffered = true;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        // --- 1. ARKA PLAN RENGÄ° ---
+        // EÄŸer seÃ§iliyse (Checked) mavi, deÄŸilse koyu gri (Sizin tema renkleriniz)
+        Color backColor = this.Checked ? Color.FromArgb(13, 110, 253) : Color.FromArgb(52, 58, 64);
+
+        using (SolidBrush bgBrush = new SolidBrush(backColor))
+        {
+            e.Graphics.FillRectangle(bgBrush, this.ClientRectangle);
+        }
+
+        // --- 2. Ã‡ERÃ‡EVE (Border) ---
+        using (Pen borderPen = new Pen(Color.FromArgb(13, 202, 240), 1))
+        {
+            Rectangle rect = new Rectangle(0, 0, this.Width - 1, this.Height - 1);
+            e.Graphics.DrawRectangle(borderPen, rect);
+        }
+
+        // --- 3. DÃ–NDÃœRÃœLMÃœÅž METÄ°N ("Ã‡ITA") ---
+        e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+
+        // Metin rengi (Beyaz)
+        using (Brush textBrush = new SolidBrush(Color.White))
+        {
+            SizeF textSize = e.Graphics.MeasureString(this.Text, this.Font);
+
+            // KoordinatlarÄ± merkeze taÅŸÄ±
+            e.Graphics.TranslateTransform(this.Width / 2, this.Height / 2);
+            // AÃ§Ä±yÄ± uygula
+            e.Graphics.RotateTransform(Angle);
+
+            // Metni Ã§iz
+            e.Graphics.DrawString(this.Text, this.Font, textBrush, -(textSize.Width / 2), -(textSize.Height / 2));
+
+            e.Graphics.ResetTransform();
+        }
     }
 }
