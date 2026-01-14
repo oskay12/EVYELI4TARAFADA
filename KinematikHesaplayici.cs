@@ -27,6 +27,7 @@ namespace EVYELI4TARAFADA
             double tanAci = Math.Tan(aciRadyan);
 
             // 2. TEORİK UÇ KAYMASI (Pivot noktasından bıçak ucuna kadar olan kayma)
+            // 45° kesimde bıçak kenarı (P+R) mesafesinde - TEST EDİLDİ, DOĞRU ÇALIŞIYOR
             double tipXKaymasi = toplamKolUzunlugu * Math.Sin(aciRadyan);
             double tipZKaymasi = toplamKolUzunlugu * (1.0 - Math.Cos(aciRadyan));
 
