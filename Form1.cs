@@ -11,6 +11,7 @@ namespace EVYELI4TARAFADA
     {
         private MakineAyarlari _ayarlar;
         private List<EvyeBilgisi> _aktifEvyeler = new List<EvyeBilgisi>();
+        private Button btnGecmis;
 
         // --- DİNAMİK KONTROLLER (Damar Takibi) ---
         private CheckBox chkDamarSol;
@@ -22,6 +23,20 @@ namespace EVYELI4TARAFADA
         public Form1()
         {
             InitializeComponent();
+
+            // --- GEÇMİŞ BUTONU EKLE (Kapatma butonunun soluna) ---
+            btnGecmis = new Button();
+            btnGecmis.Text = "📁";
+            btnGecmis.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            btnGecmis.BackColor = Color.FromArgb(13, 110, 253);
+            btnGecmis.ForeColor = Color.White;
+            btnGecmis.FlatStyle = FlatStyle.Flat;
+            btnGecmis.FlatAppearance.BorderSize = 0;
+            btnGecmis.Size = new Size(56, 32);
+            btnGecmis.Location = new Point(button3.Location.X - 60, 0);
+            btnGecmis.Cursor = Cursors.Hand;
+            btnGecmis.Click += BtnGecmis_Click;
+            panel1.Controls.Add(btnGecmis);
 
             // --- 1. SOL ETİKET (DİKEY) ---
             labelSol = new RotatedLabel();
@@ -269,6 +284,13 @@ namespace EVYELI4TARAFADA
 
                 motor.GCodeDosyasiOlustur(tas, plan, dosyaAdi);
 
+                // 5. ADIM: KESİMİ GEÇMİŞE KAYDET (Son 5 kesim tutulur)
+                try
+                {
+                    KesimGecmisiYonetici.KesimKaydet(tas, plan, dosyaAdi);
+                }
+                catch { /* Geçmiş kayıt hatası sessiz geç */ }
+
                 // Başarılı olursa kapat (İsteğe bağlı, message box da verilebilir)
                 Application.Exit();
             }
@@ -442,6 +464,70 @@ namespace EVYELI4TARAFADA
         private void label20_Click(object sender, EventArgs e)
         {
 
+        }
+
+        // --- GEÇMİŞ BUTON CLICK ---
+        private void BtnGecmis_Click(object sender, EventArgs e)
+        {
+            using (var gecmisForm = new KesimGecmisiForm())
+            {
+                if (gecmisForm.ShowDialog() == DialogResult.OK && gecmisForm.SecilenKayit != null)
+                {
+                    var kayit = gecmisForm.SecilenKayit;
+
+                    // Taş bilgilerini doldur
+                    tasEnA.Text = kayit.TasEn.ToString();
+                    tasBoyB.Text = kayit.TasBoy.ToString();
+                    realstone.Text = kayit.TasKalinligi.ToString();
+                    txtCitaGenislik.Text = kayit.CitaGenisligi.ToString();
+                    testerePayi.Text = kayit.TesterePayi.ToString();
+                    tasKalinligi.Text = kayit.ZMesafesi.ToString();
+
+                    // 45 derece kesim checkboxlarını ayarla
+                    Kesim45Ayarla(checkBox1, cb1, labelSol, kayit.Sol45);
+                    Kesim45Ayarla(checkBox2, cb2, label21, kayit.On45);
+                    Kesim45Ayarla(checkBox3, cb3, labelSag, kayit.Sag45);
+                    Kesim45Ayarla(checkBox4, cb4, label23, kayit.Arka45);
+
+                    // Çıta checkboxlarını ayarla
+                    chkDamarSol.Checked = kayit.SolCita;
+                    chkDamarOn.Checked = kayit.OnCita;
+                    chkDamarSag.Checked = kayit.SagCita;
+                    chkDamarArka.Checked = kayit.ArkaCita;
+
+                    MessageBox.Show($"✅ Kesim yüklendi:\n{kayit.TasEn}x{kayit.TasBoy} mm", "Geçmiş Yüklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 45 derece kesim checkbox ve görsellerini ayarla
+        /// </summary>
+        private void Kesim45Ayarla(CheckBox cb, Control panel, Label targetLabel, bool aktif)
+        {
+            Color aktifRenk = Color.FromArgb(40, 167, 69);   // Yeşil
+            Color pasifRenk = Color.FromArgb(220, 53, 69);   // Kırmızı
+
+            cb.Checked = aktif;
+
+            if (aktif)
+            {
+                if (targetLabel != null)
+                {
+                    targetLabel.Text = "Açılı Kesim";
+                    targetLabel.BackColor = aktifRenk;
+                }
+                panel.BackColor = aktifRenk;
+            }
+            else
+            {
+                if (targetLabel != null)
+                {
+                    targetLabel.Text = "Düz Kesim";
+                    targetLabel.BackColor = pasifRenk;
+                }
+                panel.BackColor = pasifRenk;
+            }
         }
     }
 }

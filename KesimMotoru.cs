@@ -167,7 +167,7 @@ namespace EVYELI4TARAFADA
                     double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                     
                     // Kesim noktası = xSag + TSP, C=-90 sola açılır -> -xyOfset
-                    double xHedef = kesimNoktasi - xyOfset - (tas.TesterePayi/2);
+                    double xHedef = kesimNoktasi - xyOfset;
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
@@ -203,7 +203,7 @@ namespace EVYELI4TARAFADA
                     double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                     
                     // Kesim noktası = yArka (referans, TSP uygulanmaz - Y ekseni ters yön)
-                    double yHedef = kesimNoktasi - xyOfset - (tas.TesterePayi / 2.0);
+                    double yHedef = kesimNoktasi - xyOfset ;
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
