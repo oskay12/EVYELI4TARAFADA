@@ -32,6 +32,9 @@ namespace EVYELI4TARAFADA
         public bool SagCita { get; set; }
         public bool ArkaCita { get; set; }
         
+        // Evye Bilgileri
+        public List<EvyeBilgisi> Evyeler { get; set; } = new List<EvyeBilgisi>();
+
         // Dosyanın tam yolu
         public string TamYol { get; set; }
 
@@ -47,7 +50,7 @@ namespace EVYELI4TARAFADA
     /// </summary>
     public static class KesimGecmisiYonetici
     {
-        private const int MAX_KAYIT = 5;
+        private const int MAX_KAYIT = 10;
         private static readonly string GecmisKlasoru;
         private static readonly string GecmisJsonDosyasi;
         private static List<KesimKaydi> _kayitlar;
@@ -111,6 +114,10 @@ namespace EVYELI4TARAFADA
                 OnCita = plan.Kenar2_Cita,
                 SagCita = plan.Kenar3_Cita,
                 ArkaCita = plan.Kenar4_Cita,
+                
+                // Evyeleri kopyala
+                Evyeler = tas.Evyeler != null ? new List<EvyeBilgisi>(tas.Evyeler) : new List<EvyeBilgisi>(),
+                
                 TamYol = hedefYol
             };
 

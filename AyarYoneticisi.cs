@@ -10,14 +10,19 @@ namespace EVYELI4TARAFADA
         // Ayarların tutulacağı dosya adı
         private static string dosyaYolu = "makine_ayarlari.json";
 
-        // Ayarları diske kaydeder
+        // Varsayılan dosya yoluna kaydeder
         public static void Kaydet(MakineAyarlari ayarlar)
+        {
+            Kaydet(ayarlar, dosyaYolu);
+        }
+
+        // Belirtilen dosya yoluna kaydeder (Export için)
+        public static void Kaydet(MakineAyarlari ayarlar, string hedefYol)
         {
             try
             {
-                // Nesneyi JSON string'e çevir
                 string json = JsonConvert.SerializeObject(ayarlar, Formatting.Indented);
-                File.WriteAllText(dosyaYolu, json);
+                File.WriteAllText(hedefYol, json);
             }
             catch (Exception ex)
             {
@@ -25,14 +30,20 @@ namespace EVYELI4TARAFADA
             }
         }
 
-        // Diskten ayarları okur
+        // Varsayılan dosyadan ayarları okur
         public static MakineAyarlari Yukle()
+        {
+            return Yukle(dosyaYolu);
+        }
+
+        // Belirtilen dosyadan ayarları okur (Import için)
+        public static MakineAyarlari Yukle(string kaynakYol)
         {
             try
             {
-                if (File.Exists(dosyaYolu))
+                if (File.Exists(kaynakYol))
                 {
-                    string json = File.ReadAllText(dosyaYolu);
+                    string json = File.ReadAllText(kaynakYol);
                     return JsonConvert.DeserializeObject<MakineAyarlari>(json);
                 }
                 else

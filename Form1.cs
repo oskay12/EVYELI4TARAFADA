@@ -495,7 +495,14 @@ namespace EVYELI4TARAFADA
                     chkDamarSag.Checked = kayit.SagCita;
                     chkDamarArka.Checked = kayit.ArkaCita;
 
-                    MessageBox.Show($"✅ Kesim yüklendi:\n{kayit.TasEn}x{kayit.TasBoy} mm", "Geçmiş Yüklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    // EVYELERİ GERİ YÜKLE
+                    _aktifEvyeler = kayit.Evyeler ?? new List<EvyeBilgisi>();
+
+                    string evyeBilgisi = _aktifEvyeler.Count > 0 
+                        ? $"ve {_aktifEvyeler.Count} adet evye" 
+                        : "(Evye yok)";
+
+                    MessageBox.Show($"✅ Kesim {evyeBilgisi} başarıyla yüklendi.\nBoyut: {kayit.TasEn}x{kayit.TasBoy} mm", "Geçmiş Yüklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }

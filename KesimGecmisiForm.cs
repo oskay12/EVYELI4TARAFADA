@@ -69,8 +69,9 @@ namespace EVYELI4TARAFADA
             };
 
             // Sütunlar
-            listViewGecmis.Columns.Add("Tarih", 140, HorizontalAlignment.Left);
-            listViewGecmis.Columns.Add("En", 65, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add("Tarih", 130, HorizontalAlignment.Left);
+            listViewGecmis.Columns.Add("Evye", 60, HorizontalAlignment.Center); // YENİ
+            listViewGecmis.Columns.Add("En", 60, HorizontalAlignment.Center);
             listViewGecmis.Columns.Add("Boy", 65, HorizontalAlignment.Center);
             listViewGecmis.Columns.Add("Kalınlık", 70, HorizontalAlignment.Center);
             listViewGecmis.Columns.Add("Çıta", 55, HorizontalAlignment.Center);
@@ -132,6 +133,11 @@ namespace EVYELI4TARAFADA
             foreach (var kayit in kayitlar)
             {
                 var item = new ListViewItem(kayit.Tarih.ToString("dd.MM.yyyy HH:mm"));
+                
+                // Evye Sayısı
+                int evyeSayisi = kayit.Evyeler != null ? kayit.Evyeler.Count : 0;
+                item.SubItems.Add(evyeSayisi > 0 ? $"{evyeSayisi} Adet" : "-");
+
                 item.SubItems.Add($"{kayit.TasEn:F0} mm");
                 item.SubItems.Add($"{kayit.TasBoy:F0} mm");
                 item.SubItems.Add($"{kayit.TasKalinligi:F0} mm");
