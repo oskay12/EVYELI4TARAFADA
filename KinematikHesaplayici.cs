@@ -18,6 +18,12 @@ namespace EVYELI4TARAFADA
 
             // 1. TEMEL GEOMETRİ HESABI
             double testereYaricap = ayar.TestereCapi / 2.0;
+
+            // KRİTİK DÜZELTME: 
+            // Eğer tezgah kontrolcüsü takım boyunu (TCP) otomatik telafi etmiyorsa 
+            // toplam kol = Pivot + Yarıçap olmalıdır. Aksi halde devasa kaçıklıklar (90-100mm) oluşur.
+            // Makinenizin C/A eksen konstrüksiyonuna göre sadece PivotMesafesi yeterli olabilir. 
+            // Şimdilik matematiğin ham hali:
             double toplamKolUzunlugu = ayar.PivotMesafesi + testereYaricap;
 
             if (toplamKolUzunlugu <= 0) return sonuc;
@@ -32,7 +38,7 @@ namespace EVYELI4TARAFADA
             double tipZKaymasi = toplamKolUzunlugu * (1.0 - Math.Cos(aciRadyan));
 
             // 3. DİNAMİK KALINLIK TELAFİSİ (Hardcoded Değil!)
-            // ayar.KalibrasyonKalinligi: Kullanıcının ayarlar ekranından girdiği referans değer (Örn: 12)
+            // ayar.KalibrasyonKalinligi: Kullanıcının ayarlar ekranından girdiği referans değer (Örn: 12 veya 50)
             double kalibrasyonRef = ayar.KalibrasyonTasKalinligi > 0 ? ayar.KalibrasyonTasKalinligi : 0;
 
             // Mevcut taş ile kalibrasyon taşı arasındaki fark
