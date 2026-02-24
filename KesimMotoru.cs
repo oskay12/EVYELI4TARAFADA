@@ -339,8 +339,8 @@ namespace EVYELI4TARAFADA
             {
                 _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
 
-                double evyeAbsY = (yReferansArka - evye.BaslangicY) - evye.Boy;
-                double evyeAbsX = xSol + evye.BaslangicX;
+                double evyeAbsY = (yReferansArka + evye.BaslangicY+(tas.TesterePayi));
+                double evyeAbsX = xSol + evye.BaslangicX+(tas.TesterePayi);
 
                 // 45 DERECELİK EVYE KESİMLERİ (Testere Payı Yönleri: X+ , Y-)
                 if (evye.Tip == EvyeTipi.Kose45)
@@ -358,23 +358,23 @@ namespace EVYELI4TARAFADA
                     // Testere Payı hesaptan çıkarıldı. Saf kinematik kullanılıyor.
 
                     // 1. ÜST (Arka)
-                    double yUst = evyeAbsY + evye.Boy;
+                    double yUst = evyeAbsY;
                     double yKonumUst = yUst + num5_xy_ofset + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                     _gcode.KodEkle("(--- Evye 45 ARKA Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     KafayiYatir(0, aci);
-                    _gcode.HizliGit(x: evyeAbsX+icOfset, y: yKonumUst - yatayFark);
+                    _gcode.HizliGit(x: evyeAbsX+icOfset, y: -yKonumUst - yatayFark);
                     _gcode.HizliGit(z: yaklasmaZ);
-                    _gcode.KesimYap(y: yKonumUst, z: zHedef45, f: _ayarlar.DalmaHizi);
+                    _gcode.KesimYap(y: -yKonumUst, z: zHedef45, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: (evyeAbsX + evye.En)-icOfset, f: _ayarlar.IlerlemeHizi);
-                    _gcode.KesimYap(y: yKonumUst - yatayFark, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 10);
+                    _gcode.KesimYap(y: -yKonumUst - yatayFark, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 10);
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     _gcode.KodEkle("(--- Evye 45 ARKA Kesimi Bitişi ---)");
 
                     // 2. ALT (Ön)
                     _gcode.KodEkle("(--- Evye 45 ÖN Kesimi Başlangıcı ---)");
-                    double yAlt = evyeAbsY;
-                    double yKonumAlt = yAlt - num5_xy_ofset + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
+                    double yAlt = -evyeAbsY -evye.Boy; 
+                    double yKonumAlt = yAlt + num5_xy_ofset + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
 
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     KafayiYatir(180, aci);
@@ -389,28 +389,28 @@ namespace EVYELI4TARAFADA
                     // 3. SOL
                     _gcode.KodEkle("(--- Evye 45 SOL Kesimi Başlangıcı ---)");
                     double xSolEvye = evyeAbsX;
-                    double xKonumSol = xSolEvye - num5_xy_ofset + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
+                    double xKonumSol = xSolEvye + num5_xy_ofset + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
 
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     KafayiYatir(90, aci);
-                    _gcode.HizliGit(x: xKonumSol + yatayFark, y: evyeAbsY+icOfset);
+                    _gcode.HizliGit(x: xKonumSol + yatayFark, y: -(evyeAbsY+evye.Boy)+icOfset);
                     _gcode.HizliGit(z: yaklasmaZ);
                     _gcode.KesimYap(x: xKonumSol, z: zHedef45, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: (evyeAbsY + evye.Boy)-icOfset, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(y: (-evyeAbsY)-icOfset, f: _ayarlar.IlerlemeHizi);
                     _gcode.KesimYap(x: xKonumSol + yatayFark, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 10);
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     _gcode.KodEkle("(--- Evye 45 SOL Kesimi Bitişi ---)");
                     // 4. SAĞ
                     _gcode.KodEkle("(--- Evye 45 SAĞ Kesimi Başlangıcı ---)");
                     double xSagEvye = evyeAbsX + evye.En;
-                    double xKonumSag = xSagEvye + num5_xy_ofset + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
+                    double xKonumSag = xSagEvye - num5_xy_ofset - _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
 
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     KafayiYatir(-90, aci);
-                    _gcode.HizliGit(x: xKonumSag - yatayFark, y: evyeAbsY + evye.Boy-icOfset);
+                    _gcode.HizliGit(x: xKonumSag - yatayFark, y: -evyeAbsY -icOfset);
                     _gcode.HizliGit(z: yaklasmaZ);
                     _gcode.KesimYap(x: xKonumSag, z: zHedef45, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: evyeAbsY+icOfset, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(y: -(evyeAbsY+evye.Boy)+icOfset, f: _ayarlar.IlerlemeHizi);
                     _gcode.KesimYap(x: xKonumSag - yatayFark, z: yaklasmaZ, f: _ayarlar.IlerlemeHizi * 10);
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     _gcode.KodEkle("(--- Evye 45 SAĞ Kesimi Bitişi ---)");
@@ -430,16 +430,16 @@ namespace EVYELI4TARAFADA
                     // 1. SOL (Düz) -> X + PAY
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
-                    _gcode.HizliGit(x: minX + tas.TesterePayi, y: maxY - guvenlikPayi);
+                    _gcode.HizliGit(x: minX + tas.TesterePayi, y: -minY - guvenlikPayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: minY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(y: -maxY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Bitişi ---)");
                     // 2. ALT (Düz) -> Y - PAY
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: 0);
-                    _gcode.HizliGit(x: minX + guvenlikPayi, y: minY - tas.TesterePayi);
+                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -minY - tas.TesterePayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayi, f: _ayarlar.IlerlemeHizi);
@@ -449,17 +449,17 @@ namespace EVYELI4TARAFADA
                     // 3. SAĞ (Düz) -> X + PAY
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
-                    _gcode.HizliGit(x: maxX + tas.TesterePayi, y: maxY - guvenlikPayi);
+                    _gcode.HizliGit(x: maxX + tas.TesterePayi, y: -minY - guvenlikPayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
-                    _gcode.KesimYap(y: minY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(y: -maxY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Bitişi ---)");
 
                     // 4. ÜST (Düz) -> Y - PAY
                     _gcode.KodEkle("(--- Evye Düz ÜST Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: 0);
-                    _gcode.HizliGit(x: minX + guvenlikPayi, y: maxY - tas.TesterePayi);
+                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -maxY - tas.TesterePayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayi, f: _ayarlar.IlerlemeHizi);
@@ -520,7 +520,7 @@ namespace EVYELI4TARAFADA
             double pasoMiktari = 2.0;
             double baslangicZ = hedefDipZ + tasKalinligi + 2.0;
             PointD startPt = noktalar[0];
-            _gcode.HizliGit(x: startPt.X + fX, y: startPt.Y + fY);
+            _gcode.HizliGit(x: startPt.X + fX, y: -Math.Abs(startPt.Y + fY));
             _gcode.HizliGit(z: baslangicZ);
             double anlikZ = baslangicZ;
             bool ileriYon = true;
@@ -539,7 +539,7 @@ namespace EVYELI4TARAFADA
                     {
                         if (k > 0) tempZ -= noktaBasiDusum;
                         if (tempZ < hedefDipZ) tempZ = hedefDipZ;
-                        _gcode.KesimYap(x: noktalar[k].X + fX, y: noktalar[k].Y + fY, z: tempZ, f: _ayarlar.DalmaHizi);
+                        _gcode.KesimYap(x: noktalar[k].X + fX, y: -Math.Abs(noktalar[k].Y + fY), z: tempZ, f: _ayarlar.DalmaHizi);
                     }
                 }
                 else
@@ -548,7 +548,7 @@ namespace EVYELI4TARAFADA
                     {
                         if (k < noktalar.Count - 1) tempZ -= noktaBasiDusum;
                         if (tempZ < hedefDipZ) tempZ = hedefDipZ;
-                        _gcode.KesimYap(x: noktalar[k].X + fX, y: noktalar[k].Y + fY, z: tempZ, f: _ayarlar.DalmaHizi);
+                        _gcode.KesimYap(x: noktalar[k].X + fX, y: -Math.Abs(noktalar[k].Y + fY), z: tempZ, f: _ayarlar.DalmaHizi);
                     }
                 }
                 anlikZ = sonrakiZ;
@@ -557,11 +557,11 @@ namespace EVYELI4TARAFADA
             _gcode.KodEkle("(--- FINISH PASS ---)");
             if (ileriYon)
             {
-                for (int k = 0; k < noktalar.Count; k++) _gcode.KesimYap(x: noktalar[k].X + fX, y: noktalar[k].Y + fY, z: hedefDipZ, f: _ayarlar.DalmaHizi);
+                for (int k = 0; k < noktalar.Count; k++) _gcode.KesimYap(x: noktalar[k].X + fX, y: -Math.Abs(noktalar[k].Y + fY), z: hedefDipZ, f: _ayarlar.DalmaHizi);
             }
             else
             {
-                for (int k = noktalar.Count - 1; k >= 0; k--) _gcode.KesimYap(x: noktalar[k].X + fX, y: noktalar[k].Y + fY, z: hedefDipZ, f: _ayarlar.DalmaHizi);
+                for (int k = noktalar.Count - 1; k >= 0; k--) _gcode.KesimYap(x: noktalar[k].X + fX, y: -Math.Abs(noktalar[k].Y + fY), z: hedefDipZ, f: _ayarlar.DalmaHizi);
             }
             _gcode.HizliGit(z: guvenliZ);
         }
@@ -610,22 +610,22 @@ namespace EVYELI4TARAFADA
                     if (isFirstXYPass)
                     {
                         _gcode.HizliGit(z: guvenliZ);
-                        _gcode.HizliGit(x: startX, y: startY);
+                        _gcode.HizliGit(x: startX, y: -Math.Abs(startY));
                         _gcode.KesimYap(z: machineZ, f: _ayarlar.DalmaHizi);
                         isFirstXYPass = false;
                     }
                     else
                     {
-                        _gcode.KesimYap(x: startX, y: startY, f: _ayarlar.IlerlemeHizi);
+                        _gcode.KesimYap(x: startX, y: -Math.Abs(startY), f: _ayarlar.IlerlemeHizi);
                     }
 
                     _gcode.KesimYap(x: cR + fX, f: _ayarlar.IlerlemeHizi);
                     RadiusuG1IleDon(cR, cT, effectiveCornerR, 90, 0, fX, fY, true);
-                    _gcode.KesimYap(y: cB + fY);
+                    _gcode.KesimYap(y: -Math.Abs(cB + fY));
                     RadiusuG1IleDon(cR, cB, effectiveCornerR, 360, 270, fX, fY, true);
                     _gcode.KesimYap(x: cL + fX);
                     RadiusuG1IleDon(cL, cB, effectiveCornerR, 270, 180, fX, fY, true);
-                    _gcode.KesimYap(y: cT + fY);
+                    _gcode.KesimYap(y: -Math.Abs(cT + fY));
                     RadiusuG1IleDon(cL, cT, effectiveCornerR, 180, 90, fX, fY, true);
 
                     if (isLastPass) break;
@@ -648,20 +648,20 @@ namespace EVYELI4TARAFADA
                 for (int aci = baslangicAci; aci >= bitisAci; aci -= step)
                 {
                     PointD p = Hesapla(merkezX, merkezY, radius, aci);
-                    _gcode.KesimYap(x: p.X + fX, y: p.Y + fY);
+                    _gcode.KesimYap(x: p.X + fX, y: -Math.Abs(p.Y + fY));
                 }
                 PointD end = Hesapla(merkezX, merkezY, radius, bitisAci);
-                _gcode.KesimYap(x: end.X + fX, y: end.Y + fY);
+                _gcode.KesimYap(x: end.X + fX, y: -Math.Abs(end.Y + fY));
             }
             else
             {
                 for (int aci = baslangicAci; aci <= bitisAci; aci += step)
                 {
                     PointD p = Hesapla(merkezX, merkezY, radius, aci);
-                    _gcode.KesimYap(x: p.X + fX, y: p.Y + fY);
+                    _gcode.KesimYap(x: p.X + fX, y: -Math.Abs(p.Y + fY));
                 }
                 PointD end = Hesapla(merkezX, merkezY, radius, bitisAci);
-                _gcode.KesimYap(x: end.X + fX, y: end.Y + fY);
+                _gcode.KesimYap(x: end.X + fX, y: -Math.Abs(end.Y + fY));
             }
         }
 
