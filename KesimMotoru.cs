@@ -487,16 +487,27 @@ namespace EVYELI4TARAFADA
 
                         // ADIM KALİTESİ: step = 1 olarak güncellendi
                         _gcode.KodEkle("(--- FREZE KÖŞE PATLATMA İŞLEMİ BAŞLANGICI ---)");
+                        
+                        double frezeUzatma = _ayarlar.Freze.UzatmaMesafesi; // Düz kesime doğru uzatma miktarı (mm)
+
                         List<PointD> ptsSagAlt = GetArcPoints(maxX - R, minY + R, netRadius, 270, 360, 1);
+                        ptsSagAlt.Insert(0, new PointD(maxX - R - frezeUzatma, minY + R - netRadius));
+                        ptsSagAlt.Add(new PointD(maxX - R + netRadius, minY + R + frezeUzatma));
                         ZigzagKesimYap(ptsSagAlt, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
 
                         List<PointD> ptsSagUst = GetArcPoints(maxX - R, maxY - R, netRadius, 0, 90, 1);
+                        ptsSagUst.Insert(0, new PointD(maxX - R + netRadius, maxY - R - frezeUzatma));
+                        ptsSagUst.Add(new PointD(maxX - R - frezeUzatma, maxY - R + netRadius));
                         ZigzagKesimYap(ptsSagUst, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
 
                         List<PointD> ptsSolUst = GetArcPoints(minX + R, maxY - R, netRadius, 90, 180, 1);
+                        ptsSolUst.Insert(0, new PointD(minX + R + frezeUzatma, maxY - R + netRadius));
+                        ptsSolUst.Add(new PointD(minX + R - netRadius, maxY - R - frezeUzatma));
                         ZigzagKesimYap(ptsSolUst, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
 
                         List<PointD> ptsSolAlt = GetArcPoints(minX + R, minY + R, netRadius, 180, 270, 1);
+                        ptsSolAlt.Insert(0, new PointD(minX + R - netRadius, minY + R + frezeUzatma));
+                        ptsSolAlt.Add(new PointD(minX + R + frezeUzatma, minY + R - netRadius));
                         ZigzagKesimYap(ptsSolAlt, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
                         _gcode.KodEkle("(--- FREZE KÖŞE PATLATMA İŞLEMİ BİTİŞİ ---)");
                         if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0)

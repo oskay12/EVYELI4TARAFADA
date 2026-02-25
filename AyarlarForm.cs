@@ -28,7 +28,8 @@ namespace EVYELI4TARAFADA
         private TextBox txtKodKaldirTetik, txtKodKaldirIslem;
 
         // 3. Freze
-        private TextBox txtFrezeX, txtFrezeY, txtFrezeZ, txtFrezeCap, txtFrezeAktif, txtFrezePasif;
+        private TextBox txtFrezeX, txtFrezeY, txtFrezeZ, txtFrezeCap, txtFrezeUzatma, txtFrezeAktif, txtFrezePasif;
+
 
         // 4. Toleranslar
         private TextBox txtOnZ, txtOnKacik, txtArkaZ, txtArkaKacik;
@@ -162,6 +163,7 @@ namespace EVYELI4TARAFADA
                 txtFrezeY.Text = _ayarlar.Freze.Y_Ofseti.ToString();
                 txtFrezeZ.Text = _ayarlar.Freze.Z_Ofseti.ToString();
                 txtFrezeCap.Text = _ayarlar.Freze.Cap.ToString();
+                txtFrezeUzatma.Text = _ayarlar.Freze.UzatmaMesafesi.ToString();
 
                 txtFrezeAktif.Text = _ayarlar.Freze.AktifEtmeKodu;
                 txtFrezePasif.Text = _ayarlar.Freze.PasifEtmeKodu;
@@ -220,6 +222,7 @@ namespace EVYELI4TARAFADA
                 _ayarlar.Freze.Y_Ofseti = Oku(txtFrezeY);
                 _ayarlar.Freze.Z_Ofseti = Oku(txtFrezeZ);
                 _ayarlar.Freze.Cap = Oku(txtFrezeCap);
+                _ayarlar.Freze.UzatmaMesafesi = Oku(txtFrezeUzatma);
                 _ayarlar.Freze.AktifEtmeKodu = txtFrezeAktif.Text;
                 _ayarlar.Freze.PasifEtmeKodu = txtFrezePasif.Text;
             }
@@ -537,6 +540,7 @@ namespace EVYELI4TARAFADA
                 AddModernInput(cardFreze, "Y Ofseti", "mm", ref txtFrezeY, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Z Ofseti", "mm", ref txtFrezeZ, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Uç Çapı", "mm", ref txtFrezeCap, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Köşe Uzatma Mesafesi", "mm", ref txtFrezeUzatma, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Aktif M Kodu", "", ref txtFrezeAktif, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Pasif M Kodu", "", ref txtFrezePasif, cardY); cardY += 50;
 

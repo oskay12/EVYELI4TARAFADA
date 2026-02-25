@@ -86,6 +86,7 @@ namespace EVYELI4TARAFADA
         public double Y_Ofseti { get; set; }
         public double Z_Ofseti { get; set; }
         public double Cap { get; set; }
+        public double UzatmaMesafesi { get; set; } = 10.0;
     }
 
     public class Toleranslar
