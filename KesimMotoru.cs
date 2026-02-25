@@ -86,7 +86,7 @@ namespace EVYELI4TARAFADA
                     double kesimNoktasi = xSol - (tas.TesterePayi / 2.0) - CITA_ARA_BOSLUK;
 
                     // A) DÜZ KESİM (Ölçüyü belirler) - Bıçak merkezi
-                    double xDuzleme = kesimNoktasi - tas.CitaGenisligi - tas.TesterePayi;
+                    double xDuzleme = kesimNoktasi - tas.CitaGenisligi - (tas.TesterePayi / 2.0);
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ); KafayiKaldir(-90);
                     _gcode.HizliGit(x: xDuzleme, y: yArka + GIRIS_PAYI); _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ);
