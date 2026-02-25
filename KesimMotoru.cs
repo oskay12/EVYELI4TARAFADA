@@ -24,7 +24,7 @@ namespace EVYELI4TARAFADA
             else
             {
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Yatir_Tetik);
-                if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Yatir_Islem} (Kafa Yatiyor)");
+                if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Yatir_Islem} ");
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
             }
         }
@@ -35,7 +35,7 @@ namespace EVYELI4TARAFADA
             else
             {
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Kaldir_Tetik);
-                if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Kaldir_Islem} (Kafa Kalkiyor)");
+                if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Kaldir_Islem}");
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
                 _gcode.HizliGit(c: cAcisi);
             }
@@ -131,7 +131,7 @@ namespace EVYELI4TARAFADA
                     double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                     
                     // Kesim noktası = yOn - TSP, C=180 arkaya açılır -> +xyOfset
-                    double yHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2);
+                    double yHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
@@ -167,7 +167,7 @@ namespace EVYELI4TARAFADA
                     double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                     
                     // Kesim noktası = xSag + TSP, C=-90 sola açılır -> -xyOfset
-                    double xHedef = kesimNoktasi - xyOfset;
+                    double xHedef = kesimNoktasi - xyOfset - (tas.TesterePayi / 2.0);
 
                     double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
                     double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
