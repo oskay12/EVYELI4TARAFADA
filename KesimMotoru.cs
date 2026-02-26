@@ -248,7 +248,6 @@ namespace EVYELI4TARAFADA
                 _gcode.HizliGit(x: xSol, y: yArka + GIRIS_PAYI); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
                 _gcode.KodEkle("(--- Tezgah Sol Düz kesim bitişi---)");
             }
-
             // 2. ÖN KENAR
             if (plan.Kenar2_45Derece)
             {
@@ -272,7 +271,6 @@ namespace EVYELI4TARAFADA
                 _gcode.HizliGit(x: xSol - GIRIS_PAYI, y: yOn - tas.TesterePayi); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
                 _gcode.KodEkle("(--- Tezgah Ön Düz kesim bitişi---)");
             }
-
             // 3. SAĞ KENAR
             if (plan.Kenar3_45Derece)
             {
@@ -296,7 +294,6 @@ namespace EVYELI4TARAFADA
                 _gcode.HizliGit(x: xSag + tas.TesterePayi, y: yArka + GIRIS_PAYI); _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(y: yOn - CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
                 _gcode.KodEkle("(--- Tezgah Sağ Düz kesim bitişi---)");
             }
-
             // 4. ARKA KENAR
             if (plan.Kenar4_45Derece)
             {
@@ -430,7 +427,7 @@ namespace EVYELI4TARAFADA
                     // 1. SOL (Düz) -> X + PAY
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
-                    _gcode.HizliGit(x: minX + tas.TesterePayi, y: -minY - guvenlikPayi);
+                    _gcode.HizliGit(x: minX , y: -minY - guvenlikPayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(y: -maxY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
@@ -439,33 +436,30 @@ namespace EVYELI4TARAFADA
                     // 2. ALT (Düz) -> Y - PAY
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: 0);
-                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -minY - tas.TesterePayi);
+                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -minY);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Bitişi ---)");
-
                     // 3. SAĞ (Düz) -> X + PAY
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
-                    _gcode.HizliGit(x: maxX + tas.TesterePayi, y: -minY - guvenlikPayi);
+                    _gcode.HizliGit(x: maxX , y: -minY - guvenlikPayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(y: -maxY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Bitişi ---)");
-
                     // 4. ÜST (Düz) -> Y - PAY
                     _gcode.KodEkle("(--- Evye Düz ÜST Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: 0);
-                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -maxY - tas.TesterePayi);
+                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -maxY);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz ÜST Kesimi Bitişi ---)");
-
                     // --- FREZE İŞLEMİ ---
                     if (evye.Tip == EvyeTipi.Radiuslu && _ayarlar.FrezeModuAktif)
                     {
@@ -650,7 +644,7 @@ namespace EVYELI4TARAFADA
                 _gcode.HizliGit(z: guvenliZ);
             }
         }
-
+        
         private void RadiusuG1IleDon(double merkezX, double merkezY, double radius, int baslangicAci, int bitisAci, double fX, double fY, bool saatYonu)
         {
             int step = 1;
