@@ -423,38 +423,40 @@ namespace EVYELI4TARAFADA
                     double maxX = evyeAbsX + evye.En;
                     double minY = evyeAbsY;
                     double maxY = evyeAbsY + evye.Boy;
+                    
+                    double tp2 = tas.TesterePayi / 2.0;
 
-                    // 1. SOL (Düz) -> X + PAY
+                    // 1. SOL (Düz) -> X + tp2 (Firenin içine, sağa kayar)
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
-                    _gcode.HizliGit(x: minX , y: -minY - guvenlikPayi);
+                    _gcode.HizliGit(x: minX + tp2, y: -minY - guvenlikPayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(y: -maxY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Bitişi ---)");
-                    // 2. ALT (Düz) -> Y - PAY
+                    // 2. ALT (Düz) -> Y -(minY + tp2) (Firenin içine, aşağıya kayar)
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: 0);
-                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -minY);
+                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -(minY + tp2));
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Bitişi ---)");
-                    // 3. SAĞ (Düz) -> X + PAY
+                    // 3. SAĞ (Düz) -> X - tp2 (Firenin içine, sola kayar)
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
-                    _gcode.HizliGit(x: maxX , y: -minY - guvenlikPayi);
+                    _gcode.HizliGit(x: maxX - tp2, y: -minY - guvenlikPayi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(y: -maxY + guvenlikPayi, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Bitişi ---)");
-                    // 4. ÜST (Düz) -> Y - PAY
+                    // 4. ÜST (Düz) -> Y -(maxY - tp2) (Firenin içine, yukarıya kayar)
                     _gcode.KodEkle("(--- Evye Düz ÜST Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: 0);
-                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -maxY);
+                    _gcode.HizliGit(x: minX + guvenlikPayi, y: -(maxY - tp2));
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayi, f: _ayarlar.IlerlemeHizi);
