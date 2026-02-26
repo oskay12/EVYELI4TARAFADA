@@ -111,5 +111,20 @@ namespace EVYELI4TARAFADA
         public bool Kenar2_Cita { get; set; }
         public bool Kenar3_Cita { get; set; }
         public bool Kenar4_Cita { get; set; }
+
+        public bool Sol_Kesilecek { get; set; } = true;
+        public int Sol_Sira { get; set; } = 1;
+
+        public bool On_Kesilecek { get; set; } = true;
+        public int On_Sira { get; set; } = 2;
+
+        public bool Sag_Kesilecek { get; set; } = true;
+        public int Sag_Sira { get; set; } = 3;
+
+        public bool Arka_Kesilecek { get; set; } = true;
+        public int Arka_Sira { get; set; } = 4;
+
+        public bool Evye_Kesilecek { get; set; } = true;
+        public int Evye_Sira { get; set; } = 5;
     }
 }

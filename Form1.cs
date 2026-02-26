@@ -20,6 +20,10 @@ namespace EVYELI4TARAFADA
         private CheckBox chkDamarArka;
         private RotatedLabel labelSol;
         private RotatedLabel labelSag;
+
+        // --- YENİ EKLENEN KONTROLLER (Sıra ve İptal) ---
+        // SiraSecimForm'a tasinmistir.
+
         public Form1()
         {
             InitializeComponent();
@@ -185,6 +189,8 @@ namespace EVYELI4TARAFADA
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
+        // --- SiraVeIptalKontrolleriniEkle kaldirildi (Yeni pop-up forma tasindi) ---
+
         private void DamarTakibiKontrolleriniEkle()
         {
             // --- YARDIMCI FONKSİYON: YATAY (Ön/Arka) ---
@@ -258,14 +264,14 @@ namespace EVYELI4TARAFADA
                 _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
 
                 // 2. ADIM: EKRANDAKİ GEÇİCİ DEĞERLERİ AYARLARA İŞLE
-                // (Kullanıcı ana ekranda hızı veya çapı değiştirdiyse bunu kullan)
                 EkrannVerileriniAyarlaraIsle();
 
                 // 3. ADIM: TAŞ VE KESİM BİLGİLERİNİ HAZIRLA
                 TasBilgisi tas = VerileriOkuyanFonksiyon();
                 tas.Evyeler = _aktifEvyeler;
 
-                KesimPlani plan = new KesimPlani
+                // 4. ADIM: TESTERE/ÇITA İÇİN GEÇİCİ KESİM PLANI
+                KesimPlani baslangicPlani = new KesimPlani
                 {
                     Kenar1_45Derece = checkBox1.Checked,
                     Kenar2_45Derece = checkBox2.Checked,
@@ -275,24 +281,39 @@ namespace EVYELI4TARAFADA
                     Kenar1_Cita = chkDamarSol.Checked,
                     Kenar2_Cita = chkDamarOn.Checked,
                     Kenar3_Cita = chkDamarSag.Checked,
-                    Kenar4_Cita = chkDamarArka.Checked
+                    Kenar4_Cita = chkDamarArka.Checked,
+
+                    // Kullanıcının seçeceği varsayılan yapı
+                    Sol_Kesilecek = true, Sol_Sira = 1,
+                    On_Kesilecek = true, On_Sira = 2,
+                    Sag_Kesilecek = true, Sag_Sira = 3,
+                    Arka_Kesilecek = true, Arka_Sira = 4,
+
+                    Evye_Kesilecek = true, Evye_Sira = 5
                 };
 
-                // 4. ADIM: MOTORU BAŞLAT VE ÜRET
-                KesimMotoru motor = new KesimMotoru(_ayarlar);
-                string dosyaAdi = "GELİSİMOTOMASYON.txt";
-
-                motor.GCodeDosyasiOlustur(tas, plan, dosyaAdi);
-
-                // 5. ADIM: KESİMİ GEÇMİŞE KAYDET (Son 5 kesim tutulur)
-                try
+                // 5. ADIM: POPUP FORM İLE SIRAYI AL VE MOTORU BAŞLAT
+                using (SiraSecimForm siraForm = new SiraSecimForm(tas, baslangicPlani))
                 {
-                    KesimGecmisiYonetici.KesimKaydet(tas, plan, dosyaAdi);
-                }
-                catch { /* Geçmiş kayıt hatası sessiz geç */ }
+                    if (siraForm.ShowDialog() == DialogResult.OK)
+                    {
+                        KesimPlani nihaiPlan = siraForm.OlusturulanPlan;
 
-                // Başarılı olursa kapat (İsteğe bağlı, message box da verilebilir)
-                Application.Exit();
+                        KesimMotoru motor = new KesimMotoru(_ayarlar);
+                        string dosyaAdi = "GELİSİMOTOMASYON.txt";
+
+                        motor.GCodeDosyasiOlustur(tas, nihaiPlan, dosyaAdi);
+
+                        try { KesimGecmisiYonetici.KesimKaydet(tas, nihaiPlan, dosyaAdi); }
+                        catch { /* Geçmiş kayıt hatası sessiz geç */ }
+
+                        Application.Exit();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Üretim iptal edildi. Kesim Sırası seçilmedi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
             }
             catch (Exception ex)
             {
