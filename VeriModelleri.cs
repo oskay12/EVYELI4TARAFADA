@@ -87,6 +87,11 @@ namespace EVYELI4TARAFADA
         public double Z_Ofseti { get; set; }
         public double Cap { get; set; }
         public double UzatmaMesafesi { get; set; } = 10.0;
+        
+        // YENİ: Frezeye Özel Hızlar
+        public double IlerlemeHizi { get; set; } = 1000.0;
+        public double DalmaHizi { get; set; } = 300.0;
+        public double DevirHizi { get; set; } = 8000.0;
     }
 
     public class Toleranslar

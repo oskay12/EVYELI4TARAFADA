@@ -62,21 +62,18 @@ namespace EVYELI4TARAFADA
         /// taşın üst yüzeyindeki kesim bitiş noktasından daha geride kalır.
         /// Bu fonksiyon o mesafeyi hesaplar.
         /// </summary>
-        public static double EvyeIcOfsetHesapla(double testereCapi, double tasKalinligi)
+        public static double EvyeIcOfsetHesapla(double testereCapi, double tasKalinligi, double dalmaMiktari)
         {
             double yaricap = testereCapi / 2.0;
 
-            // Güvenlik: Taş testereden kalınsa hesaplanamaz (Yarıçap kadar ofset ver)
-            if (tasKalinligi >= yaricap) return yaricap;
+            // Dikey eksende testere merkezinin taşın üst yüzeyine olan uzaklığı:
+            // h = | Yarıçap - (Taş Kalınlığı + Dalma Miktarı) |
+            double dikeyMesafe = Math.Abs(yaricap - (tasKalinligi + dalmaMiktari));
 
-            // Dik Üçgen Kuruyoruz:
-            // Hipotenüs = Yarıçap (R)
-            // Dik Kenar 1 (Dikey) = Yarıçap - Taş Kalınlığı (R - T)
-            // Dik Kenar 2 (Yatay - Aradığımız Ofset) = X
+            // Güvenlik: Eğer dikey mesafe yarıçaptan büyükse kesmez (Taş çok kalın)
+            if (dikeyMesafe >= yaricap) return yaricap;
 
-            // X = Karekök( R^2 - (R-T)^2 )
-
-            double dikeyMesafe = yaricap - tasKalinligi;
+            // Dik Üçgen Pisagor: Yatay Ofset = Karekök( R^2 - D^2 )
             double ofset = Math.Sqrt(Math.Pow(yaricap, 2) - Math.Pow(dikeyMesafe, 2));
 
             return ofset;

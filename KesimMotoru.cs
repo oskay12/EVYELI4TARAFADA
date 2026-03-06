@@ -422,14 +422,16 @@ namespace EVYELI4TARAFADA
                     
                     double tp2 = tas.TesterePayi / 2.0;
 
-                    double guvenlikPayiX = icOfset;
+                    double radiusPayi = (evye.Tip == EvyeTipi.Radiuslu) ? evye.KoseRadiusu : 0;
+                    double frezeUzatmaPayi = (evye.Tip == EvyeTipi.Radiuslu && _ayarlar.FrezeModuAktif) ? _ayarlar.Freze.UzatmaMesafesi : 0;
+
+                    double guvenlikPayiX = icOfset + radiusPayi + frezeUzatmaPayi;
                     if (guvenlikPayiX * 2.0 >= evye.En) guvenlikPayiX = (evye.En / 2.0) - 1.0;
                     if (guvenlikPayiX < 0) guvenlikPayiX = 0;
 
-                    double guvenlikPayiY = icOfset;
+                    double guvenlikPayiY = icOfset + radiusPayi + frezeUzatmaPayi;
                     if (guvenlikPayiY * 2.0 >= evye.Boy) guvenlikPayiY = (evye.Boy / 2.0) - 1.0;
                     if (guvenlikPayiY < 0) guvenlikPayiY = 0;
-
                     // 1. SOL (Düz) -> X + tp2 (Firenin içine, sağa kayar)
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Başlangıcı ---)");
                     _gcode.HizliGit(c: -90);
@@ -474,46 +476,53 @@ namespace EVYELI4TARAFADA
                         double fZ = _ayarlar.Freze.Z_Ofseti;
                         double frezeGuvenliZ = duzGuvenliZ + fZ;
                         double frezeDalmaZ = duzKesimZ + fZ;
-
                         double R = evye.KoseRadiusu;
                         double takimYaricap = _ayarlar.Freze.Cap / 2.0;
                         double netRadius = R - takimYaricap;
                         if (netRadius < 0.1) netRadius = 0.1;
-
                         _gcode.HizliGit(c: 0);
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
+                        
+                        // YENİ: Frezeye özel spindel devri
+                        if (_ayarlar.Freze.DevirHizi > 0)
+                        {
+                            _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
+                        }
+
                         _gcode.KodEkle("G4 X1");
 
                         // ADIM KALİTESİ: step = 1 olarak güncellendi
                         _gcode.KodEkle("(--- FREZE KÖŞE PATLATMA İŞLEMİ BAŞLANGICI ---)");
                         
                         double frezeUzatma = _ayarlar.Freze.UzatmaMesafesi; // Düz kesime doğru uzatma miktarı (mm)
+                        double fDalma = _ayarlar.Freze.DalmaHizi;
+                        double fIlerleme = _ayarlar.Freze.IlerlemeHizi;
 
                         List<PointD> ptsSagAlt = GetArcPoints(maxX - R, minY + R, netRadius, 270, 360, 1);
                         ptsSagAlt.Insert(0, new PointD(maxX - R - frezeUzatma, minY + R - netRadius));
                         ptsSagAlt.Add(new PointD(maxX - R + netRadius, minY + R + frezeUzatma));
-                        ZigzagKesimYap(ptsSagAlt, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
+                        ZigzagKesimYap(ptsSagAlt, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme);
 
                         List<PointD> ptsSagUst = GetArcPoints(maxX - R, maxY - R, netRadius, 0, 90, 1);
                         ptsSagUst.Insert(0, new PointD(maxX - R + netRadius, maxY - R - frezeUzatma));
                         ptsSagUst.Add(new PointD(maxX - R - frezeUzatma, maxY - R + netRadius));
-                        ZigzagKesimYap(ptsSagUst, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
+                        ZigzagKesimYap(ptsSagUst, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme);
 
                         List<PointD> ptsSolUst = GetArcPoints(minX + R, maxY - R, netRadius, 90, 180, 1);
                         ptsSolUst.Insert(0, new PointD(minX + R + frezeUzatma, maxY - R + netRadius));
                         ptsSolUst.Add(new PointD(minX + R - netRadius, maxY - R - frezeUzatma));
-                        ZigzagKesimYap(ptsSolUst, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
+                        ZigzagKesimYap(ptsSolUst, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme);
 
                         List<PointD> ptsSolAlt = GetArcPoints(minX + R, minY + R, netRadius, 180, 270, 1);
                         ptsSolAlt.Insert(0, new PointD(minX + R - netRadius, minY + R + frezeUzatma));
                         ptsSolAlt.Add(new PointD(minX + R + frezeUzatma, minY + R - netRadius));
-                        ZigzagKesimYap(ptsSolAlt, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ);
+                        ZigzagKesimYap(ptsSolAlt, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme);
                         _gcode.KodEkle("(--- FREZE KÖŞE PATLATMA İŞLEMİ BİTİŞİ ---)");
                         if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0)
                         {
                             _gcode.KodEkle("(--- COKERTME BASLIYOR ---)");
-                            CokertmeYazdir(minX, minY, maxX, maxY, evye.KoseRadiusu, evye.CokertmeGenisligi, evye.CokertmeDerinligi, _ayarlar.Freze.Cap, fX, fY, fZ, tahtaZ, tas.GercekKalinlik, frezeGuvenliZ);
+                            CokertmeYazdir(minX, minY, maxX, maxY, evye.KoseRadiusu, evye.CokertmeGenisligi, evye.CokertmeDerinligi, _ayarlar.Freze.Cap, fX, fY, fZ, tahtaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme);
                             _gcode.KodEkle("(--- COKERTME BITTI ---)");
                         }
 
@@ -525,7 +534,7 @@ namespace EVYELI4TARAFADA
             }
         }
 
-        private void ZigzagKesimYap(List<PointD> noktalar, double fX, double fY, double hedefDipZ, double tasKalinligi, double guvenliZ)
+        private void ZigzagKesimYap(List<PointD> noktalar, double fX, double fY, double hedefDipZ, double tasKalinligi, double guvenliZ, double dalmaHizi, double ilerlemeHizi)
         {
             if (noktalar.Count < 2) return;
             double pasoMiktari = 2.0;
@@ -550,7 +559,7 @@ namespace EVYELI4TARAFADA
                     {
                         if (k > 0) tempZ -= noktaBasiDusum;
                         if (tempZ < hedefDipZ) tempZ = hedefDipZ;
-                        _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: tempZ, f: _ayarlar.DalmaHizi);
+                        _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: tempZ, f: dalmaHizi);
                     }
                 }
                 else
@@ -568,16 +577,16 @@ namespace EVYELI4TARAFADA
             _gcode.KodEkle("(--- FINISH PASS ---)");
             if (ileriYon)
             {
-                for (int k = 0; k < noktalar.Count; k++) _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: hedefDipZ, f: _ayarlar.DalmaHizi);
+                for (int k = 0; k < noktalar.Count; k++) _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: hedefDipZ, f: ilerlemeHizi);
             }
             else
             {
-                for (int k = noktalar.Count - 1; k >= 0; k--) _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: hedefDipZ, f: _ayarlar.DalmaHizi);
+                for (int k = noktalar.Count - 1; k >= 0; k--) _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: hedefDipZ, f: ilerlemeHizi);
             }
             _gcode.HizliGit(z: guvenliZ);
         }
 
-        private void CokertmeYazdir(double minX, double minY, double maxX, double maxY, double cornerR, double offsetWidth, double targetDepth, double toolDia, double fX, double fY, double fZ, double tablaZ, double tasKalinligi, double guvenliZ)
+        private void CokertmeYazdir(double minX, double minY, double maxX, double maxY, double cornerR, double offsetWidth, double targetDepth, double toolDia, double fX, double fY, double fZ, double tablaZ, double tasKalinligi, double guvenliZ, double dalmaHizi, double ilerlemeHizi)
         {
             double toolRad = toolDia / 2.0;
             double stepDownZ = 3.0;
@@ -622,15 +631,15 @@ namespace EVYELI4TARAFADA
                     {
                         _gcode.HizliGit(z: guvenliZ);
                         _gcode.HizliGit(x: startX - fX, y: -Math.Abs(startY) - fY);
-                        _gcode.KesimYap(z: machineZ, f: _ayarlar.DalmaHizi);
+                        _gcode.KesimYap(z: machineZ, f: dalmaHizi);
                         isFirstXYPass = false;
                     }
                     else
                     {
-                        _gcode.KesimYap(x: startX - fX, y: -Math.Abs(startY) - fY, f: _ayarlar.IlerlemeHizi);
+                        _gcode.KesimYap(x: startX - fX, y: -Math.Abs(startY) - fY, f: ilerlemeHizi);
                     }
 
-                    _gcode.KesimYap(x: cR - fX, f: _ayarlar.IlerlemeHizi);
+                    _gcode.KesimYap(x: cR - fX, f: ilerlemeHizi);
                     RadiusuG1IleDon(cR, cT, effectiveCornerR, 90, 0, fX, fY, true);
                     _gcode.KesimYap(y: -Math.Abs(cB) - fY);
                     RadiusuG1IleDon(cR, cB, effectiveCornerR, 360, 270, fX, fY, true);

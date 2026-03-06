@@ -28,7 +28,7 @@ namespace EVYELI4TARAFADA
         private void InitializeUI()
         {
             this.Text = "Kesim Sırası ve Seçimi";
-            this.Size = new Size(450, 600);
+            this.Size = new Size(500, 650);
             this.StartPosition = FormStartPosition.CenterParent;
             this.BackColor = Color.FromArgb(33, 37, 41);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -52,7 +52,7 @@ namespace EVYELI4TARAFADA
             flowPanel = new FlowLayoutPanel
             {
                 Location = new Point(25, 70),
-                Size = new Size(385, 400),
+                Size = new Size(410, 425),
                 AutoScroll = true,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,

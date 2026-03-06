@@ -29,6 +29,8 @@ namespace EVYELI4TARAFADA
 
         // 3. Freze
         private TextBox txtFrezeX, txtFrezeY, txtFrezeZ, txtFrezeCap, txtFrezeUzatma, txtFrezeAktif, txtFrezePasif;
+        private TextBox txtFrezeIlerleme, txtFrezeDalma, txtFrezeDevir; // YENİ: Hız kutuları
+
 
 
         // 4. Toleranslar
@@ -164,6 +166,11 @@ namespace EVYELI4TARAFADA
                 txtFrezeZ.Text = _ayarlar.Freze.Z_Ofseti.ToString();
                 txtFrezeCap.Text = _ayarlar.Freze.Cap.ToString();
                 txtFrezeUzatma.Text = _ayarlar.Freze.UzatmaMesafesi.ToString();
+                
+                // Hızlar
+                if (txtFrezeIlerleme != null) txtFrezeIlerleme.Text = _ayarlar.Freze.IlerlemeHizi.ToString();
+                if (txtFrezeDalma != null) txtFrezeDalma.Text = _ayarlar.Freze.DalmaHizi.ToString();
+                if (txtFrezeDevir != null) txtFrezeDevir.Text = _ayarlar.Freze.DevirHizi.ToString();
 
                 txtFrezeAktif.Text = _ayarlar.Freze.AktifEtmeKodu;
                 txtFrezePasif.Text = _ayarlar.Freze.PasifEtmeKodu;
@@ -223,6 +230,12 @@ namespace EVYELI4TARAFADA
                 _ayarlar.Freze.Z_Ofseti = Oku(txtFrezeZ);
                 _ayarlar.Freze.Cap = Oku(txtFrezeCap);
                 _ayarlar.Freze.UzatmaMesafesi = Oku(txtFrezeUzatma);
+                
+                // Hızlar
+                _ayarlar.Freze.IlerlemeHizi = Oku(txtFrezeIlerleme);
+                _ayarlar.Freze.DalmaHizi = Oku(txtFrezeDalma);
+                _ayarlar.Freze.DevirHizi = Oku(txtFrezeDevir);
+
                 _ayarlar.Freze.AktifEtmeKodu = txtFrezeAktif.Text;
                 _ayarlar.Freze.PasifEtmeKodu = txtFrezePasif.Text;
             }
@@ -260,12 +273,15 @@ namespace EVYELI4TARAFADA
                 }
                 double.TryParse(txtCalibCap.Text, out double testereCapiTXT);
                 double testereCapi = testereCapiTXT > 0 ? testereCapiTXT : _ayarlar.TestereCapi;
-                double yaricap = testereCapi / 2.0;
-                double dikeyMesafe = yaricap - kalinlik;
-                double ofset = (dikeyMesafe > 0) ? Math.Sqrt(Math.Pow(yaricap, 2) - Math.Pow(dikeyMesafe, 2)) : yaricap;
+                
+                double.TryParse(txtTahtayaDaldir.Text, out double dalmaTXT);
+                double dalmaMiktari = dalmaTXT > 0 ? dalmaTXT : _ayarlar.DalmaMiktari;
+
+                // Fiziksel hesaplama fonksiyonunu çağır (Taş Kalınlığı + Dalma Miktarı)
+                double ofset = KinematikHesaplayici.EvyeIcOfsetHesapla(testereCapi, kalinlik, dalmaMiktari);
 
                 txtIcOfset.Text = ofset.ToString("F2");
-                MessageBox.Show($"Hesaplanan İç Ofset: {ofset:F2} mm", "Sonuç");
+                MessageBox.Show($"Fiziksel / Matematiksel Hesaplanan İç Ofset:\nTestere Çapı: {testereCapi} mm\nTaş Kalınlığı: {kalinlik} mm\nDalma Miktarı: {dalmaMiktari} mm\n\nSonuç: {ofset:F2} mm", "Kusursuz Ofset Sonucu", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
         }
@@ -541,6 +557,12 @@ namespace EVYELI4TARAFADA
                 AddModernInput(cardFreze, "Z Ofseti", "mm", ref txtFrezeZ, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Uç Çapı", "mm", ref txtFrezeCap, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Köşe Uzatma Mesafesi", "mm", ref txtFrezeUzatma, cardY); cardY += 50;
+                
+                // YENİ UI ELEMANLARI
+                AddModernInput(cardFreze, "Freze İlerleme Hızı", "mm/dk", ref txtFrezeIlerleme, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Freze Dalma Hızı", "mm/dk", ref txtFrezeDalma, cardY); cardY += 50;
+                AddModernInput(cardFreze, "Freze Devri", "RPM", ref txtFrezeDevir, cardY); cardY += 50;
+
                 AddModernInput(cardFreze, "Aktif M Kodu", "", ref txtFrezeAktif, cardY); cardY += 50;
                 AddModernInput(cardFreze, "Pasif M Kodu", "", ref txtFrezePasif, cardY); cardY += 50;
 
