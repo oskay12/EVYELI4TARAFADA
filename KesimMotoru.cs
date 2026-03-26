@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
@@ -568,6 +568,7 @@ namespace EVYELI4TARAFADA
             _gcode.HizliGit(z: baslangicZ);
             double anlikZ = baslangicZ;
             bool ileriYon = true;
+            bool ilkDalis = true;
             int limit = 0;
             while (anlikZ > hedefDipZ && limit < 1000)
             {
@@ -583,7 +584,8 @@ namespace EVYELI4TARAFADA
                     {
                         if (k > 0) tempZ -= noktaBasiDusum;
                         if (tempZ < hedefDipZ) tempZ = hedefDipZ;
-                        _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: tempZ, f: dalmaHizi);
+                        double hiz = (ilkDalis && k == 0) ? dalmaHizi : ilerlemeHizi;
+                        _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: tempZ, f: hiz);
                     }
                 }
                 else
@@ -592,9 +594,10 @@ namespace EVYELI4TARAFADA
                     {
                         if (k < noktalar.Count - 1) tempZ -= noktaBasiDusum;
                         if (tempZ < hedefDipZ) tempZ = hedefDipZ;
-                        _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: tempZ, f: _ayarlar.DalmaHizi);
+                        _gcode.KesimYap(x: noktalar[k].X - fX, y: -Math.Abs(noktalar[k].Y) - fY, z: tempZ, f: ilerlemeHizi);
                     }
                 }
+                ilkDalis = false;
                 anlikZ = sonrakiZ;
                 ileriYon = !ileriYon;
             }
