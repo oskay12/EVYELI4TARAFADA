@@ -68,7 +68,7 @@ namespace EVYELI4TARAFADA
             // Mod geçiş butonu
             Button btnTekliMod = new Button
             {
-                Text = "🔄 Tekli Mod",
+                Text = "◀ Geri Dön",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Size = new Size(110, 35),
                 Location = new Point(this.Width - 140, 8),

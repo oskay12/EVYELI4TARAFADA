@@ -12,7 +12,6 @@ namespace EVYELI4TARAFADA
         private MakineAyarlari _ayarlar;
         private List<EvyeBilgisi> _aktifEvyeler = new List<EvyeBilgisi>();
         private Button btnGecmis;
-        private Button btnCokluKesim;
 
         // --- DİNAMİK KONTROLLER (Damar Takibi) ---
         private CheckBox chkDamarSol;
@@ -43,19 +42,7 @@ namespace EVYELI4TARAFADA
             btnGecmis.Click += BtnGecmis_Click;
             panel1.Controls.Add(btnGecmis);
 
-            // --- ÇOKLU KESİM BUTONU ---
-            btnCokluKesim = new Button();
-            btnCokluKesim.Text = "📋 Çoklu";
-            btnCokluKesim.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCokluKesim.BackColor = Color.FromArgb(111, 66, 193);
-            btnCokluKesim.ForeColor = Color.White;
-            btnCokluKesim.FlatStyle = FlatStyle.Flat;
-            btnCokluKesim.FlatAppearance.BorderSize = 0;
-            btnCokluKesim.Size = new Size(80, 32);
-            btnCokluKesim.Location = new Point(btnGecmis.Location.X - 88, 0);
-            btnCokluKesim.Cursor = Cursors.Hand;
-            btnCokluKesim.Click += BtnCokluKesim_Click;
-            panel1.Controls.Add(btnCokluKesim);
+
 
             // --- 1. SOL ETİKET (DİKEY) ---
             labelSol = new RotatedLabel();
@@ -500,67 +487,7 @@ namespace EVYELI4TARAFADA
 
         private void button3_Click(object sender, EventArgs e) { Application.Exit(); }
 
-        // --- ÇOKLU KESİM MOD GEÇİŞİ ---
-        private void BtnCokluKesim_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                // Ayarları tazele
-                _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
-            //    EkrannVerileriniAyarlaraIsle();
 
-                // Form1'i gizle
-                this.Hide();
-
-                var cokluForm = new CokluTezgahForm(_ayarlar);
-                cokluForm.FormClosed += (s2, e2) =>
-                {
-                    if (cokluForm.DialogResult == DialogResult.OK && cokluForm.Sonuc != null)
-                    {
-                        // G-Code üret ve çık
-                        try
-                        {
-                            KesimMotoru motor = new KesimMotoru(_ayarlar);
-                            string dosyaAdi = "GELİSİMOTOMASYON.txt";
-                            motor.CokluGCodeOlustur(cokluForm.Sonuc, dosyaAdi);
-
-                            try
-                            {
-                                foreach (var grup in cokluForm.Sonuc.Gruplar)
-                                    KesimGecmisiYonetici.KesimKaydet(grup.Tas, grup.Plan, dosyaAdi);
-                            }
-                            catch { }
-
-                            MessageBox.Show(
-                                $"✅ {cokluForm.Sonuc.Gruplar.Count} tezgah için G-Code başarıyla üretildi!",
-                                "Çoklu Kesim Tamamlandı",
-                                MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                            Application.Exit();
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show("G-Code hatası: " + ex.Message, "Uyarı");
-                            this.Show();
-                        }
-                    }
-                    else
-                    {
-                        // İptal veya "Tekli Mod" → Form1 geri gelsin
-                        this.Show();
-                    }
-
-                    cokluForm.Dispose();
-                };
-
-                cokluForm.Show();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Hata: " + ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                this.Show();
-            }
-        }
         private void label2_Click(object sender, EventArgs e) { }
         private void tasKalinligi_TextChanged(object sender, EventArgs e) { }
 
