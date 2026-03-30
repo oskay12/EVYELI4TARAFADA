@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -10,10 +11,11 @@ namespace EVYELI4TARAFADA
         private TasBilgisi _tas;
         private KesimPlani _plan;
         private SekilCizici _cizici;
+        private List<TezgahKesimGrubu> _oncekiGruplar;
 
         // Tabla boyutları (mm)
-        private double _tablaEn = 2500;
-        private double _tablaBoy = 1500;
+        private double _tablaEn = 3200;
+        private double _tablaBoy = 2100;
 
         // Çıktılar: Ofset (makine koordinat)
         public double SonOfsetX { get; private set; } = 0;
@@ -44,10 +46,19 @@ namespace EVYELI4TARAFADA
         private Label _lblOfset, _lblTalimat;
 
         public YerlestirmeForm(TasBilgisi tas, KesimPlani plan)
+            : this(tas, plan, null)
+        {
+        }
+
+        public YerlestirmeForm(TasBilgisi tas, KesimPlani plan, List<TezgahKesimGrubu> oncekiGruplar)
         {
             _tas = tas;
             _plan = plan;
             _cizici = new SekilCizici();
+            _oncekiGruplar = oncekiGruplar ?? new List<TezgahKesimGrubu>();
+
+            // Otomatik tabla boyutu: tüm plakaların max boyutundan 10mm büyük
+            TablaOtomatikBoyutHesapla();
 
             // Varsayılan merkez: plaka merkezi
             MerkeziGuncelle();
@@ -243,10 +254,13 @@ namespace EVYELI4TARAFADA
             // 1. Tabla
             _cizici.TablaCiz(e.Graphics);
 
-            // 2. Plaka + kenarlar + evyeler (döndürülmüş)
+            // 2. ÖNCEKİ PLAKALAR (yarı-saydam, testere payı dahil)
+            _cizici.OncekiPlakalarCiz(e.Graphics, _oncekiGruplar);
+
+            // 3. AKTİF Plaka + kenarlar + evyeler (döndürülmüş)
             _cizici.DondurulmusCiz(e.Graphics, _tas, _plan, _ofsetX, _ofsetY, _aci, _merkezX, _merkezY);
 
-            // 3. Lejant
+            // 4. Lejant
             _cizici.LejantCiz(e.Graphics, _cizimPanel.Width, _cizimPanel.Height);
         }
 
@@ -441,6 +455,21 @@ namespace EVYELI4TARAFADA
         // ═══════════════════════════════════════
         private void BtnOnayla_Click(object sender, EventArgs e)
         {
+            // Plaka tablaya sığıyor mu kontrol et
+            double enIhtiyac = _ofsetX + _tas.En + _tas.TesterePayi;
+            double boyIhtiyac = Math.Abs(_ofsetY) + _tas.Boy + _tas.TesterePayi;
+
+            if (enIhtiyac > _tablaEn || boyIhtiyac > _tablaBoy)
+            {
+                var sonuc = MessageBox.Show(
+                    $"⚠ Plaka tablaya sığmıyor!\n" +
+                    $"Gerekli alan: {enIhtiyac:F0} x {boyIhtiyac:F0} mm\n" +
+                    $"Tabla: {_tablaEn:F0} x {_tablaBoy:F0} mm\n\n" +
+                    $"Yine de devam etmek istiyor musunuz?",
+                    "Tabla Boyutu Uyarısı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (sonuc == DialogResult.No) return;
+            }
+
             SonOfsetX = Math.Round(_ofsetX, 3);
             SonOfsetY = Math.Round(_ofsetY, 3);
             SonAci = Math.Round(_aci, 3);
@@ -488,6 +517,34 @@ namespace EVYELI4TARAFADA
                 System.Globalization.CultureInfo.InvariantCulture, out double val))
                 return val;
             return 0;
+        }
+
+        /// <summary>
+        /// Tüm plakaların (mevcut + önceki) kapladığı alana göre
+        /// tabla boyutlarını otomatik hesaplar. En az 10mm (1cm) pay bırakır.
+        /// </summary>
+        private void TablaOtomatikBoyutHesapla()
+        {
+            double maxEn = _tas.En + _tas.TesterePayi * 2;
+            double maxBoy = _tas.Boy + _tas.TesterePayi * 2;
+
+            if (_oncekiGruplar != null)
+            {
+                foreach (var grup in _oncekiGruplar)
+                {
+                    double gEn = grup.Tas.OfsetX + grup.Tas.En + grup.Tas.TesterePayi * 2;
+                    double gBoy = Math.Abs(grup.Tas.OfsetY) + grup.Tas.Boy + grup.Tas.TesterePayi * 2;
+                    if (gEn > maxEn) maxEn = gEn;
+                    if (gBoy > maxBoy) maxBoy = gBoy;
+                }
+            }
+
+            // 10mm (1cm) pay ekle, en az mevcut tabla değerlerini koru
+            double hesaplananEn = maxEn + 10;
+            double hesaplananBoy = maxBoy + 10;
+
+            if (hesaplananEn > _tablaEn) _tablaEn = hesaplananEn;
+            if (hesaplananBoy > _tablaBoy) _tablaBoy = hesaplananBoy;
         }
 
         private Label MakeLabel(string text, int x, int y, Font font, Color color)

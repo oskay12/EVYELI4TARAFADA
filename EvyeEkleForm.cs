@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Collections.Generic; // List için gerekli
@@ -56,6 +56,9 @@ namespace EVYELI4TARAFADA
 
             tipler.Add(EvyeTipi.Kose45);
             tipler.Add(EvyeTipi.Duz);
+
+            if (_genelAyarlar.FrezeModuAktif)
+                tipler.Add(EvyeTipi.BataryaTapasi);
 
             // KRİTİK DÜZELTME: Önce kontrolü forma ekle, sonra veri kaynağını bağla ve seçim yap.
             this.Controls.Add(lblTip);
@@ -131,24 +134,39 @@ namespace EVYELI4TARAFADA
 
             EvyeTipi secilen = (EvyeTipi)cmbTip.SelectedItem;
 
-            if (secilen == EvyeTipi.Radiuslu)
+            if (secilen == EvyeTipi.BataryaTapasi)
             {
-                // Radiuslu ise her şey aktif
+                // Batarya Tapası: Sadece çap (En) ve konum gerekli
+                txtEn.Enabled = true;
+                txtEn.BackColor = Color.White;
+                txtBoy.Text = txtEn.Text; // Boy = En (çap)
+                txtBoy.Enabled = false;
+                txtBoy.BackColor = Color.LightGray;
+                txtRadius.Text = "0";
+                txtRadius.Enabled = false;
+                txtRadius.BackColor = Color.LightGray;
+                SetCokertmeVisible(false);
+                txtCokertmeGen.Text = "";
+                txtCokertmeDer.Text = "";
+            }
+            else if (secilen == EvyeTipi.Radiuslu)
+            {
+                txtEn.Enabled = true;
+                txtBoy.Enabled = true;
+                txtBoy.BackColor = Color.White;
                 txtRadius.Enabled = true;
                 txtRadius.BackColor = Color.White;
                 if (txtRadius.Text == "0") txtRadius.Text = "10";
-
-                // Çökertme Alanlarını Göster
                 SetCokertmeVisible(true);
             }
             else
             {
-                // 45 veya Düz ise Radius Pasif
+                txtEn.Enabled = true;
+                txtBoy.Enabled = true;
+                txtBoy.BackColor = Color.White;
                 txtRadius.Text = "0";
                 txtRadius.Enabled = false;
                 txtRadius.BackColor = Color.LightGray;
-
-                // Çökertme Alanlarını Gizle (Çünkü freze yok)
                 SetCokertmeVisible(false);
                 txtCokertmeGen.Text = "";
                 txtCokertmeDer.Text = "";
@@ -173,7 +191,7 @@ namespace EVYELI4TARAFADA
                 YeniEvye.Tip = (EvyeTipi)cmbTip.SelectedItem;
 
                 YeniEvye.En = ParseDouble(txtEn.Text, "En");
-                YeniEvye.Boy = ParseDouble(txtBoy.Text, "Boy");
+                YeniEvye.Boy = ParseDouble(string.IsNullOrWhiteSpace(txtBoy.Text) ? "0" : txtBoy.Text, "Boy");
                 YeniEvye.BaslangicX = ParseDouble(txtX.Text, "X Konumu");
                 YeniEvye.BaslangicY = ParseDouble(txtY.Text, "Y Konumu");
 
@@ -181,6 +199,10 @@ namespace EVYELI4TARAFADA
                     YeniEvye.KoseRadiusu = ParseDouble(txtRadius.Text, "Radius");
                 else
                     YeniEvye.KoseRadiusu = 0;
+
+                // Batarya Tapası: Boy = En (çap)
+                if (YeniEvye.Tip == EvyeTipi.BataryaTapasi)
+                    YeniEvye.Boy = YeniEvye.En;
 
                 // Çökertme Değerleri (Sadece görünürse al)
                 if (txtCokertmeGen.Visible)

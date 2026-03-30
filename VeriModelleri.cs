@@ -7,7 +7,8 @@ namespace EVYELI4TARAFADA
     {
         Radiuslu,
         Kose45,
-        Duz
+        Duz,
+        BataryaTapasi  // Dairesel freze kesim (batarya tapası deliği)
     }
 
     public class TasBilgisi
@@ -136,5 +137,28 @@ namespace EVYELI4TARAFADA
 
         public bool Evye_Kesilecek { get; set; } = true;
         public int Evye_Sira { get; set; } = 5;
+    }
+
+    /// <summary>
+    /// Tek bir tezgah parçasının tüm bilgilerini tutan konteyner
+    /// </summary>
+    public class TezgahKesimGrubu
+    {
+        public string Ad { get; set; } = "Tezgah 1";
+        public int GlobalSira { get; set; } = 1;
+        public TasBilgisi Tas { get; set; } = new TasBilgisi();
+        public KesimPlani Plan { get; set; } = new KesimPlani();
+
+        // Yerleştirme durumu
+        public bool Yerlestirildi { get; set; } = false;
+        public bool SiraSecildi { get; set; } = false;
+    }
+
+    /// <summary>
+    /// Çoklu kesim listesinin tamamı
+    /// </summary>
+    public class CokluKesimListesi
+    {
+        public List<TezgahKesimGrubu> Gruplar { get; set; } = new List<TezgahKesimGrubu>();
     }
 }
