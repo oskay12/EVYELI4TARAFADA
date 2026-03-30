@@ -16,6 +16,9 @@ namespace EVYELI4TARAFADA
         public double Boy { get; set; }
         public double OfsetX { get; set; } = 0;  // Plaka yerleştirme X ofseti (mm)
         public double OfsetY { get; set; } = 0;  // Plaka yerleştirme Y ofseti (mm)
+        public double DondurmeAcisi { get; set; } = 0;      // Döndürme açısı (-360 ↔ +360 derece)
+        public double DondurmeMerkeziX { get; set; } = 0;   // Döndürme merkezi X (mm)
+        public double DondurmeMerkeziY { get; set; } = 0;   // Döndürme merkezi Y (mm)
         public double GercekKalinlik { get; set; }
         public double GuvenlikMesafesi { get; set; }
         public double TesterePayi { get; set; }

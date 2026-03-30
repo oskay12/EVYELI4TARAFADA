@@ -52,6 +52,7 @@ namespace EVYELI4TARAFADA
             if (duzGuvenliZ > kafaYatmaGuvenlikZ) duzGuvenliZ = kafaYatmaGuvenlikZ;
             _gcode.BaslangicKodlari(_ayarlar.DevirHizi, _ayarlar.IlerlemeHizi, kafaYatmaGuvenlikZ);
             _gcode.OfsetAyarla(tas.OfsetX, tas.OfsetY); // Plaka yerleştirme ofseti
+            _gcode.DondurmeAyarla(tas.DondurmeAcisi, tas.DondurmeMerkeziX, tas.DondurmeMerkeziY); // Plaka döndürme
             OfsetSonucu teorikOfset = KinematikHesaplayici.OfsetleriHesapla(_ayarlar, tas.GercekKalinlik);
             _gcode.KodEkle("EBAT(" + tas.En.ToString() + "x" + tas.Boy.ToString() + ")");
 

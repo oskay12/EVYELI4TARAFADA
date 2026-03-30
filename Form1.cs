@@ -299,6 +299,9 @@ namespace EVYELI4TARAFADA
                     {
                         tas.OfsetX = yerForm.SonOfsetX;
                         tas.OfsetY = yerForm.SonOfsetY;
+                        tas.DondurmeAcisi = yerForm.SonAci;
+                        tas.DondurmeMerkeziX = yerForm.SonMerkezX;
+                        tas.DondurmeMerkeziY = yerForm.SonMerkezY;
                     }
                     else
                     {

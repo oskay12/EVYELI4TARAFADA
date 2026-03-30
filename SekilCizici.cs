@@ -16,22 +16,20 @@ namespace EVYELI4TARAFADA
         private static readonly Color TablaKenarRenk = Color.FromArgb(100, 100, 100);
         private static readonly Color PlakaRenk = Color.FromArgb(180, 160, 140);
         private static readonly Color PlakaKenarRenk = Color.FromArgb(120, 100, 80);
-        private static readonly Color Kesim45Renk = Color.FromArgb(40, 167, 69);      // Yeşil
-        private static readonly Color KesimDuzRenk = Color.FromArgb(220, 53, 69);      // Kırmızı
-        private static readonly Color EvyeRenk = Color.FromArgb(255, 165, 0);          // Turuncu
-        private static readonly Color EvyeDolguRenk = Color.FromArgb(40, 255, 165, 0); // Saydam turuncu
-        private static readonly Color CokertmeRenk = Color.FromArgb(150, 100, 200);    // Mor
-        private static readonly Color IzgaraRenk = Color.FromArgb(40, 255, 255, 255);  // Çok saydam beyaz
+        private static readonly Color Kesim45Renk = Color.FromArgb(40, 167, 69);
+        private static readonly Color KesimDuzRenk = Color.FromArgb(220, 53, 69);
+        private static readonly Color EvyeRenk = Color.FromArgb(255, 165, 0);
+        private static readonly Color EvyeDolguRenk = Color.FromArgb(40, 255, 165, 0);
+        private static readonly Color CokertmeRenk = Color.FromArgb(150, 100, 200);
+        private static readonly Color IzgaraRenk = Color.FromArgb(40, 255, 255, 255);
         private static readonly Color OlcuRenk = Color.FromArgb(200, 200, 200);
         private static readonly Color SifirNoktaRenk = Color.FromArgb(255, 50, 50);
+        private static readonly Color MerkezRenk = Color.FromArgb(255, 215, 0); // Altın sarısı
 
         private double _olcek;
         private int _marjX, _marjY;
         private double _tablaEn, _tablaBoy;
 
-        /// <summary>
-        /// Çizim ölçeğini hesaplar.
-        /// </summary>
         public void OlcekHesapla(int panelW, int panelH, double tablaEn, double tablaBoy)
         {
             _tablaEn = tablaEn;
@@ -41,29 +39,19 @@ namespace EVYELI4TARAFADA
             double olcekY = (panelH - 80) / tablaBoy;
             _olcek = Math.Min(olcekX, olcekY);
 
-            // Ortala
             _marjX = (int)((panelW - tablaEn * _olcek) / 2);
             _marjY = (int)((panelH - tablaBoy * _olcek) / 2);
         }
 
         public double Olcek => _olcek;
 
-        // Makine X (mm) → Ekran X (px)
         private int ToScreenX(double mm) => (int)(mm * _olcek) + _marjX;
-        
-        // Makine Y (mm) → Ekran Y (px). Makine Y+ = arka = ekranda üst
-        // Makine Y- = ön = ekranda alt
-        // Tabla: Y aralığı [0, -tablaBoy] → ekranda [marjY, marjY + tablaBoy*olcek]
         private int ToScreenY(double mm) => (int)(-mm * _olcek) + _marjY;
 
-        // Ekran → Makine dönüşümleri (fare sürükleme için)
         public double ToMachineX(int screenX) => (screenX - _marjX) / _olcek;
         public double ToMachineY(int screenY) => -(screenY - _marjY) / _olcek;
 
-        /// <summary>
-        /// Tabla alanını çizer (koyu gri dikdörtgen).
-        /// Tabla: X=[0, tablaEn], Y=[0, -tablaBoy]
-        /// </summary>
+        /// <summary>Tabla alanını çizer.</summary>
         public void TablaCiz(Graphics g)
         {
             int x = ToScreenX(0);
@@ -78,7 +66,6 @@ namespace EVYELI4TARAFADA
                 g.DrawRectangle(border, x, y, w, h);
             }
 
-            // Izgaralar (100mm aralıklı)
             using (var pen = new Pen(IzgaraRenk, 1))
             {
                 for (double mx = 100; mx < _tablaEn; mx += 100)
@@ -93,7 +80,7 @@ namespace EVYELI4TARAFADA
                 }
             }
 
-            // Sıfır noktası işareti
+            // Sıfır noktası
             using (var pen = new Pen(SifirNoktaRenk, 2))
             {
                 int sx = ToScreenX(0);
@@ -104,14 +91,52 @@ namespace EVYELI4TARAFADA
         }
 
         /// <summary>
-        /// Plaka dikdörtgenini çizer (ofsetli konum).
-        /// Plaka: X=[ofsetX, ofsetX+En], Y=[-ofsetY, -(ofsetY+Boy)]
-        /// NOT: Makine koordinatında ofsetY negatif = öne kayma
+        /// Plaka + Kenarlar + Evyeleri döndürülmüş olarak çizer.
+        /// Graphics transform kullanarak döndürme uygular.
         /// </summary>
-        public void PlakaCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
+        public void DondurulmusCiz(Graphics g, TasBilgisi tas, KesimPlani plan,
+            double ofsetX, double ofsetY, double aciDerece, double merkezX, double merkezY)
+        {
+            // Döndürme merkezinin ekran koordinatlarını hesapla
+            float pivotSX = (float)((merkezX + ofsetX) * _olcek) + _marjX;
+            float pivotSY = (float)(-(merkezY + ofsetY) * _olcek) + _marjY;
+
+            // Transform kaydet
+            var savedTransform = g.Transform.Clone();
+
+            // Döndürme uygula (ekran koordinatlarında, saat yönü tersi = pozitif)
+            // Ekranda Y ters olduğu için açıyı tersine çeviriyoruz
+            g.TranslateTransform(pivotSX, pivotSY);
+            g.RotateTransform(-(float)aciDerece); // Ekran Y ters → açı da ters
+            g.TranslateTransform(-pivotSX, -pivotSY);
+
+            // Çiz
+            PlakaCiz(g, tas, ofsetX, ofsetY);
+            KenarlarCiz(g, tas, plan, ofsetX, ofsetY);
+            EvyelerCiz(g, tas, ofsetX, ofsetY);
+
+            // Transform geri yükle
+            g.Transform = savedTransform;
+            savedTransform.Dispose();
+
+            // Döndürme merkezi işareti (transform dışında, her zaman sabit)
+            if (aciDerece != 0)
+            {
+                using (var pen = new Pen(MerkezRenk, 2))
+                {
+                    int mcx = (int)pivotSX;
+                    int mcy = (int)pivotSY;
+                    g.DrawLine(pen, mcx - 10, mcy, mcx + 10, mcy);
+                    g.DrawLine(pen, mcx, mcy - 10, mcx, mcy + 10);
+                    g.DrawEllipse(pen, mcx - 6, mcy - 6, 12, 12);
+                }
+            }
+        }
+
+        private void PlakaCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
         {
             int x = ToScreenX(ofsetX);
-            int y = ToScreenY(ofsetY);  // ofsetY: makine koordinatında (+ = arka)
+            int y = ToScreenY(ofsetY);
             int w = (int)(tas.En * _olcek);
             int h = (int)(tas.Boy * _olcek);
 
@@ -122,30 +147,23 @@ namespace EVYELI4TARAFADA
                 g.DrawRectangle(border, x, y, w, h);
             }
 
-            // Boyut yazıları
             using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
             using (var brush = new SolidBrush(OlcuRenk))
             {
-                // En (üst)
                 string enText = $"{tas.En:0} mm";
                 SizeF enSize = g.MeasureString(enText, font);
                 g.DrawString(enText, font, brush, x + w / 2 - enSize.Width / 2, y - enSize.Height - 2);
 
-                // Boy (sağ)
                 string boyText = $"{tas.Boy:0} mm";
                 SizeF boySize = g.MeasureString(boyText, font);
                 g.DrawString(boyText, font, brush, x + w + 4, y + h / 2 - boySize.Height / 2);
             }
         }
 
-        /// <summary>
-        /// Kenar kesim çizgilerini çizer.
-        /// </summary>
-        public void KenarlarCiz(Graphics g, TasBilgisi tas, KesimPlani plan, double ofsetX, double ofsetY)
+        private void KenarlarCiz(Graphics g, TasBilgisi tas, KesimPlani plan, double ofsetX, double ofsetY)
         {
             float kalinlik = 3f;
 
-            // Sol kenar
             if (plan.Sol_Kesilecek)
             {
                 Color renk = plan.Kenar1_45Derece ? Kesim45Renk : KesimDuzRenk;
@@ -156,7 +174,6 @@ namespace EVYELI4TARAFADA
                 }
             }
 
-            // Ön kenar (alt)
             if (plan.On_Kesilecek)
             {
                 Color renk = plan.Kenar2_45Derece ? Kesim45Renk : KesimDuzRenk;
@@ -167,7 +184,6 @@ namespace EVYELI4TARAFADA
                 }
             }
 
-            // Sağ kenar
             if (plan.Sag_Kesilecek)
             {
                 Color renk = plan.Kenar3_45Derece ? Kesim45Renk : KesimDuzRenk;
@@ -178,7 +194,6 @@ namespace EVYELI4TARAFADA
                 }
             }
 
-            // Arka kenar (üst)
             if (plan.Arka_Kesilecek)
             {
                 Color renk = plan.Kenar4_45Derece ? Kesim45Renk : KesimDuzRenk;
@@ -190,17 +205,12 @@ namespace EVYELI4TARAFADA
             }
         }
 
-        /// <summary>
-        /// Evyeleri çizer.
-        /// EvyeBilgisi.BaslangicX/Y: Plakanın sol/arka kenarından mesafe
-        /// </summary>
-        public void EvyelerCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
+        private void EvyelerCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
         {
             if (tas.Evyeler == null) return;
 
             foreach (var evye in tas.Evyeler)
             {
-                // Evye makine konumu (plaka orijinine göre)
                 double evyeX = ofsetX + evye.BaslangicX + tas.TesterePayi;
                 double evyeY = ofsetY - evye.BaslangicY - tas.TesterePayi;
 
@@ -214,11 +224,9 @@ namespace EVYELI4TARAFADA
                 {
                     if (evye.Tip == EvyeTipi.Radiuslu && evye.KoseRadiusu > 0)
                     {
-                        // Radiuslu dikdörtgen
                         int r = (int)(evye.KoseRadiusu * _olcek);
                         if (r > sw / 2) r = sw / 2;
                         if (r > sh / 2) r = sh / 2;
-
                         using (var path = RoundedRect(sx, sy, sw, sh, r))
                         {
                             g.FillPath(fill, path);
@@ -232,7 +240,6 @@ namespace EVYELI4TARAFADA
                     }
                 }
 
-                // Evye bilgi yazısı
                 using (var font = new Font("Segoe UI", 7.5F))
                 using (var brush = new SolidBrush(EvyeRenk))
                 {
@@ -242,7 +249,6 @@ namespace EVYELI4TARAFADA
                     g.DrawString(text, font, brush, sx + sw / 2 - ts.Width / 2, sy + sh / 2 - ts.Height / 2);
                 }
 
-                // Çökertme göster
                 if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0)
                 {
                     int cw = (int)(evye.CokertmeGenisligi * _olcek);
@@ -254,29 +260,28 @@ namespace EVYELI4TARAFADA
             }
         }
 
-        /// <summary>Yuvarlak köşeli dikdörtgen GraphicsPath oluşturur.</summary>
         private GraphicsPath RoundedRect(int x, int y, int w, int h, int r)
         {
             int d = r * 2;
             GraphicsPath path = new GraphicsPath();
-            path.AddArc(x, y, d, d, 180, 90);           // Sol üst
-            path.AddArc(x + w - d, y, d, d, 270, 90);    // Sağ üst
-            path.AddArc(x + w - d, y + h - d, d, d, 0, 90);  // Sağ alt
-            path.AddArc(x, y + h - d, d, d, 90, 90);     // Sol alt
+            path.AddArc(x, y, d, d, 180, 90);
+            path.AddArc(x + w - d, y, d, d, 270, 90);
+            path.AddArc(x + w - d, y + h - d, d, d, 0, 90);
+            path.AddArc(x, y + h - d, d, d, 90, 90);
             path.CloseFigure();
             return path;
         }
 
-        /// <summary>Lejant çizer.</summary>
         public void LejantCiz(Graphics g, int panelW, int panelH)
         {
-            int x = 10, y = panelH - 80;
+            int x = 10, y = panelH - 95;
             using (var font = new Font("Segoe UI", 8F))
             {
                 DrawLegendItem(g, x, y, Kesim45Renk, "45° Açılı Kesim", font); y += 18;
                 DrawLegendItem(g, x, y, KesimDuzRenk, "Düz Kesim", font); y += 18;
                 DrawLegendItem(g, x, y, EvyeRenk, "Evye", font); y += 18;
-                DrawLegendItem(g, x, y, SifirNoktaRenk, "Sıfır Noktası", font);
+                DrawLegendItem(g, x, y, SifirNoktaRenk, "Sıfır Noktası", font); y += 18;
+                DrawLegendItem(g, x, y, MerkezRenk, "Dönme Merkezi", font);
             }
         }
 
