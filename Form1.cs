@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -270,7 +270,7 @@ namespace EVYELI4TARAFADA
                 TasBilgisi tas = VerileriOkuyanFonksiyon();
                 tas.Evyeler = _aktifEvyeler;
 
-                // 4. ADIM: TESTERE/ÇITA İÇİN GEÇİCİ KESİM PLANI
+                // 3.5. ADIM: PLAKA YERLEŞTİRME ÖNİZLEME
                 KesimPlani baslangicPlani = new KesimPlani
                 {
                     Kenar1_45Derece = checkBox1.Checked,
@@ -291,6 +291,21 @@ namespace EVYELI4TARAFADA
 
                     Evye_Kesilecek = true, Evye_Sira = 5
                 };
+
+                // 4. ADIM: PLAKA YERLEŞTİRME ÖNİZLEME
+                using (YerlestirmeForm yerForm = new YerlestirmeForm(tas, baslangicPlani))
+                {
+                    if (yerForm.ShowDialog() == DialogResult.OK)
+                    {
+                        tas.OfsetX = yerForm.SonOfsetX;
+                        tas.OfsetY = yerForm.SonOfsetY;
+                    }
+                    else
+                    {
+                        MessageBox.Show("Yerleştirme iptal edildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                }
 
                 // 5. ADIM: POPUP FORM İLE SIRAYI AL VE MOTORU BAŞLAT
                 using (SiraSecimForm siraForm = new SiraSecimForm(tas, baslangicPlani))

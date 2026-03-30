@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EVYELI4TARAFADA
@@ -14,6 +14,8 @@ namespace EVYELI4TARAFADA
     {
         public double En { get; set; }
         public double Boy { get; set; }
+        public double OfsetX { get; set; } = 0;  // Plaka yerleştirme X ofseti (mm)
+        public double OfsetY { get; set; } = 0;  // Plaka yerleştirme Y ofseti (mm)
         public double GercekKalinlik { get; set; }
         public double GuvenlikMesafesi { get; set; }
         public double TesterePayi { get; set; }

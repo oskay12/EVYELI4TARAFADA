@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using System.IO;
 using System.Globalization; // Nokta/Virgül ayrımı için kritik
@@ -8,10 +8,22 @@ namespace EVYELI4TARAFADA
     public class GCodeUretici
     {
         private StringBuilder _kodlar; // Tüm satırları hafızada tutan yapı
+        private double _globalOfsetX = 0; // Plaka yerleştirme X ofseti (mm)
+        private double _globalOfsetY = 0; // Plaka yerleştirme Y ofseti (mm)
 
         public GCodeUretici()
         {
             _kodlar = new StringBuilder();
+        }
+
+        /// <summary>
+        /// Plaka yerleştirme ofseti ayarlar. Tüm G0/G1 X ve Y koordinatlarına uygulanır.
+        /// +X = sağa, -X = sola, +Y = arkaya, -Y = öne öteleme.
+        /// </summary>
+        public void OfsetAyarla(double xOfset, double yOfset)
+        {
+            _globalOfsetX = xOfset;
+            _globalOfsetY = yOfset;
         }
 
         // Programın başına standart güvenlik ve başlangıç kodlarını ekler
@@ -31,8 +43,8 @@ namespace EVYELI4TARAFADA
         {
             StringBuilder satir = new StringBuilder("G0");
 
-            if (x.HasValue) satir.Append(" X" + DegerFormatla(x.Value));
-            if (y.HasValue) satir.Append(" Y" + DegerFormatla(y.Value));
+            if (x.HasValue) satir.Append(" X" + DegerFormatla(x.Value + _globalOfsetX));
+            if (y.HasValue) satir.Append(" Y" + DegerFormatla(y.Value + _globalOfsetY));
             if (z.HasValue) satir.Append(" Z" + DegerFormatla(z.Value));
             if (c.HasValue) satir.Append(" C" + DegerFormatla(c.Value));
             if (a.HasValue) satir.Append(" A" + DegerFormatla(a.Value));
@@ -45,8 +57,8 @@ namespace EVYELI4TARAFADA
         {
             StringBuilder satir = new StringBuilder("G1");
 
-            if (x.HasValue) satir.Append(" X" + DegerFormatla(x.Value));
-            if (y.HasValue) satir.Append(" Y" + DegerFormatla(y.Value));
+            if (x.HasValue) satir.Append(" X" + DegerFormatla(x.Value + _globalOfsetX));
+            if (y.HasValue) satir.Append(" Y" + DegerFormatla(y.Value + _globalOfsetY));
             if (z.HasValue) satir.Append(" Z" + DegerFormatla(z.Value));
             if (f.HasValue) satir.Append(" F" + DegerFormatla(f.Value)); // Hız değişecekse ekle
 
