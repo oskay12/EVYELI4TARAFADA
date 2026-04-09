@@ -409,7 +409,18 @@ namespace EVYELI4TARAFADA
 
         private void BtnEvyeYonet_Click(object sender, EventArgs e)
         {
-            using (var yoneticiFormu = new EvyeYoneticiForm(_aktifEvyeler))
+            // Taş boyutlarını oku (hizalama dönüşümü için gerekli)
+            double tasEnDeger = SayiAl(tasEnA.Text, "Taş Eni");
+            double tasBoyDeger = SayiAl(tasBoyB.Text, "Taş Boyu");
+            double testerePayiDeger = SayiAl(testerePayi.Text, "Testere Payı");
+            if (tasEnDeger <= 0 || tasBoyDeger <= 0)
+            {
+                MessageBox.Show("Evye eklemeden önce taş boyutlarını (En / Boy) doğru giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (testerePayiDeger <= 0) testerePayiDeger = 3.5;
+
+            using (var yoneticiFormu = new EvyeYoneticiForm(_aktifEvyeler, tasEnDeger, tasBoyDeger, testerePayiDeger))
             {
                 // Form kapandığında veya OK dendiğinde listeyi güncelle
                 yoneticiFormu.ShowDialog();

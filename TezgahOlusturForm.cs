@@ -106,7 +106,16 @@ namespace EVYELI4TARAFADA
             Button btnEvye = MakeButton("Evye Yönet", 200, py, 120, 30, Color.FromArgb(255, 165, 0), Color.Black);
             btnEvye.Click += (s, e) =>
             {
-                using (var evyeForm = new EvyeYoneticiForm(_evyeler))
+                double evyeTasEn = ParseSafe(txtEn.Text);
+                double evyeTasBoy = ParseSafe(txtBoy.Text);
+                double evyeTesterePayi = ParseSafe(txtTesterePayi.Text);
+                if (evyeTasEn <= 0 || evyeTasBoy <= 0)
+                {
+                    MessageBox.Show("Evye eklemeden önce taş boyutlarını (En / Boy) doğru giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (evyeTesterePayi <= 0) evyeTesterePayi = 3.5;
+                using (var evyeForm = new EvyeYoneticiForm(_evyeler, evyeTasEn, evyeTasBoy, evyeTesterePayi))
                 {
                     evyeForm.ShowDialog();
                     _evyeler = evyeForm.EvyeListesi;

@@ -11,6 +11,43 @@ namespace EVYELI4TARAFADA
         BataryaTapasi  // Dairesel freze kesim (batarya tapası deliği)
     }
 
+    /// <summary>
+    /// Evye ölçüsünün alındığı nokta: kenarına mı yoksa merkezine mi?
+    /// </summary>
+    public enum OlcuNoktasi
+    {
+        Kenar,   // Ölçü evyenin en yakın kenarına
+        Merkez   // Ölçü evyenin merkezine
+    }
+
+    /// <summary>
+    /// X ekseninde ölçünün hangi taş kenarından alındığı
+    /// </summary>
+    public enum YatayYon
+    {
+        Soldan,
+        Sagdan
+    }
+
+    /// <summary>
+    /// Y ekseninde ölçünün hangi taş kenarından alındığı
+    /// </summary>
+    public enum DikeyYon
+    {
+        Arkadan,  // Üstten (arka kenardan)
+        Onden     // Alttan (ön kenardan)
+    }
+
+    /// <summary>
+    /// Batarya tapasının evye üzerindeki X konumu
+    /// </summary>
+    public enum BataryaXKonum
+    {
+        EvyeMerkezi,   // Evyenin tam ortasında
+        EvyeSolundan,  // Evyenin sol kenarından mesafe
+        EvyeSagindan   // Evyenin sağ kenarından mesafe
+    }
+
     public class TasBilgisi
     {
         public double En { get; set; }
@@ -41,6 +78,12 @@ namespace EVYELI4TARAFADA
         public double FrezeCapi { get; set; }
         public double CokertmeGenisligi { get; set; }
         public double CokertmeDerinligi { get; set; }
+
+        // Batarya tapası evyeye bağlı konumlandırma
+        public int BagliEvyeIndex { get; set; } = -1;         // -1 = bağımsız, 0+ = bağlı evye indeksi
+        public BataryaXKonum BataryaXModu { get; set; } = BataryaXKonum.EvyeMerkezi;
+        public double BataryaEvyedenX { get; set; } = 0;      // X ofset (Soldan/Sağdan modunda)
+        public double BataryaEvyedenY { get; set; } = 50;     // Evyenin arka kenarından mesafe
     }
 
     public class MakineAyarlari
