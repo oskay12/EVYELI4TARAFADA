@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CNC Mermer Kesim Sistemi — Proje Analizi</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d26;
+      --card-border: #2a2d3a;
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --accent: #06b6d4;
+      --accent2: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --text-bright: #f8fafc;
+      --gradient1: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+      --gradient2: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 0;
+    }
+
+    /* ===== COVER PAGE ===== */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 60px 40px;
+      page-break-after: always;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 70%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 70% 30%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+    }
+
+    .cover-badge {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--primary-light);
+      padding: 8px 24px;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .cover-icon {
+      font-size: 80px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .cover h1 {
+      font-size: 42px;
+      font-weight: 800;
+      background: var(--gradient1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .cover h2 {
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--text-dim);
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cover-meta-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 24px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .cover-meta-item .label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .cover-meta-item .value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-top: 4px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+
+    /* ===== SECTION HEADERS ===== */
+    .section-header {
+      margin: 60px 0 30px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--card-border);
+      page-break-after: avoid;
+    }
+
+    .section-header h2 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-bright);
+    }
+
+    .section-header p {
+      font-size: 15px;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* ===== FEATURE CARDS ===== */
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 28px;
+      page-break-inside: avoid;
+      transition: border-color 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--primary);
+    }
+
+    .feature-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .feature-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-light);
+      margin: 20px 0 10px;
+    }
+
+    .feature-card p,
+    .feature-card li {
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.8;
+    }
+
+    .feature-card ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+
+    .feature-card li {
+      margin-bottom: 6px;
+    }
+
+    .feature-card li strong {
+      color: var(--text-bright);
+    }
+
+    /* ===== TABLES ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    thead th {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--primary-light);
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--primary);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tbody td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text);
+    }
+
+    tbody tr:hover {
+      background: rgba(99, 102, 241, 0.05);
+    }
+
+    tbody td:first-child {
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    /* ===== CALLOUT BOXES ===== */
+    .callout {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .callout-tip {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .callout-warning {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+
+    .callout-danger {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .callout-info {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      color: #67e8f9;
+    }
+
+    /* ===== CODE BLOCKS ===== */
+    pre {
+      background: #0d1117;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 16px 0;
+      page-break-inside: avoid;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      color: #e2e8f0;
+    }
+
+    .inline-code {
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ===== BADGE / TAG ===== */
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag-green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .tag-blue {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+    }
+
+    .tag-orange {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    .tag-red {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+
+    .tag-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      color: #67e8f9;
+    }
+
+    /* ===== SUMMARY SECTION ===== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .summary-item {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      page-break-inside: avoid;
+    }
+
+    .summary-item .num {
+      font-size: 32px;
+      font-weight: 800;
+      background: var(--gradient1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .summary-item .title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-top: 4px;
+    }
+
+    .summary-item .desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+      margin: 40px 0;
+    }
+
+    /* ===== FORMULA BOX ===== */
+    .formula-box {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(6, 182, 212, 0.06));
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 16px 0;
+      page-break-inside: avoid;
+    }
+
+    .formula-box .formula-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-light);
+      margin-bottom: 8px;
+    }
+
+    .formula-box code {
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      body {
+        background: white;
+        color: #1a1a2e;
+      }
+
+      .cover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        min-height: auto;
+        padding: 80px 40px;
+      }
+
+      .cover h1 {
+        -webkit-text-fill-color: white;
+        color: white;
+      }
+
+      .cover h2 {
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .cover-badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+
+      .cover-meta-item {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .cover-meta-item .label {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .cover-meta-item .value {
+        color: white;
+      }
+
+      .content {
+        padding: 30px 20px;
+      }
+
+      .feature-card {
+        background: #f8f9fa;
+        border-color: #e2e8f0;
+      }
+
+      .feature-card h3 {
+        color: #1a1a2e;
+      }
+
+      .feature-card h4 {
+        color: #6366f1;
+      }
+
+      .feature-card p,
+      .feature-card li {
+        color: #334155;
+      }
+
+      .feature-card li strong {
+        color: #1e293b;
+      }
+
+      .section-header h2 {
+        color: #1a1a2e;
+      }
+
+      .section-header p {
+        color: #64748b;
+      }
+
+      thead th {
+        background: #6366f1;
+        color: white;
+      }
+
+      tbody td {
+        color: #334155;
+        border-bottom-color: #e2e8f0;
+      }
+
+      tbody td:first-child {
+        color: #1e293b;
+      }
+
+      pre {
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+      }
+
+      code {
+        color: #334155;
+      }
+
+      .callout-tip {
+        background: #ecfdf5;
+        border-color: #6ee7b7;
+        color: #065f46;
+      }
+
+      .callout-warning {
+        background: #fffbeb;
+        border-color: #fcd34d;
+        color: #92400e;
+      }
+
+      .callout-danger {
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: #991b1b;
+      }
+
+      .callout-info {
+        background: #ecfeff;
+        border-color: #67e8f9;
+        color: #155e75;
+      }
+
+      .summary-item {
+        background: #f8f9fa;
+        border-color: #e2e8f0;
+      }
+
+      .summary-item .num {
+        -webkit-text-fill-color: #6366f1;
+        color: #6366f1;
+      }
+
+      .summary-item .title {
+        color: #1e293b;
+      }
+
+      .summary-item .desc {
+        color: #64748b;
+      }
+
+      .formula-box {
+        background: #f0f0ff;
+        border-color: #c7d2fe;
+      }
+
+      .formula-box code {
+        color: #334155;
+      }
+
+      .tag-green {
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .tag-blue {
+        background: #eef2ff;
+        color: #3730a3;
+      }
+
+      .tag-orange {
+        background: #fffbeb;
+        color: #92400e;
+      }
+
+      .tag-red {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .tag-cyan {
+        background: #ecfeff;
+        color: #155e75;
+      }
+
+      .inline-code {
+        background: #eef2ff;
+        color: #4338ca;
+      }
+    }
+
+    @page {
+      margin: 15mm;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- KAPAK SAYFASI -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="cover">
+    <div class="cover-badge">Teknik Dokümantasyon</div>
+    <div class="cover-icon">🏭</div>
+    <h1>CNC Mermer Kesim Sistemi</h1>
+    <h2>4 Taraflı 45° Ada Evyeli Kesim — Detaylı Proje Analizi</h2>
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <div class="label">Proje</div>
+        <div class="value">EVYELI4TARAFADA</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="label">Platform</div>
+        <div class="value">Windows</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="label">Versiyon</div>
+        <div class="value">~2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- ANA İÇERİK -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="content">
+
+    <!-- ===== PROJE ÖZETİ ===== -->
+    <div class="section-header">
+      <h2>📋 Proje Özeti</h2>
+    </div>
+
+    <p style="font-size:15px; line-height:1.9; margin-bottom:20px;">
+      Bu proje, mermer/granit işleme atölyelerinde <strong>CNC köprü kesim makinelerini</strong> kontrol etmek için
+      geliştirilmiş profesyonel bir <strong>G-Code üretici yazılımdır</strong>. Operatör, taş boyutlarını, kenar
+      tiplerini, evye parametrelerini ve makine kalibrasyon değerlerini girerek otomatik G-Code dosyası üretir. Üretilen
+      dosya doğrudan CNC makinesine aktarılarak kesim işlemi başlatılır.
+    </p>
+
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="num">4</div>
+        <div class="title">Kenar Kontrolü</div>
+        <div class="desc">Her kenar bağımsız: 45° / Düz / İptal</div>
+      </div>
+      <div class="summary-item">
+        <div class="num">4</div>
+        <div class="title">Evye Tipi</div>
+        <div class="desc">Radiuslu, Köşe45, Düz, Batarya Tapası</div>
+      </div>
+      <div class="summary-item">
+        <div class="num">5</div>
+        <div class="title">Eksen Kontrolü</div>
+        <div class="desc">X, Y, Z, C (yön), A (yatma)</div>
+      </div>
+      <div class="summary-item">
+        <div class="num">8</div>
+        <div class="title">Temel Özellik</div>
+        <div class="desc">Kenar, damar, evye, yerleştirme, kalibrasyon…</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 1: KENAR SEÇME -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="section-header">
+      <h2>🎯 Operatörün Yapabilecekleri</h2>
+      <p>8 ana özellik kategorisi</p>
+    </div>
+
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(99,102,241,0.15); color:#818cf8;">1</span>
+        🔲 Kenar Seçme — 4 Taraflı Bağımsız Kontrol
+      </h3>
+      <p>Her bir kenar (Sol, Ön, Sağ, Arka) birbirinden bağımsız olarak kontrol edilebilir.</p>
+
+      <ul>
+        <li><strong>45° Açılı Kesim (Ada Kesim):</strong> Her kenar için tek tıkla açılı kesim açılıp kapatılabilir</li>
+        <li><strong>Düz Kesim (90°):</strong> 45° kapalıysa otomatik olarak düz kesim uygulanır</li>
+        <li><strong>Kenar İptali:</strong> İstenmeyen herhangi bir kenar tamamen iptal edilebilir (hiç kesilmez)</li>
+        <li><strong>Kesim Sırası:</strong> Hangi kenarın kaçıncı sırada kesilmesi gerektiği 1-10 arası ayarlanır</li>
+        <li><strong>Görsel Geri Bildirim:</strong>
+          <span class="tag tag-green">Yeşil = Açılı Kesim</span>
+          <span class="tag tag-red">Kırmızı = Düz Kesim</span>
+        </li>
+      </ul>
+
+      <div class="callout callout-tip">
+        <span class="callout-icon">💡</span>
+        <span>Operatör Sol kenarı 45°, Ön kenarı düz, Sağ kenarı 45°, Arka kenarı tamamen iptal edebilir — her
+          kombinasyon mümkündür.</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 2: DAMAR TAKİBİ -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(245,158,11,0.15); color:#fbbf24;">2</span>
+        🧱 Damar Takibi (Çıta / Bukmec Kesimi)
+      </h3>
+      <p>Mermer damar yönüne göre yapıştırılacak çıta parçasının kesilmesi için geliştirilmiş sistem.</p>
+
+      <ul>
+        <li><strong>4 Kenar Bağımsız Çıta Seçimi:</strong> Sol, Ön, Sağ, Arka kenarların her biri için ayrı ÇITA butonu
+        </li>
+        <li><strong>Otomatik Çift Paso Kesim:</strong>
+          <ol style="margin-top:4px;">
+            <li>Önce düz (90°) düzleme kesimi yapılır</li>
+            <li>Sonra 45° açılı kesim yapılır</li>
+            <li>İki paso tek seferde otomatik üretilir</li>
+          </ol>
+        </li>
+        <li><strong>Çıta Genişliği Ayarı:</strong> mm cinsinden ana ekrandan girilebilir</li>
+        <li><strong>Çıta Ara Boşluğu:</strong> Ayarlardan tolerans mesafesi belirlenir</li>
+        <li><strong>Dikey Toggle Butonlar:</strong> Sol ve sağ kenardaki çıta butonları dikey döndürülmüş tasarımla
+          sezgisel kullanım sağlar</li>
+      </ul>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ️</span>
+        <span>Çıta kesimi her zaman ilgili kenarın 45° ana kesiminden ÖNCE yapılır. Sıra: Düz düzleme → 45° açılı çıta →
+          45° ana kenar kesimi.</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 3: EVYE YERLEŞTİRME -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(16,185,129,0.15); color:#34d399;">3</span>
+        🔧 Gelişmiş Evye Yerleştirme — 4 Farklı Evye Tipi
+      </h3>
+      <p>Program 4 farklı evye tipi destekler ve her biri farklı kesim yöntemiyle üretilir.</p>
+
+      <h4>3.1 Evye Tipleri</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Tip</th>
+            <th>Açıklama</th>
+            <th>Kesim Yöntemi</th>
+            <th>Gereksinim</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-orange">Radiuslu</span></td>
+            <td>Köşeleri yuvarlak evye</td>
+            <td>Testere 4 düz kenar + Freze 4 köşe radius</td>
+            <td>Freze modu AKTİF</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-blue">Köşe 45°</span></td>
+            <td>4 kenarı 45° açılı evye</td>
+            <td>Her 4 kenar testere ile 45° yatık kesim</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-green">Düz</span></td>
+            <td>Standart dikdörtgen evye</td>
+            <td>Testere ile 4 düz kenar kesimi</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-cyan">Batarya Tapası</span></td>
+            <td>Dairesel freze deliği</td>
+            <td>Freze ile 360° tam daire kesim</td>
+            <td>Freze modu AKTİF</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>3.2 Evye Konumlandırma Sistemi</h4>
+      <ul>
+        <li><strong>Ölçü Noktası:</strong> <span class="inline-code">📏 Evye Kenarı</span> veya <span
+            class="inline-code">✚ Evye Merkezi</span></li>
+        <li><strong>X Yönü:</strong> <span class="inline-code">◀ Soldan</span> veya <span class="inline-code">Sağdan
+            ▶</span></li>
+        <li><strong>Y Yönü:</strong> <span class="inline-code">▲ Arkadan</span> veya <span class="inline-code">▼
+            Önden</span></li>
+      </ul>
+
+      <h4>3.3 Ek Evye Özellikleri</h4>
+      <ul>
+        <li><strong>Çoklu Evye:</strong> Aynı taş üzerine birden fazla evye eklenebilir</li>
+        <li><strong>Evye Düzenleme / Silme:</strong> Eklenen evyeler düzenlenebilir veya silinebilir</li>
+        <li><strong>Çökertme:</strong> Radiuslu evyelerde freze ile spiral çökertme</li>
+        <li><strong>Canlı 2D Önizleme:</strong> Gerçek zamanlı taş üzerinde konum gösterimi</li>
+      </ul>
+
+      <h4>3.4 Batarya Tapası Konumlandırma</h4>
+      <ul>
+        <li><strong>Bağlı Evye Seçimi:</strong> Hangi evyeye göre konumlandırılacağı</li>
+        <li><strong>X Pozisyonu:</strong> Evye Merkezinde / Soldan / Sağdan</li>
+        <li><strong>Y Mesafesi:</strong> Evyenin arka kenarından yukarı mesafe</li>
+        <li><strong>Yakınlaştırılmış Önizleme:</strong> Evye üst yarısı + delik büyütülerek gösterilir</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 4: PLAKA YERLEŞTİRME -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(6,182,212,0.15); color:#22d3ee;">4</span>
+        📐 Plaka Yerleştirme — Sürüklenebilir Önizleme
+      </h3>
+      <p>Taş plakasını CNC tablası üzerinde görsel olarak konumlandırma sistemi.</p>
+
+      <h4>Kontrol Yöntemleri</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Yöntem</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Fare Sürükleme</td>
+            <td>Sol tuş basılı → plakayı tablada sürükle</td>
+          </tr>
+          <tr>
+            <td>Ok Tuşları</td>
+            <td>1mm hassasiyetle öteleme (sol, sağ, yukarı, aşağı)</td>
+          </tr>
+          <tr>
+            <td>M Tuşu</td>
+            <td>Hassas öteleme popup'ı — mm cinsinden X,Y girilebilir</td>
+          </tr>
+          <tr>
+            <td>Scroll Tekerleği</td>
+            <td>±1° açılı döndürme</td>
+          </tr>
+          <tr>
+            <td>R Tuşu</td>
+            <td>Hassas açı girişi popup'ı — derece cinsinden</td>
+          </tr>
+          <tr>
+            <td>Enter</td>
+            <td>Onay ve devam</td>
+          </tr>
+          <tr>
+            <td>Escape</td>
+            <td>İptal</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Teknik Özellikler</h4>
+      <ul>
+        <li><strong>Tabla Boyutu:</strong> El ile girilebilir (varsayılan 3200×2100mm) veya otomatik hesaplanır</li>
+        <li><strong>Döndürme Açısı:</strong> -360° ile +360° arası, 0.001° hassasiyetle</li>
+        <li><strong>Döndürme Merkezi:</strong> Plaka Merkezi / Sol-Arka Köşe / Sıfır Noktası</li>
+        <li><strong>Sığma Kontrolü:</strong> Plaka tablaya sığmıyorsa uyarı verilir</li>
+        <li><strong>Çoklu Modda:</strong> Önceki plakalar yarı-saydam gösterilir</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 5: ÇOKLU TEZGAH -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(139,92,246,0.15); color:#a78bfa;">5</span>
+        📋 Çoklu Tezgah Kesimi
+      </h3>
+      <p>Tek seferde birden fazla tezgah parçası için G-Code üretme sistemi.</p>
+
+      <ul>
+        <li><strong>Sınırsız Tezgah Ekleme:</strong> İstenen sayıda tezgah oluşturulabilir</li>
+        <li><strong>Bağımsız Parametreler:</strong> Her tezgah kendi boyut, kalınlık, kenar tipi, çıta ve evye
+          ayarlarına sahip</li>
+        <li><strong>İsim Verme:</strong> Her tezgaha açıklayıcı isim verilebilir (ör: "Mutfak Sol", "Banyo")</li>
+        <li><strong>Global Sıralama:</strong> ▲/▼ butonlarıyla kesim sırası ayarlanır</li>
+        <li><strong>Ayrı Yerleştirme:</strong> Her tezgah tablaya bağımsız yerleştirilir (diğerleri yarı-saydam görünür)
+        </li>
+        <li><strong>Tek G-Code Dosyası:</strong> Tüm tezgahlar birleştirilir, araya güvenlik yüksekliği konur</li>
+        <li><strong>Durum Takibi:</strong> ✅/❌ ile yerleştirme ve sıra durumu görüntülenir</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 6: AÇILI YERLEŞTİRME -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(236,72,153,0.15); color:#f472b6;">6</span>
+        🔄 Tezgah Açılı Yerleştirme
+      </h3>
+      <p>Plakayı CNC tablasında herhangi bir açıyla konumlandırma sistemi.</p>
+
+      <ul>
+        <li><strong>Serbest Döndürme:</strong> -360° ile +360° arası</li>
+        <li><strong>3 Merkez Noktası:</strong> Plaka Merkezi / Sol-Arka Köşe / Sıfır Noktası</li>
+        <li><strong>Koordinat Dönüşüm Matrisi:</strong> Tüm X,Y noktaları sin/cos matrisiyle otomatik dönüştürülür</li>
+        <li><strong>C Ekseni Telafisi:</strong> Testere yönü de döndürme açısına göre otomatik telafi edilir</li>
+        <li><strong>Tek Eksen → Çift Eksen:</strong> Döndürme aktifken tek eksenli hareket bile X+Y olarak çıktılanır
+        </li>
+      </ul>
+
+    </div>
+
+
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 9: KESİM GEÇMİŞİ -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(16,185,129,0.15); color:#34d399;">7</span>
+        📁 Kesim Geçmişi
+      </h3>
+      <p>Önceki kesim parametrelerini saklama ve geri yükleme sistemi.</p>
+
+      <ul>
+        <li><strong>Son 10 Kayıt:</strong> Her kesim otomatik kaydedilir</li>
+        <li><strong>Tam Geri Yükleme:</strong> Taş boyutları, kenar tipleri, çıta, evyeler — hepsi yüklenir</li>
+        <li><strong>G-Code Arşivi:</strong> <span class="inline-code">KesimGecmisi/</span> klasöründe saklanır</li>
+        <li><strong>Akıllı Adlandırma:</strong> <span class="inline-code">600x400_K20_20260409_143522.txt</span></li>
+        <li><strong>Otomatik Temizleme:</strong> 10'dan fazla kayıt birikince eskiler silinir</li>
+      </ul>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- ÖZELLİK 10: UX -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="feature-card">
+      <h3>
+        <span class="feature-number" style="background:rgba(99,102,241,0.15); color:#818cf8;">8</span>
+        🖥️ Kullanıcı Deneyimi Özellikleri
+      </h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Özellik</th>
+            <th>Açıklama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Modern Koyu Tema</td>
+            <td>Tüm formlar karanlık arka plan, neon renklerle</td>
+          </tr>
+          <tr>
+            <td>Animasyonlu Açılış</td>
+            <td>Gradient arka plan animasyonu (50ms yenileme)</td>
+          </tr>
+          <tr>
+            <td>Touch-Friendly</td>
+            <td>Büyük butonlar, dokunmatik ekrana uygun</td>
+          </tr>
+          <tr>
+            <td>Canlı Önizleme</td>
+            <td>Evye + plaka yerleştirmede gerçek zamanlı 2D çizim</td>
+          </tr>
+          <tr>
+            <td>Renk Kodlu Geri Bildirim</td>
+            <td>Yeşil=aktif, Kırmızı=pasif, Mavi=seçili, Turuncu=evye</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- HIZLI REFERANS -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="section-header">
+      <h2>📝 Hızlı Referans Tablosu</h2>
+    </div>
+
+    <div class="feature-card">
+      <table>
+        <thead>
+          <tr>
+            <th>İşlem</th>
+            <th>Nasıl Yapılır</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>45° açılı kesim aç</td>
+            <td>Kenar butonuna tıkla <span class="tag tag-green">yeşil = açılı</span></td>
+          </tr>
+          <tr>
+            <td>Düz kesim yap</td>
+            <td>Kenar butonuna tıkla <span class="tag tag-red">kırmızı = düz</span></td>
+          </tr>
+          <tr>
+            <td>Çıta (damar) ekle</td>
+            <td>Kenardaki "ÇITA" butonuna tıkla <span class="tag tag-blue">mavi = aktif</span></td>
+          </tr>
+          <tr>
+            <td>Evye ekle</td>
+            <td>"Evye Yönet" → tip seç → boyut/konum gir</td>
+          </tr>
+          <tr>
+            <td>Batarya tapası ekle</td>
+            <td>Evye yönet → Batarya Tapası tipi → evyeye bağla</td>
+          </tr>
+          <tr>
+            <td>Plaka döndür</td>
+            <td>Yerleştirmede scroll veya <span class="inline-code">R</span> tuşu</td>
+          </tr>
+          <tr>
+            <td>Plaka ötetle</td>
+            <td>Yerleştirmede sürükle veya <span class="inline-code">M</span> tuşu</td>
+          </tr>
+          <tr>
+            <td>Kesim sırası değiştir</td>
+            <td>Sıra formunda +/- butonları</td>
+          </tr>
+          <tr>
+            <td>Kenar iptal et</td>
+            <td>Sıra formunda kenar satırına tıkla (KAPALI)</td>
+          </tr>
+          <tr>
+            <td>Geçmişten yükle</td>
+            <td>📁 butonu → kayıt seç</td>
+          </tr>
+          <tr>
+            <td>Ayarları yedekle/yükle</td>
+            <td>Ayarlar → 📥 Dışa Aktar / 📤 İçe Aktar</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="text-align:center; margin-top:60px; padding:30px; color:var(--text-dim); font-size:13px;">
+      <p>CNC Mermer Kesim Sistemi v2.0 — EVYELI4TARAFADA</p>
+    </div>
+
+  </div>
+
+</body>
+
+</html>
