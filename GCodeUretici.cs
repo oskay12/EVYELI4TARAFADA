@@ -102,7 +102,7 @@ namespace EVYELI4TARAFADA
         }
 
         // Kesim Hareketi - G1
-        public void KesimYap(double? x = null, double? y = null, double? z = null, double? f = null)
+        public void KesimYap(double? x = null, double? y = null, double? z = null, double? f = null, double? c = null)
         {
             StringBuilder satir = new StringBuilder("G1");
 
@@ -110,6 +110,10 @@ namespace EVYELI4TARAFADA
             XYDonusumluYaz(satir, x, y);
 
             if (z.HasValue) satir.Append(" Z" + DegerFormatla(z.Value));
+
+            // C ekseni: döndürme açısı eklenir (dairesel kesimler için)
+            if (c.HasValue) satir.Append(" C" + DegerFormatla(c.Value + _dondurmeAcisi));
+
             if (f.HasValue) satir.Append(" F" + DegerFormatla(f.Value));
 
             _kodlar.AppendLine(satir.ToString());

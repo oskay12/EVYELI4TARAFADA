@@ -8,7 +8,17 @@ namespace EVYELI4TARAFADA
         Radiuslu,
         Kose45,
         Duz,
-        BataryaTapasi  // Dairesel freze kesim (batarya tapası deliği)
+        BataryaTapasi,   // Dairesel freze kesim (batarya tapası deliği)
+        DaireselEvye     // Yuvarlak evye (testere veya freze ile)
+    }
+
+    /// <summary>
+    /// Dairesel evye kesim yöntemi
+    /// </summary>
+    public enum DaireselKesimYontemi
+    {
+        Testere,   // Testere ile kademeli dalarak C ekseni ile dairesel kesim
+        Freze      // Freze ucu ile batarya tapası mantığında kesim
     }
 
     /// <summary>
@@ -84,6 +94,10 @@ namespace EVYELI4TARAFADA
         public BataryaXKonum BataryaXModu { get; set; } = BataryaXKonum.EvyeMerkezi;
         public double BataryaEvyedenX { get; set; } = 0;      // X ofset (Soldan/Sağdan modunda)
         public double BataryaEvyedenY { get; set; } = 50;     // Evyenin arka kenarından mesafe
+
+        // Dairesel evye parametreleri
+        public DaireselKesimYontemi DaireKesimYontemi { get; set; } = DaireselKesimYontemi.Freze;
+        public int DaireAdimSayisi { get; set; } = 5;         // Testere ile step sayısı
     }
 
     public class MakineAyarlari
@@ -111,11 +125,18 @@ namespace EVYELI4TARAFADA
         public bool FrezeModuAktif { get; set; } = true;
         public double TezgahCitaBoslugu { get; set; } = 3.0;
         public double YatayKesimYaklasmaMesafesi { get; set; } = 10.0;
+
+        // Daire kesim hız azaltma oranı (%, 0-100 arası)
+        // Daire kesimde ilerleme ve dalma hızı bu oranda düşürülür
+        public double DaireKesimHizAzaltmaOrani { get; set; } = 30.0;  // %30 azaltma varsayılan
         public double DalmaMiktari { get; set; } = 2.0;
 
         public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
         public double KalibrasyonTasKalinligi { get; set; } = 20.0;
         public FrezeAyarlari Freze { get; set; } = new FrezeAyarlari();
+
+        /// <summary>Seçili dil kodu: tr, en, sq, mk</summary>
+        public string Dil { get; set; } = "tr";
     }
 
     public class PnomatikAyarlari

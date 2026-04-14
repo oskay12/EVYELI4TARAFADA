@@ -27,6 +27,8 @@ namespace EVYELI4TARAFADA
         public BaslangicFormu()
         {
             _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
+            // Dil ayarını yükle
+            Dil.AktifDil = Dil.DilKodundanEnum(_ayarlar.Dil);
             InitializeUI();
 
             // Gradient animasyonu
@@ -46,7 +48,7 @@ namespace EVYELI4TARAFADA
         private void InitializeUI()
         {
             // === FORM AYARLARI ===
-            this.Text = "GELİŞİM OTOMASYON";
+            this.Text = Dil.Al("app_title");
             this.Size = new Size(760, 520);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.None;
@@ -68,7 +70,7 @@ namespace EVYELI4TARAFADA
             // Başlık
             Label lblBaslik = new Label
             {
-                Text = "⚡ GELİŞİM OTOMASYON",
+                Text = Dil.Al("app_title"),
                 ForeColor = Color.FromArgb(200, 200, 210),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 AutoSize = true,
@@ -95,6 +97,35 @@ namespace EVYELI4TARAFADA
             btnKapat.Click += (s, e) => Application.Exit();
             ustBar.Controls.Add(btnKapat);
 
+            // === DİL SEÇİM BUTONLARI ===
+            string[] dilKodlari = { "tr", "en", "sq", "mk" };
+            string[] dilEtiketleri = { "🇹🇷 TR", "🇬🇧 EN", "🇦🇱 SQ", "🇲🇰 MK" };
+            for (int i = 0; i < dilKodlari.Length; i++)
+            {
+                int idx = i;
+                Button btnDil = new Button
+                {
+                    Text = dilEtiketleri[i],
+                    Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                    Size = new Size(58, 30),
+                    Location = new Point(this.Width - 300 + i * 62, 5),
+                    FlatStyle = FlatStyle.Flat,
+                    BackColor = Dil.DilKoduStr() == dilKodlari[i] ? Color.FromArgb(13, 110, 253) : Color.FromArgb(40, 40, 50),
+                    ForeColor = Color.White,
+                    Cursor = Cursors.Hand,
+                    TabStop = false
+                };
+                btnDil.FlatAppearance.BorderSize = 0;
+                btnDil.Click += (s, e) =>
+                {
+                    Dil.AktifDil = Dil.DilKodundanEnum(dilKodlari[idx]);
+                    _ayarlar.Dil = dilKodlari[idx];
+                    AyarYoneticisi.Kaydet(_ayarlar);
+                    Application.Restart();
+                };
+                ustBar.Controls.Add(btnDil);
+            }
+
             // === ANA İÇERİK PANELİ ===
             Panel anaPanel = new Panel
             {
@@ -107,7 +138,7 @@ namespace EVYELI4TARAFADA
             // === BAŞLIK ALANI ===
             Label lblAnaBaslik = new Label
             {
-                Text = "CNC MERMER KESİM SİSTEMİ",
+                Text = Dil.Al("cnc_marble_system"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 20F, FontStyle.Bold),
                 AutoSize = false,
@@ -120,7 +151,7 @@ namespace EVYELI4TARAFADA
 
             Label lblAltBaslik = new Label
             {
-                Text = "Çalışma modunu seçerek başlayın",
+                Text = Dil.Al("select_mode"),
                 ForeColor = Color.FromArgb(140, 140, 160),
                 Font = new Font("Segoe UI", 10F),
                 AutoSize = false,
@@ -140,8 +171,8 @@ namespace EVYELI4TARAFADA
             // --- TEKLİ KESİM KARTI ---
             _kartTekli = KartOlustur(
                 solX, kartY, kartW, kartH,
-                "🔲", "TEKLİ KESİM",
-                "Tek bir tezgah için boyut, kenar\ntipi ve evye parametreleri girerek\nG-Code oluşturun.",
+                "🔲", Dil.Al("single_cut"),
+                Dil.Al("single_desc"),
                 Color.FromArgb(13, 110, 253),   // Mavi vurgu
                 Color.FromArgb(30, 35, 55),     // Kart arka plan
                 () => TekliModBaslat()
@@ -151,8 +182,8 @@ namespace EVYELI4TARAFADA
             // --- ÇOKLU KESİM KARTI ---
             _kartCoklu = KartOlustur(
                 solX + kartW + bosluk, kartY, kartW, kartH,
-                "📋", "ÇOKLU KESİM",
-                "Birden fazla tezgah tanımlayın,\ntablaya yerleştirin ve tek seferde\nG-Code oluşturun.",
+                "📋", Dil.Al("multi_cut"),
+                Dil.Al("multi_desc"),
                 Color.FromArgb(111, 66, 193),   // Mor vurgu
                 Color.FromArgb(30, 30, 50),     // Kart arka plan
                 () => CokluModBaslat()
@@ -163,19 +194,19 @@ namespace EVYELI4TARAFADA
             int altY = kartY + kartH + 35;
 
             // Geçmiş butonu
-            Button btnGecmis = AltButonOlustur("📁 Geçmiş", 180, altY, 120, 42,
+            Button btnGecmis = AltButonOlustur(Dil.Al("history"), 180, altY, 120, 42,
                 Color.FromArgb(52, 58, 64), Color.White);
             btnGecmis.Click += BtnGecmis_Click;
             anaPanel.Controls.Add(btnGecmis);
 
             // Ayarlar butonu
-            Button btnAyarlar = AltButonOlustur("⚙ Ayarlar", 320, altY, 120, 42,
+            Button btnAyarlar = AltButonOlustur(Dil.Al("settings"), 320, altY, 120, 42,
                 Color.FromArgb(52, 58, 64), Color.White);
             btnAyarlar.Click += BtnAyarlar_Click;
             anaPanel.Controls.Add(btnAyarlar);
 
             // Çıkış butonu
-            Button btnCikis = AltButonOlustur("Çıkış", 460, altY, 120, 42,
+            Button btnCikis = AltButonOlustur(Dil.Al("exit"), 460, altY, 120, 42,
                 Color.FromArgb(60, 30, 30), Color.FromArgb(220, 100, 100));
             btnCikis.Click += (s, e) => Application.Exit();
             anaPanel.Controls.Add(btnCikis);
@@ -183,7 +214,7 @@ namespace EVYELI4TARAFADA
             // Versiyon etiketi
             Label lblVer = new Label
             {
-                Text = "v2.0 — 4 Taraflı 45° Ada Evyeli Kesim",
+                Text = Dil.Al("version_info"),
                 ForeColor = Color.FromArgb(80, 80, 100),
                 Font = new Font("Segoe UI", 8F),
                 AutoSize = false,
@@ -262,7 +293,7 @@ namespace EVYELI4TARAFADA
             // Alt ok/işaret
             Label lblOk = new Label
             {
-                Text = "→ Başla",
+                Text = Dil.Al("start"),
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = vurguRenk,
                 AutoSize = false,
@@ -395,15 +426,15 @@ namespace EVYELI4TARAFADA
                         catch { }
 
                         MessageBox.Show(
-                            $"✅ {cokluForm.Sonuc.Gruplar.Count} tezgah için G-Code başarıyla üretildi!",
-                            "Çoklu Kesim Tamamlandı",
+                            Dil.Al("gcode_success", cokluForm.Sonuc.Gruplar.Count),
+                            Dil.Al("multi_cut_done"),
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         Application.Exit();
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("G-Code hatası: " + ex.Message, "Uyarı");
+                        MessageBox.Show(Dil.Al("gcode_error") + ex.Message, Dil.Al("warning"));
                         this.Show();
                         _animTimer?.Start();
                     }
@@ -464,8 +495,8 @@ namespace EVYELI4TARAFADA
                 // Form1 zaten kendi geçmiş butonuyla bu işlemi yapıyor
                 // Kullanıcı Form1 açıldığında geçmiş butonunu tekrar kullanabilir
                 MessageBox.Show(
-                    $"✅ Geçmiş kaydı seçildi.\nBoyut: {kayit.TasEn}x{kayit.TasBoy} mm\n\nForm açıldıktan sonra 📁 butonuyla yükleyebilirsiniz.",
-                    "Geçmiş",
+                    Dil.Al("history_selected", kayit.TasEn, kayit.TasBoy),
+                    Dil.Al("history"),
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch { }
@@ -477,7 +508,7 @@ namespace EVYELI4TARAFADA
             // Şifre kontrolü
             using (Form sifreForm = new Form())
             {
-                sifreForm.Text = "🔒 Ayarlar Şifresi";
+                sifreForm.Text = Dil.Al("settings_password_title");
                 sifreForm.Size = new Size(320, 170);
                 sifreForm.StartPosition = FormStartPosition.CenterParent;
                 sifreForm.BackColor = Color.FromArgb(25, 25, 30);
@@ -487,7 +518,7 @@ namespace EVYELI4TARAFADA
 
                 Label lbl = new Label
                 {
-                    Text = "Şifre:",
+                    Text = Dil.Al("password"),
                     ForeColor = Color.White,
                     Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                     Location = new Point(20, 25),
@@ -509,7 +540,7 @@ namespace EVYELI4TARAFADA
 
                 Button btnGiris = new Button
                 {
-                    Text = "GİRİŞ",
+                    Text = Dil.Al("login"),
                     Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                     Size = new Size(240, 40),
                     Location = new Point(40, 70),
@@ -528,7 +559,7 @@ namespace EVYELI4TARAFADA
                     }
                     else
                     {
-                        MessageBox.Show("Hatalı Şifre!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(Dil.Al("wrong_password"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 };
                 sifreForm.Controls.Add(btnGiris);

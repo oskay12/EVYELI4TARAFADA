@@ -25,7 +25,7 @@ namespace EVYELI4TARAFADA
 
         private void InitializeComponent()
         {
-            this.Text = "📁 Önceki Kesimler";
+            this.Text = Dil.Al("history_title");
             this.Size = new Size(750, 420);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -44,7 +44,7 @@ namespace EVYELI4TARAFADA
 
             lblBaslik = new Label
             {
-                Text = "📋 Son 5 Kesim Geçmişi",
+                Text = Dil.Al("last_5_cuts"),
                 Font = new Font("Segoe UI", 14F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = false,
@@ -69,15 +69,15 @@ namespace EVYELI4TARAFADA
             };
 
             // Sütunlar
-            listViewGecmis.Columns.Add("Tarih", 130, HorizontalAlignment.Left);
-            listViewGecmis.Columns.Add("Evye", 60, HorizontalAlignment.Center); // YENİ
-            listViewGecmis.Columns.Add("En", 60, HorizontalAlignment.Center);
-            listViewGecmis.Columns.Add("Boy", 65, HorizontalAlignment.Center);
-            listViewGecmis.Columns.Add("Kalınlık", 70, HorizontalAlignment.Center);
-            listViewGecmis.Columns.Add("Çıta", 55, HorizontalAlignment.Center);
-            listViewGecmis.Columns.Add("Z Mesafe", 80, HorizontalAlignment.Center);
-            listViewGecmis.Columns.Add("45° Kenarlar", 100, HorizontalAlignment.Center);
-            listViewGecmis.Columns.Add("Çıta Kenarlar", 100, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_date"), 130, HorizontalAlignment.Left);
+            listViewGecmis.Columns.Add(Dil.Al("col_sink"), 60, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_en"), 60, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_boy"), 65, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_kalinlik"), 70, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_cita"), 55, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_z_mesafe"), 80, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_45_edges"), 100, HorizontalAlignment.Center);
+            listViewGecmis.Columns.Add(Dil.Al("col_strip_edges"), 100, HorizontalAlignment.Center);
 
             listViewGecmis.DoubleClick += ListViewGecmis_DoubleClick;
             this.Controls.Add(listViewGecmis);
@@ -85,7 +85,7 @@ namespace EVYELI4TARAFADA
             // Bilgi etiketi
             var lblInfo = new Label
             {
-                Text = "💡 Bir kesimi yüklemek için çift tıklayın",
+                Text = Dil.Al("load_cut"),
                 Font = new Font("Segoe UI", 9F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(173, 181, 189),
                 Location = new Point(15, 335),
@@ -96,7 +96,7 @@ namespace EVYELI4TARAFADA
             // Kapat butonu
             btnKapat = new Button
             {
-                Text = "Kapat",
+                Text = Dil.Al("close_btn"),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 BackColor = Color.FromArgb(108, 117, 125),
                 ForeColor = Color.White,
@@ -118,7 +118,7 @@ namespace EVYELI4TARAFADA
 
             if (kayitlar.Count == 0)
             {
-                var emptyItem = new ListViewItem("Henüz kayıt yok");
+                var emptyItem = new ListViewItem(Dil.Al("no_records"));
                 emptyItem.SubItems.Add("-");
                 emptyItem.SubItems.Add("-");
                 emptyItem.SubItems.Add("-");
@@ -136,7 +136,7 @@ namespace EVYELI4TARAFADA
                 
                 // Evye Sayısı
                 int evyeSayisi = kayit.Evyeler != null ? kayit.Evyeler.Count : 0;
-                item.SubItems.Add(evyeSayisi > 0 ? $"{evyeSayisi} Adet" : "-");
+                item.SubItems.Add(evyeSayisi > 0 ? $"{evyeSayisi} {Dil.Al("pieces")}" : "-");
 
                 item.SubItems.Add($"{kayit.TasEn:F0} mm");
                 item.SubItems.Add($"{kayit.TasBoy:F0} mm");
@@ -146,19 +146,19 @@ namespace EVYELI4TARAFADA
 
                 // 45 derece kenarları göster
                 var kenarlar45 = new List<string>();
-                if (kayit.Sol45) kenarlar45.Add("Sol");
-                if (kayit.On45) kenarlar45.Add("Ön");
-                if (kayit.Sag45) kenarlar45.Add("Sağ");
-                if (kayit.Arka45) kenarlar45.Add("Arka");
-                item.SubItems.Add(kenarlar45.Count > 0 ? string.Join(",", kenarlar45) : "Yok");
+                if (kayit.Sol45) kenarlar45.Add(Dil.Al("left_short"));
+                if (kayit.On45) kenarlar45.Add(Dil.Al("front_short"));
+                if (kayit.Sag45) kenarlar45.Add(Dil.Al("right_short"));
+                if (kayit.Arka45) kenarlar45.Add(Dil.Al("back_short"));
+                item.SubItems.Add(kenarlar45.Count > 0 ? string.Join(",", kenarlar45) : Dil.Al("none"));
 
                 // Çıta kenarlarını göster
                 var citaKenarlar = new List<string>();
-                if (kayit.SolCita) citaKenarlar.Add("Sol");
-                if (kayit.OnCita) citaKenarlar.Add("Ön");
-                if (kayit.SagCita) citaKenarlar.Add("Sağ");
-                if (kayit.ArkaCita) citaKenarlar.Add("Arka");
-                item.SubItems.Add(citaKenarlar.Count > 0 ? string.Join(",", citaKenarlar) : "Yok");
+                if (kayit.SolCita) citaKenarlar.Add(Dil.Al("left_short"));
+                if (kayit.OnCita) citaKenarlar.Add(Dil.Al("front_short"));
+                if (kayit.SagCita) citaKenarlar.Add(Dil.Al("right_short"));
+                if (kayit.ArkaCita) citaKenarlar.Add(Dil.Al("back_short"));
+                item.SubItems.Add(citaKenarlar.Count > 0 ? string.Join(",", citaKenarlar) : Dil.Al("none"));
 
                 item.Tag = kayit; // Kaydı tag olarak sakla
                 listViewGecmis.Items.Add(item);

@@ -245,6 +245,38 @@ namespace EVYELI4TARAFADA
                     continue;
                 }
 
+                // Dairesel Evye → turuncu daire
+                if (evye.Tip == EvyeTipi.DaireselEvye)
+                {
+                    int cap = (int)(evye.En * _olcek);
+                    int cx = ToScreenX(evyeX) + cap / 2;
+                    int cy = ToScreenY(evyeY) + cap / 2;
+
+                    using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                    using (var border = new Pen(Color.FromArgb(255, 165, 0), 2.5f))
+                    {
+                        g.FillEllipse(fill, cx - cap / 2, cy - cap / 2, cap, cap);
+                        g.DrawEllipse(border, cx - cap / 2, cy - cap / 2, cap, cap);
+                    }
+
+                    // Merkez göstergesi
+                    using (var pen = new Pen(Color.FromArgb(180, 255, 165, 0), 1.5f))
+                    {
+                        g.DrawLine(pen, cx - 6, cy, cx + 6, cy);
+                        g.DrawLine(pen, cx, cy - 6, cx, cy + 6);
+                    }
+
+                    using (var font = new Font("Segoe UI", 7F, FontStyle.Bold))
+                    using (var brush = new SolidBrush(Color.FromArgb(255, 165, 0)))
+                    {
+                        string yontem = evye.DaireKesimYontemi == DaireselKesimYontemi.Freze ? "F" : "T";
+                        string text = $"{yontem} ⌀{evye.En:0}";
+                        SizeF ts = g.MeasureString(text, font);
+                        g.DrawString(text, font, brush, cx - ts.Width / 2, cy - ts.Height / 2);
+                    }
+                    continue;
+                }
+
                 int sx = ToScreenX(evyeX);
                 int sy = ToScreenY(evyeY);
                 int sw = (int)(evye.En * _olcek);

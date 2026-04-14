@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -13,7 +13,8 @@ namespace EVYELI4TARAFADA
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
         private TextBox txtDuzGuvenlik;
         private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatayKesimYaklasmaMesafesi;
-        private TextBox txtKalibTasKalinligi; // <--- YENİ: Kalibrasyon Taş Kalınlığı Kutusu
+        private TextBox txtKalibTasKalinligi;
+        private TextBox txtDaireHizAzaltma; // Daire kesim hız azaltma oranı (%)
 
         // YENİ: Giriş/Çıkış ve Manuel Z
         private TextBox txtGirisOfset, txtCikisOfset;
@@ -76,7 +77,7 @@ namespace EVYELI4TARAFADA
                 double zDikReferans = OkuGuvenli(txtCalibZ_Dik);
                 if (zDikReferans == 0 && string.IsNullOrWhiteSpace(txtCalibZ_Dik.Text))
                 {
-                    lblCanliTeorikZ.Text = "Hesaplama için Z-Dik giriniz...";
+                    lblCanliTeorikZ.Text = Dil.Al("enter_z_dik");
                     lblCanliTeorikZ.ForeColor = Color.Gray;
                     return;
                 }
@@ -100,7 +101,7 @@ namespace EVYELI4TARAFADA
 
                 double sonucZ = zDikReferans + (deltaZ * yon);
 
-                lblCanliTeorikZ.Text = $"Tahmini Z: {sonucZ:F3} mm";
+                lblCanliTeorikZ.Text = $"{Dil.Al("estimated_z")}: {sonucZ:F3} mm";
 
                 double manuelZ = OkuGuvenli(txtManuelYatikZ);
                 if (manuelZ > 0)
@@ -147,6 +148,7 @@ namespace EVYELI4TARAFADA
             txtGuvenlikMesafe.Text = _ayarlar.GuvenlikMesafesi.ToString();
             txtDuzGuvenlik.Text = _ayarlar.DuzKesimGuvenlikMesafesi.ToString();
             txtIcOfset.Text = _ayarlar.EvyeIcOfset.ToString();
+            txtDaireHizAzaltma.Text = _ayarlar.DaireKesimHizAzaltmaOrani.ToString();
 
             txtCalibCap.Text = _ayarlar.TestereCapi.ToString();
 
@@ -204,6 +206,7 @@ namespace EVYELI4TARAFADA
             _ayarlar.TezgahCitaBoslugu = Oku(txtCitaBoslugu);
             _ayarlar.DalmaMiktari = Oku(txtTahtayaDaldir);
             _ayarlar.YatayKesimYaklasmaMesafesi = Oku(txtYatayKesimYaklasmaMesafesi);
+            _ayarlar.DaireKesimHizAzaltmaOrani = Oku(txtDaireHizAzaltma);
 
             // Yeni Veriler
             _ayarlar.ManuelYatikZ = Oku(txtManuelYatikZ);
@@ -256,10 +259,10 @@ namespace EVYELI4TARAFADA
 
             if (_ayarlar.ManuelYatikZ > 0)
             {
-                MessageBox.Show($"DİKKAT: Manuel Yatık Z ({_ayarlar.ManuelYatikZ} mm) tanımlı!\nMakine Z hesaplamasını yok sayacak ve bu değere inecek.", "Kritik Hatırlatma", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Dil.Al("manual_z_warning", _ayarlar.ManuelYatikZ), Dil.Al("critical_reminder"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
-            MessageBox.Show("Ayarlar ve Parametreler başarıyla kaydedildi.", "Bilgi");
+            MessageBox.Show(Dil.Al("settings_saved"), Dil.Al("info"));
             this.Close();
         }
 
@@ -269,7 +272,7 @@ namespace EVYELI4TARAFADA
             {
                 if (!double.TryParse(txtTestKalinlik.Text, out double kalinlik) || kalinlik <= 0)
                 {
-                    MessageBox.Show("Taş kalınlığı giriniz."); return;
+                    MessageBox.Show(Dil.Al("enter_thickness")); return;
                 }
                 double.TryParse(txtCalibCap.Text, out double testereCapiTXT);
                 double testereCapi = testereCapiTXT > 0 ? testereCapiTXT : _ayarlar.TestereCapi;
@@ -281,24 +284,24 @@ namespace EVYELI4TARAFADA
                 double ofset = KinematikHesaplayici.EvyeIcOfsetHesapla(testereCapi, kalinlik, dalmaMiktari);
 
                 txtIcOfset.Text = ofset.ToString("F2");
-                MessageBox.Show($"Fiziksel / Matematiksel Hesaplanan İç Ofset:\nTestere Çapı: {testereCapi} mm\nTaş Kalınlığı: {kalinlik} mm\nDalma Miktarı: {dalmaMiktari} mm\n\nSonuç: {ofset:F2} mm", "Kusursuz Ofset Sonucu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(Dil.Al("offset_result", testereCapi, kalinlik, dalmaMiktari, ofset), Dil.Al("offset_calc_result"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show(Dil.Al("error_prefix") + ex.Message); }
         }
 
         private void btnCalibHesapla_Click(object sender, EventArgs e)
         {
             DialogResult cevap = MessageBox.Show(
-                "DİKKAT! Pivot Mesafesi Hesaplama Modu.\n\nBu işlem SADECE makine ilk kurulurken veya motor sökülüp takıldığında yapılmalıdır.\nSadece testere değiştirdiyseniz bu işlemi YAPMAYIN!\n\nYine de Pivotu yeniden hesaplamak istiyor musunuz?",
-                "Kritik Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                Dil.Al("pivot_warning"),
+                Dil.Al("critical_warning"), MessageBoxButtons.YesNo, MessageBoxIcon.Information);
 
             if (cevap == DialogResult.No) return;
 
             try
             {
-                if (!double.TryParse(txtCalibCap.Text, out double cap) || cap <= 0) { MessageBox.Show("Çap giriniz."); return; }
-                if (!double.TryParse(txtCalibZ_Dik.Text, out double zDik)) { MessageBox.Show("Dik Z giriniz."); return; }
-                if (!double.TryParse(txtCalibZ_Yatik.Text, out double zYatik)) { MessageBox.Show("Yatık Z giriniz."); return; }
+                if (!double.TryParse(txtCalibCap.Text, out double cap) || cap <= 0) { MessageBox.Show(Dil.Al("enter_diameter")); return; }
+                if (!double.TryParse(txtCalibZ_Dik.Text, out double zDik)) { MessageBox.Show(Dil.Al("enter_z_dik_val")); return; }
+                if (!double.TryParse(txtCalibZ_Yatik.Text, out double zYatik)) { MessageBox.Show(Dil.Al("enter_z_yatik")); return; }
 
                 double zFarki = Math.Abs(zYatik - zDik);
                 double.TryParse(txtKesimAcisi.Text, out double aci);
@@ -309,9 +312,9 @@ namespace EVYELI4TARAFADA
                 double pivot = (zFarki / carpan) - yaricap;
 
                 txtPivot.Text = pivot.ToString("F2");
-                MessageBox.Show($"Hesaplanan Pivot: {pivot:F2} mm", "Başarılı");
+                MessageBox.Show(Dil.Al("calc_pivot", pivot), Dil.Al("success"));
             }
-            catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
+            catch (Exception ex) { MessageBox.Show(Dil.Al("error_prefix") + ex.Message); }
         }
 
         private void chkMotorlu_CheckedChanged(object sender, EventArgs e)
@@ -330,7 +333,7 @@ namespace EVYELI4TARAFADA
         private void InitializeUI()
         {
             this.Size = new Size(900, 700);
-            this.Text = "Makine Ayarları";
+            this.Text = Dil.Al("machine_settings");
             this.StartPosition = FormStartPosition.CenterParent;
             this.BackColor = Color.FromArgb(240, 242, 245);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -346,7 +349,7 @@ namespace EVYELI4TARAFADA
             tabs.Margin = new Padding(10);
 
             // --- TAB 1: GENEL ---
-            TabPage tabGenel = CreateModernTab("Genel Ayarlar");
+            TabPage tabGenel = CreateModernTab(Dil.Al("general_settings"));
 
             Panel mainPanel = new Panel
             {
@@ -358,46 +361,47 @@ namespace EVYELI4TARAFADA
             int yPos = 20;
 
             // Kinematik Parametreler Kartı
-            Panel cardKinematik = CreateCard("Kinematik Parametreler", yPos);
+            Panel cardKinematik = CreateCard(Dil.Al("kinematic_params"), yPos);
             int cardY = 40;
-            AddModernInput(cardKinematik, "Pivot Mesafesi", "mm", ref txtPivot, cardY); cardY += 50;
-            AddModernInput(cardKinematik, "Yatma Açısı", "°", ref txtKesimAcisi, cardY); cardY += 50;
-            AddModernInput(cardKinematik, "Z Güvenlik (45°)", "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;
-            AddModernInput(cardKinematik, "Z Güvenlik (Düz)", "mm", ref txtDuzGuvenlik, cardY); cardY += 50;
-            AddModernInput(cardKinematik, "Kalib. Taş Kalınlığı", "mm", ref txtKalibTasKalinligi, cardY); cardY += 50;
+            AddModernInput(cardKinematik, Dil.Al("pivot_distance"), "mm", ref txtPivot, cardY); cardY += 50;
+            AddModernInput(cardKinematik, Dil.Al("tilt_angle"), "°", ref txtKesimAcisi, cardY); cardY += 50;
+            AddModernInput(cardKinematik, Dil.Al("z_safety_45"), "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;
+            AddModernInput(cardKinematik, Dil.Al("z_safety_straight"), "mm", ref txtDuzGuvenlik, cardY); cardY += 50;
+            AddModernInput(cardKinematik, Dil.Al("calib_thickness"), "mm", ref txtKalibTasKalinligi, cardY); cardY += 50;
             cardKinematik.Height = cardY + 20;
             mainPanel.Controls.Add(cardKinematik);
             yPos += cardKinematik.Height + 20;
 
             // İşleme Hızları Kartı
-            Panel cardHizlar = CreateCard("İşleme Hızları", yPos);
+            Panel cardHizlar = CreateCard(Dil.Al("processing_speeds"), yPos);
             cardY = 40;
-            AddModernInput(cardHizlar, "Devir Hızı", "RPM", ref txtDevir, cardY); cardY += 50;
-            AddModernInput(cardHizlar, "İlerleme Hızı", "mm/dk", ref txtIlerleme, cardY); cardY += 50;
-            AddModernInput(cardHizlar, "Dalma Hızı", "mm/dk", ref txtDalma, cardY); cardY += 50;
+            AddModernInput(cardHizlar, Dil.Al("spindle_speed"), "RPM", ref txtDevir, cardY); cardY += 50;
+            AddModernInput(cardHizlar, Dil.Al("feed_rate"), "mm/dk", ref txtIlerleme, cardY); cardY += 50;
+            AddModernInput(cardHizlar, Dil.Al("plunge_rate"), "mm/dk", ref txtDalma, cardY); cardY += 50;
+            AddModernInput(cardHizlar, Dil.Al("circle_speed_reduction"), "%", ref txtDaireHizAzaltma, cardY); cardY += 50;
             cardHizlar.Height = cardY + 20;
             mainPanel.Controls.Add(cardHizlar);
             yPos += cardHizlar.Height + 20;
 
             // Pozisyon Ayarları Kartı
-            Panel cardPozisyon = CreateCard("Pozisyon Ayarları", yPos);
+            Panel cardPozisyon = CreateCard(Dil.Al("position_settings"), yPos);
             cardY = 40;
-            AddModernInput(cardPozisyon, "Bukmec Ara Tolerans", "mm", ref txtCitaBoslugu, cardY); cardY += 50;
-            AddModernInput(cardPozisyon, "Tahtaya Dalma", "mm", ref txtTahtayaDaldir, cardY); cardY += 50;
-            AddModernInput(cardPozisyon, "Açılı Yaklaşma", "mm", ref txtYatayKesimYaklasmaMesafesi, cardY); cardY += 50;
-            AddModernInput(cardPozisyon, "Giriş Mesafesi", "mm", ref txtGirisOfset, cardY); cardY += 50;
-            AddModernInput(cardPozisyon, "Çıkış Mesafesi", "mm", ref txtCikisOfset, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, Dil.Al("strip_gap"), "mm", ref txtCitaBoslugu, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, Dil.Al("table_plunge"), "mm", ref txtTahtayaDaldir, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, Dil.Al("angled_approach"), "mm", ref txtYatayKesimYaklasmaMesafesi, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, Dil.Al("entry_distance"), "mm", ref txtGirisOfset, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, Dil.Al("exit_distance"), "mm", ref txtCikisOfset, cardY); cardY += 50;
             cardPozisyon.Height = cardY + 20;
             mainPanel.Controls.Add(cardPozisyon);
             yPos += cardPozisyon.Height + 20;
 
             // Manuel Z Ayarı - Kritik Uyarı Kartı
-            Panel cardManuelZ = CreateWarningCard("Manuel Yatık Z Ayarı", yPos);
+            Panel cardManuelZ = CreateWarningCard(Dil.Al("manual_z_setting"), yPos);
             cardY = 40;
 
             Label lblWarning = new Label
             {
-                Text = "⚠ DİKKAT: Bu değer girilirse otomatik Z hesaplaması devre dışı kalır!",
+                Text = Dil.Al("z_auto_off_warning"),
                 ForeColor = Color.FromArgb(220, 53, 69),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 AutoSize = true,
@@ -406,11 +410,11 @@ namespace EVYELI4TARAFADA
             cardManuelZ.Controls.Add(lblWarning);
             cardY += 30;
 
-            AddModernInput(cardManuelZ, "Manuel 45° Z", "mm", ref txtManuelYatikZ, cardY); cardY += 50;
+            AddModernInput(cardManuelZ, Dil.Al("manual_45_z"), "mm", ref txtManuelYatikZ, cardY); cardY += 50;
 
             lblCanliTeorikZ = new Label
             {
-                Text = "Teorik İniş (Z): ---",
+                Text = Dil.Al("theoretical_z"),
                 Location = new Point(25, cardY),
                 AutoSize = false,
                 Width = 700,
@@ -432,18 +436,18 @@ namespace EVYELI4TARAFADA
             tabs.TabPages.Add(tabGenel);
 
             // --- TAB 2: KALİBRASYON ---
-            TabPage tabCalib = CreateModernTab("Kalibrasyon");
+            TabPage tabCalib = CreateModernTab(Dil.Al("calibration"));
             Panel panelCalib = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
 
             yPos = 20;
 
             // Pivot Hesaplayıcı
-            Panel cardPivot = CreateDangerCard("Pivot Hesaplayıcı - SADECE İLK KURULUMDA", yPos);
+            Panel cardPivot = CreateDangerCard(Dil.Al("pivot_calc_initial"), yPos);
             cardY = 40;
 
             Label lblPivotUyari = new Label
             {
-                Text = "⚠ BU İŞLEM SADECE MAKİNE İLK KURULURKEN VEYA MOTOR SÖKÜLDÜĞÜNDE YAPILIR!\nTestere değişiminde bu hesaplamayı YAPMAYIN!",
+                Text = Dil.Al("pivot_initial_warning"),
                 ForeColor = Color.FromArgb(220, 53, 69),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 AutoSize = false,
@@ -454,11 +458,11 @@ namespace EVYELI4TARAFADA
             cardPivot.Controls.Add(lblPivotUyari);
             cardY += 55;
 
-            AddModernInput(cardPivot, "Testere Çapı", "mm", ref txtCalibCap, cardY); cardY += 50;
-            AddModernInput(cardPivot, "Dik Z Koordinatı", "mm", ref txtCalibZ_Dik, cardY); cardY += 50;
-            AddModernInput(cardPivot, "Yatık Z Koordinatı", "mm", ref txtCalibZ_Yatik, cardY); cardY += 50;
+            AddModernInput(cardPivot, Dil.Al("saw_diameter"), "mm", ref txtCalibCap, cardY); cardY += 50;
+            AddModernInput(cardPivot, Dil.Al("z_vertical"), "mm", ref txtCalibZ_Dik, cardY); cardY += 50;
+            AddModernInput(cardPivot, Dil.Al("z_tilted"), "mm", ref txtCalibZ_Yatik, cardY); cardY += 50;
 
-            Button btnCalib = CreateModernButton("PIVOT HESAPLA", 250, cardY, Color.FromArgb(220, 53, 69));
+            Button btnCalib = CreateModernButton(Dil.Al("calc_pivot_btn"), 250, cardY, Color.FromArgb(220, 53, 69));
             btnCalib.Click += btnCalibHesapla_Click;
             cardPivot.Controls.Add(btnCalib);
             cardY += 55;
@@ -468,13 +472,13 @@ namespace EVYELI4TARAFADA
             yPos += cardPivot.Height + 20;
 
             // İç Ofset Hesaplayıcı
-            Panel cardOfset = CreateCard("Evye İç Ofset Hesaplayıcı", yPos);
+            Panel cardOfset = CreateCard(Dil.Al("sink_offset_calc"), yPos);
             cardY = 40;
 
-            AddModernInput(cardOfset, "Kayıtlı İç Ofset", "mm", ref txtIcOfset, cardY); cardY += 50;
-            AddModernInput(cardOfset, "Test Taş Kalınlığı", "mm", ref txtTestKalinlik, cardY); cardY += 50;
+            AddModernInput(cardOfset, Dil.Al("saved_inner_offset"), "mm", ref txtIcOfset, cardY); cardY += 50;
+            AddModernInput(cardOfset, Dil.Al("test_thickness"), "mm", ref txtTestKalinlik, cardY); cardY += 50;
 
-            Button btnOfset = CreateModernButton("İÇ OFSET HESAPLA", 250, cardY, Color.FromArgb(23, 162, 184));
+            Button btnOfset = CreateModernButton(Dil.Al("calc_offset_btn"), 250, cardY, Color.FromArgb(23, 162, 184));
             btnOfset.Click += btnOfsetHesapla_Click;
             cardOfset.Controls.Add(btnOfset);
             cardY += 55;
@@ -487,16 +491,16 @@ namespace EVYELI4TARAFADA
             tabs.TabPages.Add(tabCalib);
 
             // --- TAB 3: KAFA SİSTEMİ ---
-            TabPage tabKafa = CreateModernTab("Kafa Sistemi");
+            TabPage tabKafa = CreateModernTab(Dil.Al("head_system"));
             Panel panelKafa = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
 
             yPos = 20;
 
-            Panel cardKafa = CreateCard("Açı Ekseni Tipi", yPos);
+            Panel cardKafa = CreateCard(Dil.Al("angle_axis_type"), yPos);
 
             chkMotorlu = new CheckBox
             {
-                Text = "  Servo Motorlu Açı Ekseni (A) Kullan",
+                Text = "  " + Dil.Al("servo_motor_axis"),
                 Location = new Point(25, 45),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 AutoSize = true,
@@ -509,7 +513,7 @@ namespace EVYELI4TARAFADA
             yPos += cardKafa.Height + 20;
 
             // Pnömatik Ayarlar
-            Panel cardPno = CreateCard("Pnömatik Sistem Ayarları", yPos);
+            Panel cardPno = CreateCard(Dil.Al("pneumatic_settings"), yPos);
             pnlPnomatik = new Panel
             {
                 Location = new Point(15, 40),
@@ -519,11 +523,11 @@ namespace EVYELI4TARAFADA
             };
 
             cardY = 10;
-            AddModernInput(pnlPnomatik, "Bekleme Süresi", "sn", ref txtPnoBekleme, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, Dil.Al("wait_time"), Dil.Al("seconds"), ref txtPnoBekleme, cardY); cardY += 50;
 
             Label lblMKod = new Label
             {
-                Text = "M Kod Tanımlamaları",
+                Text = Dil.Al("m_code_defs"),
                 Location = new Point(15, cardY),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 123, 255),
@@ -532,10 +536,10 @@ namespace EVYELI4TARAFADA
             pnlPnomatik.Controls.Add(lblMKod);
             cardY += 35;
 
-            AddModernInput(pnlPnomatik, "45°'ye Yatır - Tetik", "", ref txtKodYatirTetik, cardY); cardY += 50;
-            AddModernInput(pnlPnomatik, "45°'ye Yatır İşlem", "", ref txtKodYatirIslem, cardY); cardY += 50;
-            AddModernInput(pnlPnomatik, "0°'a Kaldır - Tetik", "", ref txtKodKaldirTetik, cardY); cardY += 50;
-            AddModernInput(pnlPnomatik, "0°'a Kaldır - İşlem", "", ref txtKodKaldirIslem, cardY); cardY += 50; cardPno.Controls.Add(pnlPnomatik);
+            AddModernInput(pnlPnomatik, Dil.Al("tilt_45_trigger"), "", ref txtKodYatirTetik, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, Dil.Al("tilt_45_action"), "", ref txtKodYatirIslem, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, Dil.Al("raise_0_trigger"), "", ref txtKodKaldirTetik, cardY); cardY += 50;
+            AddModernInput(pnlPnomatik, Dil.Al("raise_0_action"), "", ref txtKodKaldirIslem, cardY); cardY += 50; cardPno.Controls.Add(pnlPnomatik);
             cardPno.Height = 410;
             panelKafa.Controls.Add(cardPno);
 
@@ -545,26 +549,26 @@ namespace EVYELI4TARAFADA
             // --- TAB 4: FREZE ---
             if (_ayarlar.FrezeModuAktif)
             {
-                TabPage tabFreze = CreateModernTab("Freze");
+                TabPage tabFreze = CreateModernTab(Dil.Al("milling_tab"));
                 Panel panelFreze = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
 
                 yPos = 20;
-                Panel cardFreze = CreateCard("Freze Parametreleri", yPos);
+                Panel cardFreze = CreateCard(Dil.Al("milling_params"), yPos);
                 cardY = 40;
 
-                AddModernInput(cardFreze, "X Ofseti", "mm", ref txtFrezeX, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Y Ofseti", "mm", ref txtFrezeY, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Z Ofseti", "mm", ref txtFrezeZ, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Uç Çapı", "mm", ref txtFrezeCap, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Köşe Uzatma Mesafesi", "mm", ref txtFrezeUzatma, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("x_offset"), "mm", ref txtFrezeX, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("y_offset"), "mm", ref txtFrezeY, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("z_offset"), "mm", ref txtFrezeZ, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("bit_diameter"), "mm", ref txtFrezeCap, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("corner_extension"), "mm", ref txtFrezeUzatma, cardY); cardY += 50;
                 
                 // YENİ UI ELEMANLARI
-                AddModernInput(cardFreze, "Freze İlerleme Hızı", "mm/dk", ref txtFrezeIlerleme, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Freze Dalma Hızı", "mm/dk", ref txtFrezeDalma, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Freze Devri", "RPM", ref txtFrezeDevir, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("mill_feed_rate"), "mm/dk", ref txtFrezeIlerleme, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("mill_plunge_rate"), "mm/dk", ref txtFrezeDalma, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("mill_spindle"), "RPM", ref txtFrezeDevir, cardY); cardY += 50;
 
-                AddModernInput(cardFreze, "Aktif M Kodu", "", ref txtFrezeAktif, cardY); cardY += 50;
-                AddModernInput(cardFreze, "Pasif M Kodu", "", ref txtFrezePasif, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("active_m_code"), "", ref txtFrezeAktif, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("passive_m_code"), "", ref txtFrezePasif, cardY); cardY += 50;
 
                 cardFreze.Height = cardY + 20;
                 panelFreze.Controls.Add(cardFreze);
@@ -573,43 +577,43 @@ namespace EVYELI4TARAFADA
             }
 
             // --- TAB 5: TOLERANSLAR ---
-            TabPage tabTol = CreateModernTab("Toleranslar");
+            TabPage tabTol = CreateModernTab(Dil.Al("tolerances_tab"));
             Panel panelTol = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
 
             yPos = 20;
 
             // Ön Toleranslar
-            Panel cardOn = CreateCard("ÖN (0°) Toleranslar", yPos);
+            Panel cardOn = CreateCard(Dil.Al("front_tolerances"), yPos);
             cardY = 40;
-            AddModernInput(cardOn, "Z Farkı", "mm", ref txtOnZ, cardY); cardY += 50;
-            AddModernInput(cardOn, "Kaçıklık Farkı", "mm", ref txtOnKacik, cardY); cardY += 50;
+            AddModernInput(cardOn, Dil.Al("z_diff"), "mm", ref txtOnZ, cardY); cardY += 50;
+            AddModernInput(cardOn, Dil.Al("offset_diff"), "mm", ref txtOnKacik, cardY); cardY += 50;
             cardOn.Height = cardY + 20;
             panelTol.Controls.Add(cardOn);
             yPos += cardOn.Height + 20;
 
             // Arka Toleranslar
-            Panel cardArka = CreateCard("ARKA (180°) Toleranslar", yPos);
+            Panel cardArka = CreateCard(Dil.Al("back_tolerances"), yPos);
             cardY = 40;
-            AddModernInput(cardArka, "Z Farkı", "mm", ref txtArkaZ, cardY); cardY += 50;
-            AddModernInput(cardArka, "Kaçıklık Farkı", "mm", ref txtArkaKacik, cardY); cardY += 50;
+            AddModernInput(cardArka, Dil.Al("z_diff"), "mm", ref txtArkaZ, cardY); cardY += 50;
+            AddModernInput(cardArka, Dil.Al("offset_diff"), "mm", ref txtArkaKacik, cardY); cardY += 50;
             cardArka.Height = cardY + 20;
             panelTol.Controls.Add(cardArka);
             yPos += cardArka.Height + 20;
 
             // Sağ Toleranslar
-            Panel cardSag = CreateCard("SAĞ (90°) Toleranslar", yPos);
+            Panel cardSag = CreateCard(Dil.Al("right_tolerances"), yPos);
             cardY = 40;
-            AddModernInput(cardSag, "Z Farkı", "mm", ref txtSagZ, cardY); cardY += 50;
-            AddModernInput(cardSag, "Kaçıklık Farkı", "mm", ref txtSagKacik, cardY); cardY += 50;
+            AddModernInput(cardSag, Dil.Al("z_diff"), "mm", ref txtSagZ, cardY); cardY += 50;
+            AddModernInput(cardSag, Dil.Al("offset_diff"), "mm", ref txtSagKacik, cardY); cardY += 50;
             cardSag.Height = cardY + 20;
             panelTol.Controls.Add(cardSag);
             yPos += cardSag.Height + 20;
 
             // Sol Toleranslar
-            Panel cardSol = CreateCard("SOL (-90°) Toleranslar", yPos);
+            Panel cardSol = CreateCard(Dil.Al("left_tolerances"), yPos);
             cardY = 40;
-            AddModernInput(cardSol, "Z Farkı", "mm", ref txtSolZ, cardY); cardY += 50;
-            AddModernInput(cardSol, "Kaçıklık Farkı", "mm", ref txtSolKacik, cardY); cardY += 50;
+            AddModernInput(cardSol, Dil.Al("z_diff"), "mm", ref txtSolZ, cardY); cardY += 50;
+            AddModernInput(cardSol, Dil.Al("offset_diff"), "mm", ref txtSolKacik, cardY); cardY += 50;
             cardSol.Height = cardY + 20;
             panelTol.Controls.Add(cardSol);
 
@@ -628,7 +632,7 @@ namespace EVYELI4TARAFADA
             // IMPORT BUTONU
             Button btnImport = new Button
             {
-                Text = "📤 İçe Aktar",
+                Text = Dil.Al("import_btn"),
                 Size = new Size(130, 50),
                 Location = new Point(20, 15), // Sol baş
                 BackColor = Color.FromArgb(108, 117, 125), // Gri
@@ -644,7 +648,7 @@ namespace EVYELI4TARAFADA
             // EXPORT BUTONU
             Button btnExport = new Button
             {
-                Text = "📥 Dışa Aktar",
+                Text = Dil.Al("export_settings"),
                 Size = new Size(130, 50),
                 Location = new Point(160, 15), // Import'un yanı
                 BackColor = Color.FromArgb(23, 162, 184), // Mavi
@@ -660,7 +664,7 @@ namespace EVYELI4TARAFADA
             // KAYDET BUTONU (Sağa hizalı veya ortalı)
             Button btnKaydet = new Button
             {
-                Text = "✅ KAYDET VE KAPAT",
+                Text = Dil.Al("save_close"),
                 Size = new Size(240, 50), 
                 Location = new Point(500, 15), // Biraz daha sağa
                 BackColor = Color.FromArgb(40, 167, 69),
@@ -799,7 +803,7 @@ namespace EVYELI4TARAFADA
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
                 sfd.Filter = "JSON Ayar Dosyası|*.json";
-                sfd.Title = "Makine Ayarlarını Dışa Aktar";
+                sfd.Title = Dil.Al("export_title");
                 sfd.FileName = $"MakineAyarlari_{DateTime.Now:yyyyMMdd_HHmm}.json";
 
                 if (sfd.ShowDialog() == DialogResult.OK)
@@ -812,7 +816,7 @@ namespace EVYELI4TARAFADA
                     // Doğrusu: Kaydet butonundaki mantığı buraya da uygulamak gerekir.
                     // Basit çözüm:
                     AyarYoneticisi.Kaydet(_ayarlar, sfd.FileName);
-                    MessageBox.Show("Ayarlar başarıyla dışa aktarıldı.", "Export Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(Dil.Al("export_success"), Dil.Al("export_done"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
@@ -822,7 +826,7 @@ namespace EVYELI4TARAFADA
             using (OpenFileDialog ofd = new OpenFileDialog())
             {
                 ofd.Filter = "JSON Ayar Dosyası|*.json";
-                ofd.Title = "Makine Ayarlarını İçe Aktar";
+                ofd.Title = Dil.Al("import_title");
 
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
@@ -833,12 +837,12 @@ namespace EVYELI4TARAFADA
                         {
                             _ayarlar = yeniAyarlar;
                             VerileriYukle(); // Formu güncelle
-                            MessageBox.Show("Ayarlar başarıyla yüklendi ve forma yansıtıldı.\nKalıcı olması için KAYDET butonuna basmayı unutmayın.", "Import Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            MessageBox.Show(Dil.Al("import_success"), Dil.Al("import_done"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show("Dosya yüklenirken hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show(Dil.Al("file_load_error") + ex.Message, Dil.Al("error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }

@@ -48,20 +48,20 @@ namespace EVYELI4TARAFADA
             labelSol = new RotatedLabel();
             // Label'a tıklayınca checkbox mantığı çalışsın
             labelSol.Click += (s, e) => RenkDegistir(checkBox1, cb1, labelSol);
-            AyarlarVeYerlestir(labelSol, cb1, "Açılı Kesim", -90);
+            AyarlarVeYerlestir(labelSol, cb1, Dil.Al("angled_cut"), -90);
 
             // --- 2. SAĞ ETİKET (DİKEY) ---
             labelSag = new RotatedLabel();
             labelSag.Click += (s, e) => RenkDegistir(checkBox3, cb3, labelSag);
-            AyarlarVeYerlestir(labelSag, cb3, "Açılı Kesim", 90);
+            AyarlarVeYerlestir(labelSag, cb3, Dil.Al("angled_cut"), 90);
 
             // --- 3. ÖN VE ARKA (YATAY) ---
             // label21 ve label23 zaten Designer'da var, sadece ayar çekiyoruz
             label21.Click += (s, e) => RenkDegistir(checkBox2, cb2, label21);
-            YatayEtiketiHizala(label21, cb2, "Açılı Kesim");
+            YatayEtiketiHizala(label21, cb2, Dil.Al("angled_cut"));
 
             label23.Click += (s, e) => RenkDegistir(checkBox4, cb4, label23);
-            YatayEtiketiHizala(label23, cb4, "Açılı Kesim");
+            YatayEtiketiHizala(label23, cb4, Dil.Al("angled_cut"));
 
             // --- 4. KRİTİK NOKTA: EN SONDA BU FONKSİYONU ÇAĞIRIN ---
             VarsayilanGorselleriYukle();
@@ -79,22 +79,22 @@ namespace EVYELI4TARAFADA
             // --- SOL TARAF ---
             cb1.BackColor = yesilRenk;
             labelSol.BackColor = yesilRenk;
-            labelSol.Text = "Açılı Kesim";
+            labelSol.Text = Dil.Al("angled_cut");
 
             // --- ÖN TARAF ---
             cb2.BackColor = yesilRenk;
             label21.BackColor = yesilRenk;
-            label21.Text = "Açılı Kesim";
+            label21.Text = Dil.Al("angled_cut");
 
             // --- SAĞ TARAF ---
             cb3.BackColor = yesilRenk;
             labelSag.BackColor = yesilRenk;
-            labelSag.Text = "Açılı Kesim";
+            labelSag.Text = Dil.Al("angled_cut");
 
             // --- ARKA TARAF ---
             cb4.BackColor = yesilRenk;
             label23.BackColor = yesilRenk;
-            label23.Text = "Açılı Kesim";
+            label23.Text = Dil.Al("angled_cut");
         }
         private void AyarlarVeYerlestir(RotatedLabel lbl, Button hedefButon, string yazi, float aci)
         {
@@ -141,15 +141,63 @@ namespace EVYELI4TARAFADA
             // İlk açılışta ayarları yükle
             _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
 
+            DilyeGoreGuncelle();
             GorselGuncelle();
             DamarTakibiKontrolleriniEkle();
+        }
+
+        /// <summary>
+        /// Designer'da tanımlı tüm statik UI elemanlarını aktif dile çevirir
+        /// </summary>
+        private void DilyeGoreGuncelle()
+        {
+            // Başlık çubuğu
+            label7.Text = Dil.Al("app_title");
+
+            // Sol panel — Taş Bilgileri
+            label8.Text = Dil.Al("z_distance");
+            label27.Text = Dil.Al("stone_thickness");
+            label17.Text = Dil.Al("saw_margin");
+            label18.Text = Dil.Al("info_saw_margin");
+
+            // Çıta paneli
+            label5.Text = Dil.Al("strip_label");
+            label19.Text = Dil.Al("info_strip");
+
+            // Şifre paneli
+            label11.Text = Dil.Al("password_lock");
+
+            // Sağ panel — Makine parametreleri
+            label16.Text = Dil.Al("spindle_speed");
+            label15.Text = Dil.Al("feedrate");
+            label14.Text = Dil.Al("plunge_rate");
+            label13.Text = Dil.Al("part_height");
+            label10.Text = Dil.Al("z_safety_distance");
+            label12.Text = Dil.Al("saw_thickness");
+            label6.Text = Dil.Al("z_offset");
+            label9.Text = Dil.Al("xy_offset");
+
+            // Evye / Butonlar
+            button7.Text = Dil.Al("sink_button");
+            button4.Text = Dil.Al("sink_cut_btn");
+            button1.Text = Dil.Al("export_btn");
+
+            // Ön/Arka kenar etiketi
+            label23.Text = Dil.Al("back_edge_angled");
+            label21.Text = Dil.Al("front_edge_angled");
+
+            // Radio butonlar
+            dikdortgen.Text = Dil.Al("rectangle");
+            daire.Text = Dil.Al("circle");
+            dikdortgendaire.Text = Dil.Al("rectangle");
+            dikdortgenx2.Text = Dil.Al("circle");
         }
 
         private void GorselGuncelle()
         {
             // Başlık güncellemesi
-            string frezeDurumu = _ayarlar.FrezeModuAktif ? "FREZE AKTİF" : "SADECE TESTERE";
-            this.Text = $"CNC Mermer ({frezeDurumu}) - Testere: {_ayarlar.TestereCapi}mm";
+            string frezeDurumu = _ayarlar.FrezeModuAktif ? Dil.Al("milling_active") : Dil.Al("saw_only");
+            this.Text = $"{Dil.Al("cnc_marble")} ({frezeDurumu}) - {Dil.Al("saw_label")}: {_ayarlar.TestereCapi}mm";
 
             // TextBox varsayılanları (Boşsa doldur)
             if (string.IsNullOrEmpty(testereHizi.Text)) testereHizi.Text = _ayarlar.DevirHizi.ToString();
@@ -174,7 +222,7 @@ namespace EVYELI4TARAFADA
                 _ayarlar.FrezeModuAktif = false;
                 AyarYoneticisi.Kaydet(_ayarlar);
                 GorselGuncelle();
-                MessageBox.Show("Freze Modu KAPATILDI.", "Sistem Ayarı");
+                MessageBox.Show(Dil.Al("milling_off"), Dil.Al("system_setting"));
                 return true;
             }
             // CTRL + SHIFT + ALT + 2 -> AÇ
@@ -185,7 +233,7 @@ namespace EVYELI4TARAFADA
                 _ayarlar.FrezeModuAktif = true;
                 AyarYoneticisi.Kaydet(_ayarlar);
                 GorselGuncelle();
-                MessageBox.Show("Freze Modu AÇILDI.", "Sistem Ayarı");
+                MessageBox.Show(Dil.Al("milling_on"), Dil.Al("system_setting"));
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -200,7 +248,7 @@ namespace EVYELI4TARAFADA
             {
                 CheckBox chk = new CheckBox();
                 chk.Name = isim;
-                chk.Text = "ÇITA";
+                chk.Text = Dil.Al("strip");
                 chk.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
                 chk.ForeColor = Color.White;
                 chk.BackColor = Color.FromArgb(52, 58, 64);
@@ -223,7 +271,7 @@ namespace EVYELI4TARAFADA
             {
                 RotatedCheckBox chk = new RotatedCheckBox();
                 chk.Name = isim;
-                chk.Text = "ÇITA";
+                chk.Text = Dil.Al("strip");
                 chk.Angle = aci; // Açı parametresi
                 chk.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
                 chk.Cursor = Cursors.Hand;
@@ -307,7 +355,7 @@ namespace EVYELI4TARAFADA
                     }
                     else
                     {
-                        MessageBox.Show("Yerleştirme iptal edildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(Dil.Al("placement_cancelled"), Dil.Al("info"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
                 }
@@ -331,13 +379,13 @@ namespace EVYELI4TARAFADA
                     }
                     else
                     {
-                        MessageBox.Show("Üretim iptal edildi. Kesim Sırası seçilmedi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(Dil.Al("production_cancelled"), Dil.Al("info"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Hata: " + ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Dil.Al("error_prefix") + ex.Message, Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -403,7 +451,7 @@ namespace EVYELI4TARAFADA
             if (string.IsNullOrWhiteSpace(text)) return 0;
             // Kültür bağımsız ondalık okuma (Nokta veya Virgül)
             if (!double.TryParse(text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double sonuc))
-                throw new Exception($"{alanAdi} alanına geçerli bir sayı giriniz.");
+                throw new Exception(Dil.Al("valid_number", alanAdi));
             return sonuc;
         }
 
@@ -415,7 +463,7 @@ namespace EVYELI4TARAFADA
             double testerePayiDeger = SayiAl(testerePayi.Text, "Testere Payı");
             if (tasEnDeger <= 0 || tasBoyDeger <= 0)
             {
-                MessageBox.Show("Evye eklemeden önce taş boyutlarını (En / Boy) doğru giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Dil.Al("enter_stone_dims"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (testerePayiDeger <= 0) testerePayiDeger = 3.5;
@@ -429,15 +477,17 @@ namespace EVYELI4TARAFADA
 
                 if (_aktifEvyeler.Count > 0)
                 {
-                    // UYARI: Freze kapalı ama radiuslu evye varsa
-                    if (!_ayarlar.FrezeModuAktif && _aktifEvyeler.Any(x => x.Tip == EvyeTipi.Radiuslu))
+                    // UYARI: Freze kapalı ama radiuslu evye veya freze ile dairesel evye varsa
+                    if (!_ayarlar.FrezeModuAktif && _aktifEvyeler.Any(x => 
+                        x.Tip == EvyeTipi.Radiuslu || 
+                        (x.Tip == EvyeTipi.DaireselEvye && x.DaireKesimYontemi == DaireselKesimYontemi.Freze)))
                     {
-                        MessageBox.Show("DİKKAT: Freze Modu KAPALI!\nRadiuslu evyeler köşe dönüşü yapılmadan (DİKDÖRTGEN) açılacaktır.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(Dil.Al("milling_warn_radius"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
 
                     // Buton metnini güncelle veya bilgi ver
                     // (Örn: btnEvyeYonet.Text = $"Evyeler ({_aktifEvyeler.Count})")
-                    MessageBox.Show($"{_aktifEvyeler.Count} adet evye tanımlandı.", "Bilgi");
+                    MessageBox.Show(Dil.Al("sinks_defined_count", _aktifEvyeler.Count), Dil.Al("info"));
                 }
             }
         }
@@ -454,7 +504,7 @@ namespace EVYELI4TARAFADA
                 _ayarlar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
                 GorselGuncelle();
             }
-            else MessageBox.Show("Hatalı Şifre!");
+            else MessageBox.Show(Dil.Al("wrong_password"));
         }
 
         private void RenkDegistir(CheckBox cb, Control panel, Label targetLabel)
@@ -468,7 +518,7 @@ namespace EVYELI4TARAFADA
             {
                 // Kapatma İşlemi
                 cb.Checked = false;
-                targetLabel.Text = "Düz Kesim"; // Metni kısalttım sığması için
+                targetLabel.Text = Dil.Al("straight_cut");
 
                 targetLabel.BackColor = pasifRenk;
                 panel.BackColor = pasifRenk;
@@ -477,7 +527,7 @@ namespace EVYELI4TARAFADA
             {
                 // Açma İşlemi
                 cb.Checked = true;
-                targetLabel.Text = "Açılı Kesim";
+                targetLabel.Text = Dil.Al("angled_cut");
 
                 targetLabel.BackColor = aktifRenk;
                 panel.BackColor = aktifRenk;
@@ -553,10 +603,10 @@ namespace EVYELI4TARAFADA
                     _aktifEvyeler = kayit.Evyeler ?? new List<EvyeBilgisi>();
 
                     string evyeBilgisi = _aktifEvyeler.Count > 0 
-                        ? $"ve {_aktifEvyeler.Count} adet evye" 
-                        : "(Evye yok)";
+                        ? Dil.Al("and_sinks", _aktifEvyeler.Count) 
+                        : Dil.Al("no_sink");
 
-                    MessageBox.Show($"✅ Kesim {evyeBilgisi} başarıyla yüklendi.\nBoyut: {kayit.TasEn}x{kayit.TasBoy} mm", "Geçmiş Yüklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(Dil.Al("cut_loaded", evyeBilgisi, kayit.TasEn, kayit.TasBoy), Dil.Al("history_loaded"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
         }
@@ -575,7 +625,7 @@ namespace EVYELI4TARAFADA
             {
                 if (targetLabel != null)
                 {
-                    targetLabel.Text = "Açılı Kesim";
+                    targetLabel.Text = Dil.Al("angled_cut");
                     targetLabel.BackColor = aktifRenk;
                 }
                 panel.BackColor = aktifRenk;
@@ -584,7 +634,7 @@ namespace EVYELI4TARAFADA
             {
                 if (targetLabel != null)
                 {
-                    targetLabel.Text = "Düz Kesim";
+                    targetLabel.Text = Dil.Al("straight_cut");
                     targetLabel.BackColor = pasifRenk;
                 }
                 panel.BackColor = pasifRenk;

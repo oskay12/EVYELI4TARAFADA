@@ -34,7 +34,7 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Text = "Evye Yönetimi";
+            this.Text = Dil.Al("sink_management");
             this.Size = new Size(660, 480);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -48,7 +48,7 @@ namespace EVYELI4TARAFADA
             // Başlık
             Label lblBaslik = new Label
             {
-                Text = "🔲 Evye Listesi",
+                Text = Dil.Al("sink_list_title"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 AutoSize = true,
@@ -59,7 +59,7 @@ namespace EVYELI4TARAFADA
             // Taş boyut bilgisi
             Label lblTasBilgi = new Label
             {
-                Text = $"Taş: {_tasEn:0} x {_tasBoy:0} mm",
+                Text = Dil.Al("stone_info", _tasEn, _tasBoy),
                 ForeColor = Color.FromArgb(13, 202, 240),
                 Font = fNormal,
                 AutoSize = true,
@@ -103,13 +103,13 @@ namespace EVYELI4TARAFADA
             };
 
             // Sütunları Tanımla
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Tip", HeaderText = "Tipi", Width = 85 });
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "En", HeaderText = "En (X)", Width = 75 });
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Boy", HeaderText = "Boy (Y)", Width = 75 });
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "BaslangicX", HeaderText = "X Konumu", Width = 85 });
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "BaslangicY", HeaderText = "Y Konumu", Width = 85 });
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "KoseRadiusu", HeaderText = "Radius", Width = 65 });
-            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "FrezeCapi", HeaderText = "Freze Çapı", Width = 75 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Tip", HeaderText = Dil.Al("col_type"), Width = 85 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "En", HeaderText = Dil.Al("col_width"), Width = 75 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Boy", HeaderText = Dil.Al("col_length"), Width = 75 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "BaslangicX", HeaderText = Dil.Al("col_x_pos"), Width = 85 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "BaslangicY", HeaderText = Dil.Al("col_y_pos"), Width = 85 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "KoseRadiusu", HeaderText = Dil.Al("col_radius"), Width = 65 });
+            dgvEvyeler.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "FrezeCapi", HeaderText = Dil.Al("col_mill_dia"), Width = 75 });
 
             // Çift tıklama ile düzenleme
             dgvEvyeler.CellDoubleClick += DgvEvyeler_CellDoubleClick;
@@ -120,7 +120,7 @@ namespace EVYELI4TARAFADA
             int btnY = 380;
             btnEkle = new Button
             {
-                Text = "➕ Ekle",
+                Text = Dil.Al("add_btn"),
                 Font = fBold,
                 Size = new Size(120, 44),
                 Location = new Point(15, btnY),
@@ -136,7 +136,7 @@ namespace EVYELI4TARAFADA
             // Düzenle butonu
             Button btnDuzenle = new Button
             {
-                Text = "✏ Düzenle",
+                Text = Dil.Al("edit_btn"),
                 Font = fBold,
                 Size = new Size(120, 44),
                 Location = new Point(145, btnY),
@@ -151,7 +151,7 @@ namespace EVYELI4TARAFADA
 
             btnSil = new Button
             {
-                Text = "🗑 Sil",
+                Text = Dil.Al("delete_btn"),
                 Font = fBold,
                 Size = new Size(100, 44),
                 Location = new Point(275, btnY),
@@ -166,7 +166,7 @@ namespace EVYELI4TARAFADA
 
             btnTamam = new Button
             {
-                Text = "✅ Tamam",
+                Text = Dil.Al("ok_btn"),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 Size = new Size(160, 44),
                 Location = new Point(470, btnY),
@@ -182,7 +182,7 @@ namespace EVYELI4TARAFADA
             // Bilgi etiketi
             Label lblBilgi = new Label
             {
-                Text = "💡 Düzenlemek için satıra çift tıklayın",
+                Text = Dil.Al("doubleclick_edit"),
                 ForeColor = Color.FromArgb(120, 125, 135),
                 Font = new Font("Segoe UI", 8.5F),
                 AutoSize = true,
@@ -231,7 +231,7 @@ namespace EVYELI4TARAFADA
         {
             if (dgvEvyeler.SelectedRows.Count == 0)
             {
-                MessageBox.Show("Lütfen düzenlemek için bir evye seçiniz.", "Bilgi");
+                MessageBox.Show(Dil.Al("select_edit"), Dil.Al("warning"));
                 return;
             }
 
@@ -255,7 +255,7 @@ namespace EVYELI4TARAFADA
         {
             if (dgvEvyeler.SelectedRows.Count == 0)
             {
-                MessageBox.Show("Lütfen silmek için bir evye seçiniz.");
+                MessageBox.Show(Dil.Al("select_delete"), Dil.Al("warning"));
                 return;
             }
 

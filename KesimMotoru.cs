@@ -776,10 +776,10 @@ namespace EVYELI4TARAFADA
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     _gcode.KodEkle("(--- Evye 45 SAĞ Kesimi Bitişi ---)");
                 }
-                else if (evye.Tip == EvyeTipi.BataryaTapasi)
+                else if (evye.Tip == EvyeTipi.BataryaTapasi || evye.Tip == EvyeTipi.DaireselEvye)
                 {
-                    // Batarya tapası: sadece freze kesim, düz kesim yok
-                    // Aşağıda BataryaTapasi bloğunda işlenecek
+                    // Batarya tapası / Dairesel evye: düz dikdörtgen kesim yok
+                    // Aşağıda kendi özel bloklarında işlenecek
                 }
                 else
                 {
@@ -948,6 +948,139 @@ namespace EVYELI4TARAFADA
                     _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                     _gcode.KodEkle("(--- BATARYA TAPASI BİTİŞİ ---)");
+                }
+
+                // === DAİRESEL EVYE KESİMİ ===
+                if (evye.Tip == EvyeTipi.DaireselEvye)
+                {
+                    // Hız azaltma oranı uygula
+                    double hizOrani = 1.0 - (_ayarlar.DaireKesimHizAzaltmaOrani / 100.0);
+                    if (hizOrani < 0.1) hizOrani = 0.1;
+                    if (hizOrani > 1.0) hizOrani = 1.0;
+
+                    if (evye.DaireKesimYontemi == DaireselKesimYontemi.Freze && _ayarlar.FrezeModuAktif)
+                    {
+                        // Freze ile daire kesimi — BataryaTapası ile aynı mantık
+                        _gcode.KodEkle("(--- DAİRESEL EVYE FREZE KESİMİ BAŞLANGICI ---)");
+                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        KafayiKaldir(0);
+
+                        double fX = _ayarlar.Freze.X_Ofseti;
+                        double fY = _ayarlar.Freze.Y_Ofseti;
+                        double fZ = _ayarlar.Freze.Z_Ofseti;
+                        double frezeGuvenliZ = duzGuvenliZ + fZ;
+                        double frezeDalmaZ = duzKesimZ + fZ;
+                        double fDalma = _ayarlar.Freze.DalmaHizi * hizOrani;
+                        double fIlerleme = _ayarlar.Freze.IlerlemeHizi * hizOrani;
+
+                        double tapaCapi = evye.En;
+                        double tapaYaricap = tapaCapi / 2.0;
+                        double takimYaricap = _ayarlar.Freze.Cap / 2.0;
+                        double netRadius = tapaYaricap - takimYaricap;
+                        if (netRadius < 0.1) netRadius = 0.1;
+
+                        double merkezX = evyeAbsX + tapaYaricap;
+                        double merkezY = evyeAbsY + tapaYaricap;
+
+                        _gcode.HizliGit(c: 0);
+                        _gcode.HizliGit(z: frezeGuvenliZ);
+                        _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
+                        if (_ayarlar.Freze.DevirHizi > 0)
+                            _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
+                        _gcode.KodEkle("G4 X1");
+
+                        _gcode.KodEkle($"(DAİRESEL EVYE FREZE ÇAP={tapaCapi:F1} MM, MERKEZ X={merkezX:F1} Y={merkezY:F1})");
+
+                        List<PointD> daireNoktalar = GetArcPoints(merkezX, merkezY, netRadius, 0, 360, 2);
+                        ZigzagKesimYap(daireNoktalar, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme);
+
+                        _gcode.HizliGit(z: frezeGuvenliZ);
+                        _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
+                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        _gcode.KodEkle("(--- DAİRESEL EVYE FREZE KESİMİ BİTİŞİ ---)");
+                    }
+                    else
+                    {
+                        // Testere ile daire kesimi — Orijinal kanıtlanmış mantık
+                        _gcode.KodEkle("(--- DAİRESEL EVYE TESTERE KESİMİ BAŞLANGICI ---)");
+                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        KafayiKaldir(0);
+
+                        int adimSayisi = evye.DaireAdimSayisi > 0 ? evye.DaireAdimSayisi : 5;
+                        double ilerlemeHizi = _ayarlar.IlerlemeHizi * hizOrani;
+                        double dalmaHizi = _ayarlar.DalmaHizi * hizOrani;
+
+                        // Yarıçap hesabı: testere payı DAHİL (testere genişliğini telafi et)
+                        double yaricapen = (evye.En + tas.TesterePayi) / 2.0;
+                        double yaricapboy = (evye.Boy + tas.TesterePayi) / 2.0;
+                        double xden = evyeAbsX;
+                        double yden = evyeAbsY;
+
+                        // Z hesapları
+                        double startZ = tahtaZ + tas.GercekKalinlik;  // Taşın üst yüzeyi
+                        double rapidZ = startZ + 2.0;                  // Hızlı inilecek güvenli boşluk
+                        double stepSize = tas.GercekKalinlik / adimSayisi; // Her turdaki dalma miktarı
+
+                        _gcode.KodEkle($"(DAİRESEL EVYE ÇAP={evye.En:F1} MM, ADIM={adimSayisi}, STEP={stepSize:F2} MM)");
+
+                        bool ilkNokta = true; // Şeklin başında true, tüm adımlar boyunca geçerli
+
+                        for (int adim = 0; adim < adimSayisi; adim++)
+                        {
+                            // Mevcut turda inilecek Z hedefi
+                            double hedefZ = startZ - ((adim + 1) * stepSize);
+                            if (hedefZ < tahtaZ) hedefZ = tahtaZ; // Güvenlik
+
+                            _gcode.KodEkle($"(--- ADIM {adim + 1}/{adimSayisi}: Z={hedefZ:F2} ---)");
+
+                            for (int index = 0; index <= 360; index++)
+                            {
+                                double num25;
+                                double cDegeri;
+                                double px, py;
+
+                                if (adim % 2 != 0)
+                                {
+                                    // Tek adımlar (1, 3, 5...): Ters yön
+                                    num25 = (double)index * (Math.PI / 180.0);
+                                    cDegeri = 360.0 - index;
+                                    px = xden + yaricapen - yaricapen * Math.Sin(num25);
+                                    py = yden + yaricapboy * Math.Cos(num25) + yaricapboy;
+
+                                    // Tek adımlarda tüm noktalar G1
+                                    _gcode.KesimYap(x: px, y: -py, c: cDegeri, f: ilerlemeHizi);
+                                    if (index == 1) _gcode.KesimYap(z: hedefZ, f: dalmaHizi);
+                                }
+                                else
+                                {
+                                    // Çift adımlar (0, 2, 4...): İleri yön
+                                    num25 = (double)(-index) * (Math.PI / 180.0);
+                                    cDegeri = (double)index;
+                                    px = xden + yaricapen - yaricapen * Math.Sin(num25);
+                                    py = yden + yaricapboy * Math.Cos(num25) + yaricapboy;
+
+                                    if (ilkNokta)
+                                    {
+                                        // İLK NOKTA: G0 ile hızlı konumlan + güvenli Z yaklaş
+                                        _gcode.HizliGit(x: px, y: -py, c: cDegeri);
+                                        _gcode.HizliGit(z: rapidZ);
+                                        ilkNokta = false;
+                                    }
+                                    else
+                                    {
+                                        _gcode.KesimYap(x: px, y: -py, c: cDegeri, f: ilerlemeHizi);
+                                    }
+                                    if (index == 1) _gcode.KesimYap(z: hedefZ, f: dalmaHizi);
+                                }
+                            }
+                        }
+
+                        // GÜVENLİ ÇIKIŞ: Önce Z yukarı, sonra güvenli yükseklik
+                        _gcode.HizliGit(z: startZ + 5.0);
+                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        _gcode.HizliGit(c: 0);
+                        _gcode.KodEkle("(--- DAİRESEL EVYE TESTERE KESİMİ BİTİŞİ ---)");
+                    }
                 }
             }
         }

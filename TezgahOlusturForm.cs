@@ -37,7 +37,7 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Text = _mevcut != null ? "Tezgah Düzenle" : "Yeni Tezgah Oluştur";
+            this.Text = _mevcut != null ? Dil.Al("edit_bench") : Dil.Al("new_bench");
             this.Size = new Size(520, 620);
             this.StartPosition = FormStartPosition.CenterParent;
             this.BackColor = Color.FromArgb(25, 25, 30);
@@ -56,46 +56,46 @@ namespace EVYELI4TARAFADA
             // ═══════════════════════════════════════
             // BÖLÜM 1: TEMEL BİLGİLER
             // ═══════════════════════════════════════
-            AddSectionLabel("📐 Tezgah Bilgileri", px, py, fBold, Color.White); py += 32;
+            AddSectionLabel(Dil.Al("bench_info"), px, py, fBold, Color.White); py += 32;
 
-            AddLabel("İsim:", px, py, fNormal); txtAd = AddTextBox("Tezgah 1", 110, py, 180, fNormal); py += 35;
-            AddLabel("En (mm):", px, py, fNormal); txtEn = AddTextBox("600", 110, py, 100, fNormal, cyan); py += 35;
-            AddLabel("Boy (mm):", px, py, fNormal); txtBoy = AddTextBox("400", 110, py, 100, fNormal, cyan); py += 35;
-            AddLabel("Kalınlık:", px, py, fNormal); txtKalinlik = AddTextBox("20", 110, py, 80, fNormal); py += 35;
-            AddLabel("Testere Payı:", px, py, fNormal); txtTesterePayi = AddTextBox("3.5", 110, py, 80, fNormal); py += 35;
-            AddLabel("Z Mesafe:", px, py, fNormal); txtZMesafe = AddTextBox("40", 110, py, 80, fNormal); py += 35;
-            AddLabel("Çıta Gen.:", px, py, fNormal); txtCitaGenislik = AddTextBox("0", 110, py, 80, fNormal); py += 42;
+            AddLabel(Dil.Al("bench_name"), px, py, fNormal); txtAd = AddTextBox(Dil.Al("bench_default_name"), 110, py, 180, fNormal); py += 35;
+            AddLabel(Dil.Al("width_mm"), px, py, fNormal); txtEn = AddTextBox("600", 110, py, 100, fNormal, cyan); py += 35;
+            AddLabel(Dil.Al("length_mm"), px, py, fNormal); txtBoy = AddTextBox("400", 110, py, 100, fNormal, cyan); py += 35;
+            AddLabel(Dil.Al("thickness_label"), px, py, fNormal); txtKalinlik = AddTextBox("20", 110, py, 80, fNormal); py += 35;
+            AddLabel(Dil.Al("saw_margin_label"), px, py, fNormal); txtTesterePayi = AddTextBox("3.5", 110, py, 80, fNormal); py += 35;
+            AddLabel(Dil.Al("z_distance_label"), px, py, fNormal); txtZMesafe = AddTextBox("40", 110, py, 80, fNormal); py += 35;
+            AddLabel(Dil.Al("strip_width"), px, py, fNormal); txtCitaGenislik = AddTextBox("0", 110, py, 80, fNormal); py += 42;
 
             // ═══════════════════════════════════════
             // BÖLÜM 2: KENAR TİPLERİ
             // ═══════════════════════════════════════
-            AddSectionLabel("🔧 Kenar Tipleri", px, py, fBold, Color.White); py += 30;
+            AddSectionLabel(Dil.Al("edge_types"), px, py, fBold, Color.White); py += 30;
 
             int colW = 110;
             // 45° Satırı
-            AddLabel("45° Açılı:", px, py + 3, fSmall, Color.FromArgb(40, 167, 69));
-            chkSol45 = AddCheckBox("Sol", px + 75, py, fSmall, true);
-            chkOn45 = AddCheckBox("Ön", px + 75 + colW, py, fSmall, true);
-            chkSag45 = AddCheckBox("Sağ", px + 75 + colW * 2, py, fSmall, true);
-            chkArka45 = AddCheckBox("Arka", px + 75 + colW * 3, py, fSmall, true);
+            AddLabel(Dil.Al("angled_45"), px, py + 3, fSmall, Color.FromArgb(40, 167, 69));
+            chkSol45 = AddCheckBox(Dil.Al("left_short"), px + 75, py, fSmall, true);
+            chkOn45 = AddCheckBox(Dil.Al("front_short"), px + 75 + colW, py, fSmall, true);
+            chkSag45 = AddCheckBox(Dil.Al("right_short"), px + 75 + colW * 2, py, fSmall, true);
+            chkArka45 = AddCheckBox(Dil.Al("back_short"), px + 75 + colW * 3, py, fSmall, true);
             py += 28;
 
             // Çıta Satırı
-            AddLabel("Çıta:", px, py + 3, fSmall, Color.FromArgb(13, 110, 253));
-            chkSolCita = AddCheckBox("Sol", px + 75, py, fSmall, false);
-            chkOnCita = AddCheckBox("Ön", px + 75 + colW, py, fSmall, false);
-            chkSagCita = AddCheckBox("Sağ", px + 75 + colW * 2, py, fSmall, false);
-            chkArkaCita = AddCheckBox("Arka", px + 75 + colW * 3, py, fSmall, false);
+            AddLabel(Dil.Al("strip_line"), px, py + 3, fSmall, Color.FromArgb(13, 110, 253));
+            chkSolCita = AddCheckBox(Dil.Al("left_short"), px + 75, py, fSmall, false);
+            chkOnCita = AddCheckBox(Dil.Al("front_short"), px + 75 + colW, py, fSmall, false);
+            chkSagCita = AddCheckBox(Dil.Al("right_short"), px + 75 + colW * 2, py, fSmall, false);
+            chkArkaCita = AddCheckBox(Dil.Al("back_short"), px + 75 + colW * 3, py, fSmall, false);
             py += 38;
 
             // ═══════════════════════════════════════
             // BÖLÜM 3: EVYE
             // ═══════════════════════════════════════
-            AddSectionLabel("🔲 Evye", px, py, fBold, Color.White); py += 30;
+            AddSectionLabel(Dil.Al("sink_section"), px, py, fBold, Color.White); py += 30;
 
             lblEvyeDurum = new Label
             {
-                Text = "Evye tanımlı değil",
+                Text = Dil.Al("no_sink_defined"),
                 ForeColor = Color.FromArgb(173, 181, 189),
                 Font = fSmall,
                 AutoSize = true,
@@ -103,7 +103,7 @@ namespace EVYELI4TARAFADA
             };
             this.Controls.Add(lblEvyeDurum);
 
-            Button btnEvye = MakeButton("Evye Yönet", 200, py, 120, 30, Color.FromArgb(255, 165, 0), Color.Black);
+            Button btnEvye = MakeButton(Dil.Al("manage_sinks"), 200, py, 120, 30, Color.FromArgb(255, 165, 0), Color.Black);
             btnEvye.Click += (s, e) =>
             {
                 double evyeTasEn = ParseSafe(txtEn.Text);
@@ -111,7 +111,7 @@ namespace EVYELI4TARAFADA
                 double evyeTesterePayi = ParseSafe(txtTesterePayi.Text);
                 if (evyeTasEn <= 0 || evyeTasBoy <= 0)
                 {
-                    MessageBox.Show("Evye eklemeden önce taş boyutlarını (En / Boy) doğru giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(Dil.Al("enter_stone_dims"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 if (evyeTesterePayi <= 0) evyeTesterePayi = 3.5;
@@ -128,13 +128,13 @@ namespace EVYELI4TARAFADA
             // ═══════════════════════════════════════
             // ALT BUTONLAR
             // ═══════════════════════════════════════
-            Button btnKaydet = MakeButton(_mevcut != null ? "💾 GÜNCELLE" : "✅ OLUŞTUR", 20, py, 220, 50,
+            Button btnKaydet = MakeButton(_mevcut != null ? Dil.Al("update_btn") : Dil.Al("create_btn"), 20, py, 220, 50,
                 Color.FromArgb(40, 167, 69), Color.White);
             btnKaydet.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnKaydet.Click += BtnKaydet_Click;
             this.Controls.Add(btnKaydet);
 
-            Button btnIptal = MakeButton("İPTAL", 260, py, 120, 50,
+            Button btnIptal = MakeButton(Dil.Al("cancel"), 260, py, 120, 50,
                 Color.FromArgb(108, 117, 125), Color.White);
             btnIptal.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnIptal.Click += (s, e) => { this.DialogResult = DialogResult.Cancel; this.Close(); };
@@ -173,7 +173,7 @@ namespace EVYELI4TARAFADA
                 double boy = ParseSafe(txtBoy.Text);
                 if (en <= 0 || boy <= 0)
                 {
-                    MessageBox.Show("En ve Boy değerleri sıfırdan büyük olmalıdır.", "Hata");
+                    MessageBox.Show(Dil.Al("width_length_error"), Dil.Al("error"));
                     return;
                 }
 
@@ -245,15 +245,15 @@ namespace EVYELI4TARAFADA
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Hata: " + ex.Message, "Uyarı");
+                MessageBox.Show(Dil.Al("error_prefix") + ex.Message, Dil.Al("warning"));
             }
         }
 
         private void EvyeDurumGuncelle()
         {
             lblEvyeDurum.Text = _evyeler.Count > 0
-                ? $"{_evyeler.Count} adet evye tanımlı"
-                : "Evye tanımlı değil";
+                ? Dil.Al("sinks_defined_count", _evyeler.Count)
+                : Dil.Al("no_sink_defined");
             lblEvyeDurum.ForeColor = _evyeler.Count > 0
                 ? Color.FromArgb(255, 165, 0)
                 : Color.FromArgb(173, 181, 189);

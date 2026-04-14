@@ -47,6 +47,11 @@ namespace EVYELI4TARAFADA
         // Önizleme
         private Label _lblOzet;
 
+        // Dinamik yerleşim referansları (YerlesimGuncelle tarafından konumlandırılır)
+        private Label _lblMesafeBaslik;
+        private Panel _pnlMesafeCizgi;
+        private Label _lblTasBilgi;
+
         private Button btnKaydet, btnIptal;
 
         // ═══════════════════════════════════════
@@ -58,6 +63,15 @@ namespace EVYELI4TARAFADA
         private TextBox txtBataryaXOfset, txtBataryaYMesafe;
         private Label lblBataryaXOfset;
         private BataryaXKonum _bataryaXModu = BataryaXKonum.EvyeMerkezi;
+
+        // ═══════════════════════════════════════
+        // DAİRESEL EVYE PANELİ
+        // ═══════════════════════════════════════
+        private Panel pnlDaireselKesimYontemi;
+        private Button btnTestere, btnFreze;
+        private TextBox txtAdimSayisi;
+        private Label lblAdimSayisi, lblKesimYontemi;
+        private DaireselKesimYontemi _daireKesimYontemi = DaireselKesimYontemi.Freze;
 
         // ═══════════════════════════════════════
         // STANDART KONUM PANELİ (Normal evyeler)
@@ -99,8 +113,8 @@ namespace EVYELI4TARAFADA
         {
             _duzenlemeModu = true;
             _mevcutEvye = mevcut;
-            this.Text = "Evye Düzenle";
-            btnKaydet.Text = "💾 GÜNCELLE";
+            this.Text = Dil.Al("edit_sink");
+            btnKaydet.Text = Dil.Al("update_sink");
             MevcutDegerlerYukle();
         }
 
@@ -135,6 +149,22 @@ namespace EVYELI4TARAFADA
                 txtBataryaXOfset.Text = _mevcutEvye.BataryaEvyedenX.ToString("0.##");
                 txtBataryaYMesafe.Text = _mevcutEvye.BataryaEvyedenY.ToString("0.##");
             }
+            else if (_mevcutEvye.Tip == EvyeTipi.DaireselEvye)
+            {
+                // Dairesel evye verilerini yükle
+                _daireKesimYontemi = _mevcutEvye.DaireKesimYontemi;
+                if (txtAdimSayisi != null)
+                    txtAdimSayisi.Text = _mevcutEvye.DaireAdimSayisi.ToString();
+
+                _olcuNoktasi = OlcuNoktasi.Kenar;
+                _yatayYon = YatayYon.Soldan;
+                _dikeyYon = DikeyYon.Arkadan;
+                ToggleGuncelle();
+                DaireKesimYontemiGuncelle();
+
+                txtX.Text = (_mevcutEvye.BaslangicX + _testerePayi).ToString("0.##");
+                txtY.Text = (_mevcutEvye.BaslangicY + _testerePayi).ToString("0.##");
+            }
             else
             {
                 // Konum: Varsayılan Soldan/Arkadan/Kenar ile göster
@@ -159,8 +189,8 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Text = "Yeni Evye Parametreleri";
-            this.Size = new Size(820, 760);
+            this.Text = Dil.Al("new_sink_params");
+            this.Size = new Size(960, 820);
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -173,12 +203,12 @@ namespace EVYELI4TARAFADA
             var fSmall = new Font("Segoe UI", 8.5F);
 
             int px = 20, py = 12;
-            int solPanelGenislik = 440;
+            int solPanelGenislik = 500;
 
             // ═══════════════════════════════════════
             // BÖLÜM 1: EVYE TİPİ
             // ═══════════════════════════════════════
-            AddSectionLabel("🔧 Evye Tipi", px, py); py += 30;
+            AddSectionLabel(Dil.Al("sink_type"), px, py); py += 30;
 
             cmbTip = new ComboBox
             {
@@ -195,6 +225,7 @@ namespace EVYELI4TARAFADA
             tipler.Add(EvyeTipi.Kose45);
             tipler.Add(EvyeTipi.Duz);
             if (_genelAyarlar.FrezeModuAktif) tipler.Add(EvyeTipi.BataryaTapasi);
+            tipler.Add(EvyeTipi.DaireselEvye);
 
             this.Controls.Add(cmbTip);
             cmbTip.DataSource = tipler;
@@ -205,18 +236,18 @@ namespace EVYELI4TARAFADA
             // ═══════════════════════════════════════
             // BÖLÜM 2: BOYUTLAR
             // ═══════════════════════════════════════
-            AddSectionLabel("📐 Boyutlar", px, py); py += 30;
+            AddSectionLabel(Dil.Al("dimensions"), px, py); py += 30;
 
-            AddLabel("En (X):", px, py, fNormal, CyanRenk);
+            AddLabel(Dil.Al("col_width") + ":", px, py, fNormal, CyanRenk);
             txtEn = AddTextBox("", px + 100, py, 100, fNormal, CyanRenk);
             txtEn.TextChanged += (s, e) => OnizlemeGuncelle();
 
-            AddLabel("Boy (Y):", px + 220, py, fNormal, CyanRenk);
+            AddLabel(Dil.Al("col_length") + ":", px + 220, py, fNormal, CyanRenk);
             txtBoy = AddTextBox("", px + 320, py, 100, fNormal, CyanRenk);
             txtBoy.TextChanged += (s, e) => OnizlemeGuncelle();
             py += 32;
 
-            lblRadius = AddLabel("Radius:", px, py, fNormal, OrangeRenk);
+            lblRadius = AddLabel(Dil.Al("col_radius") + ":", px, py, fNormal, OrangeRenk);
             txtRadius = AddTextBox("10", px + 100, py, 100, fNormal, OrangeRenk);
             py += 38;
 
@@ -233,38 +264,38 @@ namespace EVYELI4TARAFADA
             this.Controls.Add(pnlStandartKonum);
 
             int spY = 0;
-            AddSectionLabelInPanel("📍 Konumlandırma", px, spY, pnlStandartKonum); spY += 30;
+            AddSectionLabelInPanel(Dil.Al("positioning"), px, spY, pnlStandartKonum); spY += 30;
 
             // --- ÖLÇÜ NOKTASI ---
-            AddLabelInPanel("Ölçü Noktası:", px, spY, fBold, pnlStandartKonum);
+            AddLabelInPanel(Dil.Al("measure_point"), px, spY, fBold, pnlStandartKonum);
             spY += 24;
 
-            btnKenar = MakeToggleInPanel("📏 Evye Kenarı", px, spY, 200, 36, true, pnlStandartKonum);
+            btnKenar = MakeToggleInPanel(Dil.Al("sink_edge"), px, spY, 200, 36, true, pnlStandartKonum);
             btnKenar.Click += (s, e) => { _olcuNoktasi = OlcuNoktasi.Kenar; ToggleGuncelle(); };
 
-            btnMerkez = MakeToggleInPanel("✚ Evye Merkezi", px + 210, spY, 200, 36, false, pnlStandartKonum);
+            btnMerkez = MakeToggleInPanel(Dil.Al("sink_center"), px + 210, spY, 200, 36, false, pnlStandartKonum);
             btnMerkez.Click += (s, e) => { _olcuNoktasi = OlcuNoktasi.Merkez; ToggleGuncelle(); };
             spY += 44;
 
             // --- X YÖNÜ ---
-            AddLabelInPanel("X Ölçü Yönü:", px, spY, fBold, pnlStandartKonum);
+            AddLabelInPanel(Dil.Al("x_direction"), px, spY, fBold, pnlStandartKonum);
             spY += 24;
 
-            btnSoldan = MakeToggleInPanel("◀ Soldan", px, spY, 200, 36, true, pnlStandartKonum);
+            btnSoldan = MakeToggleInPanel(Dil.Al("from_left"), px, spY, 200, 36, true, pnlStandartKonum);
             btnSoldan.Click += (s, e) => { _yatayYon = YatayYon.Soldan; ToggleGuncelle(); };
 
-            btnSagdan = MakeToggleInPanel("Sağdan ▶", px + 210, spY, 200, 36, false, pnlStandartKonum);
+            btnSagdan = MakeToggleInPanel(Dil.Al("from_right"), px + 210, spY, 200, 36, false, pnlStandartKonum);
             btnSagdan.Click += (s, e) => { _yatayYon = YatayYon.Sagdan; ToggleGuncelle(); };
             spY += 44;
 
             // --- Y YÖNÜ ---
-            AddLabelInPanel("Y Ölçü Yönü:", px, spY, fBold, pnlStandartKonum);
+            AddLabelInPanel(Dil.Al("y_direction"), px, spY, fBold, pnlStandartKonum);
             spY += 24;
 
-            btnArkadan = MakeToggleInPanel("▲ Arkadan (Üst)", px, spY, 200, 36, true, pnlStandartKonum);
+            btnArkadan = MakeToggleInPanel(Dil.Al("from_back"), px, spY, 200, 36, true, pnlStandartKonum);
             btnArkadan.Click += (s, e) => { _dikeyYon = DikeyYon.Arkadan; ToggleGuncelle(); };
 
-            btnOnden = MakeToggleInPanel("▼ Önden (Alt)", px + 210, spY, 200, 36, false, pnlStandartKonum);
+            btnOnden = MakeToggleInPanel(Dil.Al("from_front"), px + 210, spY, 200, 36, false, pnlStandartKonum);
             btnOnden.Click += (s, e) => { _dikeyYon = DikeyYon.Onden; ToggleGuncelle(); };
             spY += 48;
 
@@ -281,10 +312,10 @@ namespace EVYELI4TARAFADA
             this.Controls.Add(pnlBataryaKonumGroup);
 
             int bpY = 0;
-            AddSectionLabelInPanel("🔩 Batarya Tapası Konumu (Evyeye Göre)", px, bpY, pnlBataryaKonumGroup); bpY += 30;
+            AddSectionLabelInPanel(Dil.Al("faucet_position"), px, bpY, pnlBataryaKonumGroup); bpY += 30;
 
             // Bağlı evye seçimi
-            AddLabelInPanel("Bağlı Evye:", px, bpY, fBold, pnlBataryaKonumGroup, Color.FromArgb(0, 200, 255));
+            AddLabelInPanel(Dil.Al("linked_sink"), px, bpY, fBold, pnlBataryaKonumGroup, Color.FromArgb(0, 200, 255));
             bpY += 24;
 
             cmbBagliEvye = new ComboBox
@@ -301,47 +332,117 @@ namespace EVYELI4TARAFADA
             bpY += 34;
 
             // X Konum Modu
-            AddLabelInPanel("X Pozisyonu:", px, bpY, fBold, pnlBataryaKonumGroup, Color.White);
+            AddLabelInPanel(Dil.Al("x_position"), px, bpY, fBold, pnlBataryaKonumGroup, Color.White);
             bpY += 24;
 
-            btnXMerkez = MakeToggleInPanel("⊕ Evye Merkezinde", px, bpY, 130, 34, true, pnlBataryaKonumGroup);
+            btnXMerkez = MakeToggleInPanel(Dil.Al("at_center"), px, bpY, 130, 34, true, pnlBataryaKonumGroup);
             btnXMerkez.Click += (s, e) => { _bataryaXModu = BataryaXKonum.EvyeMerkezi; BataryaXToggleGuncelle(); };
 
-            btnXSoldan = MakeToggleInPanel("◀ Soldan", px + 138, bpY, 120, 34, false, pnlBataryaKonumGroup);
+            btnXSoldan = MakeToggleInPanel(Dil.Al("from_left"), px + 138, bpY, 120, 34, false, pnlBataryaKonumGroup);
             btnXSoldan.Click += (s, e) => { _bataryaXModu = BataryaXKonum.EvyeSolundan; BataryaXToggleGuncelle(); };
 
-            btnXSagdan = MakeToggleInPanel("Sağdan ▶", px + 266, bpY, 120, 34, false, pnlBataryaKonumGroup);
+            btnXSagdan = MakeToggleInPanel(Dil.Al("from_right"), px + 266, bpY, 120, 34, false, pnlBataryaKonumGroup);
             btnXSagdan.Click += (s, e) => { _bataryaXModu = BataryaXKonum.EvyeSagindan; BataryaXToggleGuncelle(); };
             bpY += 42;
 
             // X Ofset mesafesi (Merkezde ise gizli)
-            lblBataryaXOfset = AddLabelInPanel("X Mesafe:", px, bpY, fNormal, pnlBataryaKonumGroup, GoldRenk);
+            lblBataryaXOfset = AddLabelInPanel(Dil.Al("x_distance_label"), px, bpY, fNormal, pnlBataryaKonumGroup, GoldRenk);
             txtBataryaXOfset = AddTextBoxInPanel("0", px + 110, bpY - 3, 100, fNormal, pnlBataryaKonumGroup);
             txtBataryaXOfset.TextChanged += (s, e) => OnizlemeGuncelle();
             bpY += 34;
 
             // Y Mesafe (evye arka kenarından)
-            AddLabelInPanel("Y Mesafe:", px, bpY, fNormal, pnlBataryaKonumGroup, GoldRenk);
-            var lblYAciklama = AddLabelInPanel("(evye üst kenarından)", px + 230, bpY, fSmall, pnlBataryaKonumGroup, Color.FromArgb(120, 125, 135));
+            AddLabelInPanel(Dil.Al("y_distance_label"), px, bpY, fNormal, pnlBataryaKonumGroup, GoldRenk);
+            var lblYAciklama = AddLabelInPanel(Dil.Al("from_top_edge"), px + 230, bpY, fSmall, pnlBataryaKonumGroup, Color.FromArgb(120, 125, 135));
             txtBataryaYMesafe = AddTextBoxInPanel("50", px + 110, bpY - 3, 100, fNormal, pnlBataryaKonumGroup);
             txtBataryaYMesafe.TextChanged += (s, e) => OnizlemeGuncelle();
 
             py += 260;
 
             // ═══════════════════════════════════════
+            // BÖLÜM 3C: DAİRESEL EVYE KESİM YÖNTEMİ PANELİ
+            // ═══════════════════════════════════════
+            pnlDaireselKesimYontemi = new Panel
+            {
+                Size = new Size(420, 120),
+                BackColor = Color.Transparent,
+                Visible = false
+            };
+            this.Controls.Add(pnlDaireselKesimYontemi);
+
+            int dkY = 0;
+            lblKesimYontemi = new Label
+            {
+                Text = Dil.Al("cutting_method"),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(0, dkY)
+            };
+            pnlDaireselKesimYontemi.Controls.Add(lblKesimYontemi);
+            dkY += 24;
+
+            btnTestere = MakeToggleInPanel(Dil.Al("saw_cutting"), 0, dkY, 200, 36, false, pnlDaireselKesimYontemi);
+            btnTestere.Click += (s, e) => { _daireKesimYontemi = DaireselKesimYontemi.Testere; DaireKesimYontemiGuncelle(); };
+
+            btnFreze = MakeToggleInPanel(Dil.Al("mill_cutting"), 210, dkY, 200, 36, true, pnlDaireselKesimYontemi);
+            btnFreze.Click += (s, e) => { _daireKesimYontemi = DaireselKesimYontemi.Freze; DaireKesimYontemiGuncelle(); };
+            dkY += 44;
+
+            lblAdimSayisi = new Label
+            {
+                Text = Dil.Al("step_count") + ":",
+                ForeColor = GoldRenk,
+                Font = fNormal,
+                AutoSize = true,
+                Location = new Point(0, dkY + 3),
+                Visible = false
+            };
+            pnlDaireselKesimYontemi.Controls.Add(lblAdimSayisi);
+
+            txtAdimSayisi = new TextBox
+            {
+                Text = "5",
+                Location = new Point(110, dkY),
+                Width = 80,
+                Font = fNormal,
+                BackColor = InputRenk,
+                ForeColor = GoldRenk,
+                BorderStyle = BorderStyle.FixedSingle,
+                Visible = false
+            };
+            pnlDaireselKesimYontemi.Controls.Add(txtAdimSayisi);
+
+            // ═══════════════════════════════════════
             // BÖLÜM 4: MESAFELER (Normal evye)
             // ═══════════════════════════════════════
-            AddSectionLabel("📏 Mesafeler", px, py); py += 30;
+            _lblMesafeBaslik = new Label
+            {
+                Text = Dil.Al("distances"),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(px, py)
+            };
+            this.Controls.Add(_lblMesafeBaslik);
+            _pnlMesafeCizgi = new Panel
+            {
+                BackColor = Color.FromArgb(60, 63, 65),
+                Location = new Point(px, py + 20),
+                Size = new Size(420, 1)
+            };
+            this.Controls.Add(_pnlMesafeCizgi);
+            py += 30;
 
-            lblX = AddLabel("X: Soldan kenara:", px, py, fNormal, GoldRenk);
+            lblX = AddLabel(Dil.Al("x_from_left_edge"), px, py, fNormal, GoldRenk);
             txtX = AddTextBox("0", px + 160, py, 100, fNormal, GoldRenk);
             txtX.TextChanged += (s, e) => OnizlemeGuncelle();
 
             // Taş bilgisi
-            AddLabel($"Taş: {_tasEn:0}x{_tasBoy:0}", px + 280, py, fSmall, Color.FromArgb(110, 115, 125));
+            _lblTasBilgi = AddLabel($"Taş: {_tasEn:0}x{_tasBoy:0}", px + 280, py, fSmall, Color.FromArgb(110, 115, 125));
             py += 32;
 
-            lblY = AddLabel("Y: Arkadan kenara:", px, py, fNormal, GoldRenk);
+            lblY = AddLabel(Dil.Al("y_from_back_edge"), px, py, fNormal, GoldRenk);
             txtY = AddTextBox("0", px + 160, py, 100, fNormal, GoldRenk);
             txtY.TextChanged += (s, e) => OnizlemeGuncelle();
             py += 38;
@@ -361,6 +462,12 @@ namespace EVYELI4TARAFADA
             py += 24;
 
             // ═══════════════════════════════════════
+            // BÖLÜM 4B: DAİRESEL EVYE KESİM YÖNTEMİ (Mesafelerin altında)
+            // ═══════════════════════════════════════
+            int dairePanelY = py; // Mesafelerden sonra konumlanacak
+            pnlDaireselKesimYontemi.Location = new Point(px, dairePanelY);
+
+            // ═══════════════════════════════════════
             // BÖLÜM 5: ÇÖKERTME
             // ═══════════════════════════════════════
             pnlCokertmeGroup = new Panel
@@ -373,7 +480,7 @@ namespace EVYELI4TARAFADA
 
             lblCokertmeBaslik = new Label
             {
-                Text = "--- Çökertme Ayarları ---",
+                Text = Dil.Al("recess_settings"),
                 ForeColor = Color.FromArgb(150, 100, 200),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 AutoSize = true,
@@ -381,15 +488,15 @@ namespace EVYELI4TARAFADA
             };
             pnlCokertmeGroup.Controls.Add(lblCokertmeBaslik);
 
-            lblCokertmeGen = AddLabelInPanel("Genişliği:", 0, 26, fNormal, pnlCokertmeGroup);
+            lblCokertmeGen = AddLabelInPanel(Dil.Al("recess_width"), 0, 26, fNormal, pnlCokertmeGroup);
             txtCokertmeGen = AddTextBoxInPanel("", 100, 23, 100, fNormal, pnlCokertmeGroup);
 
-            lblCokertmeDer = AddLabelInPanel("Derinliği:", 220, 26, fNormal, pnlCokertmeGroup);
+            lblCokertmeDer = AddLabelInPanel(Dil.Al("recess_depth"), 220, 26, fNormal, pnlCokertmeGroup);
             txtCokertmeDer = AddTextBoxInPanel("", 320, 23, 100, fNormal, pnlCokertmeGroup);
 
             lblCokertmeBilgi = new Label
             {
-                Text = "Boş bırakılırsa işleme alınmaz",
+                Text = Dil.Al("recess_info"),
                 ForeColor = Color.FromArgb(100, 105, 115),
                 Font = fSmall,
                 AutoSize = true,
@@ -404,7 +511,7 @@ namespace EVYELI4TARAFADA
             // ═══════════════════════════════════════
             btnKaydet = new Button
             {
-                Text = "✅ EKLE",
+                Text = Dil.Al("add_sink"),
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 Size = new Size(200, 48),
                 Location = new Point(px, py),
@@ -419,7 +526,7 @@ namespace EVYELI4TARAFADA
 
             btnIptal = new Button
             {
-                Text = "İPTAL",
+                Text = Dil.Al("cancel"),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 Size = new Size(120, 48),
                 Location = new Point(px + 220, py),
@@ -461,6 +568,9 @@ namespace EVYELI4TARAFADA
             // Varsayılan toggle durumu
             ToggleGuncelle();
             BataryaXToggleGuncelle();
+
+            // Form tam yüklenince yerleşimi garanti et
+            this.Load += (s, e) => UpdateUIState();
         }
 
         // ═══════════════════════════════════════
@@ -487,6 +597,10 @@ namespace EVYELI4TARAFADA
             {
                 CizBataryaOnizlemeYakin(g, panelW, panelH);
             }
+            else if (secilen == EvyeTipi.DaireselEvye)
+            {
+                CizDaireselOnizleme(g, panelW, panelH);
+            }
             else
             {
                 CizNormalOnizleme(g, panelW, panelH);
@@ -502,7 +616,7 @@ namespace EVYELI4TARAFADA
             using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
             using (var brush = new SolidBrush(Color.FromArgb(160, 165, 175)))
             {
-                g.DrawString("📐 Canlı Önizleme", font, brush, 8, 8);
+                g.DrawString(Dil.Al("live_preview"), font, brush, 8, 8);
             }
 
             int marj = 40;
@@ -531,8 +645,8 @@ namespace EVYELI4TARAFADA
             using (var brush = new SolidBrush(Color.FromArgb(120, 125, 135)))
             {
                 g.DrawString($"{_tasEn:0} mm", font, brush, tasX + tasW / 2 - 20, tasY - 16);
-                g.DrawString("ARKA", font, brush, tasX + tasW / 2 - 15, tasY - 28);
-                g.DrawString("ÖN", font, brush, tasX + tasW / 2 - 10, tasY + tasH + 4);
+                g.DrawString(Dil.Al("back_label"), font, brush, tasX + tasW / 2 - 15, tasY - 28);
+                g.DrawString(Dil.Al("front_label"), font, brush, tasX + tasW / 2 - 10, tasY + tasH + 4);
             }
 
             // Mevcut evyeleri çiz
@@ -548,11 +662,26 @@ namespace EVYELI4TARAFADA
                     int ew = (int)(ev.En * olcek);
                     int eh = (int)(ev.Boy * olcek);
 
-                    using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
-                    using (var border = new Pen(Color.FromArgb(120, 255, 165, 0), 1.5f))
+                    if (ev.Tip == EvyeTipi.DaireselEvye)
                     {
-                        g.FillRectangle(fill, ex, ey, ew, eh);
-                        g.DrawRectangle(border, ex, ey, ew, eh);
+                        // Dairesel evye → daire olarak çiz
+                        int cx = ex + ew / 2;
+                        int cy = ey + eh / 2;
+                        using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                        using (var border = new Pen(Color.FromArgb(120, 255, 165, 0), 1.5f))
+                        {
+                            g.FillEllipse(fill, cx - ew / 2, cy - eh / 2, ew, eh);
+                            g.DrawEllipse(border, cx - ew / 2, cy - eh / 2, ew, eh);
+                        }
+                    }
+                    else
+                    {
+                        using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                        using (var border = new Pen(Color.FromArgb(120, 255, 165, 0), 1.5f))
+                        {
+                            g.FillRectangle(fill, ex, ey, ew, eh);
+                            g.DrawRectangle(border, ex, ey, ew, eh);
+                        }
                     }
                 }
             }
@@ -580,9 +709,122 @@ namespace EVYELI4TARAFADA
                 using (var font = new Font("Segoe UI", 8F, FontStyle.Bold))
                 using (var brush = new SolidBrush(Color.FromArgb(0, 255, 100)))
                 {
-                    string text = "YENİ EVYE";
+                    string text = Dil.Al("new_sink_label");
                     SizeF ts = g.MeasureString(text, font);
                     g.DrawString(text, font, brush, ex + ew / 2 - ts.Width / 2, ey + eh / 2 - ts.Height / 2);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Dairesel evye modunda: taş üzerinde daire olarak çizim
+        /// </summary>
+        private void CizDaireselOnizleme(Graphics g, int panelW, int panelH)
+        {
+            // Başlık
+            using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
+            using (var brush = new SolidBrush(Color.FromArgb(160, 165, 175)))
+            {
+                g.DrawString(Dil.Al("live_preview"), font, brush, 8, 8);
+            }
+
+            int marj = 40;
+            int cizimW = panelW - marj * 2;
+            int cizimH = panelH - marj * 2 - 20;
+            if (cizimW <= 0 || cizimH <= 0) return;
+
+            double olcekX = cizimW / _tasEn;
+            double olcekY = cizimH / _tasBoy;
+            double olcek = Math.Min(olcekX, olcekY);
+
+            int tasW = (int)(_tasEn * olcek);
+            int tasH = (int)(_tasBoy * olcek);
+            int tasX = marj + (cizimW - tasW) / 2;
+            int tasY = marj + 20 + (cizimH - tasH) / 2;
+
+            // Taş çiz
+            using (var fill = new SolidBrush(Color.FromArgb(45, 48, 52)))
+            using (var border = new Pen(Color.FromArgb(80, 85, 90), 2))
+            {
+                g.FillRectangle(fill, tasX, tasY, tasW, tasH);
+                g.DrawRectangle(border, tasX, tasY, tasW, tasH);
+            }
+
+            using (var font = new Font("Segoe UI", 7.5F))
+            using (var brush = new SolidBrush(Color.FromArgb(120, 125, 135)))
+            {
+                g.DrawString($"{_tasEn:0} mm", font, brush, tasX + tasW / 2 - 20, tasY - 16);
+            }
+
+            // Mevcut evyeleri çiz
+            if (_mevcutEvyeler != null)
+            {
+                foreach (var ev in _mevcutEvyeler)
+                {
+                    if (ev.Tip == EvyeTipi.BataryaTapasi) continue;
+                    double evX = ev.BaslangicX + _testerePayi;
+                    double evY = ev.BaslangicY + _testerePayi;
+                    int ex = tasX + (int)(evX * olcek);
+                    int ey = tasY + (int)(evY * olcek);
+                    int ew = (int)(ev.En * olcek);
+                    int eh = (int)(ev.Boy * olcek);
+
+                    if (ev.Tip == EvyeTipi.DaireselEvye)
+                    {
+                        int cx = ex + ew / 2;
+                        int cy = ey + eh / 2;
+                        using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                        using (var border = new Pen(Color.FromArgb(120, 255, 165, 0), 1.5f))
+                        {
+                            g.FillEllipse(fill, cx - ew / 2, cy - eh / 2, ew, eh);
+                            g.DrawEllipse(border, cx - ew / 2, cy - eh / 2, ew, eh);
+                        }
+                    }
+                    else
+                    {
+                        using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                        using (var border = new Pen(Color.FromArgb(120, 255, 165, 0), 1.5f))
+                        {
+                            g.FillRectangle(fill, ex, ey, ew, eh);
+                            g.DrawRectangle(border, ex, ey, ew, eh);
+                        }
+                    }
+                }
+            }
+
+            // Yeni dairesel evye önizleme
+            double.TryParse(txtEn.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double evyeCap);
+            double.TryParse(txtX.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double userX);
+            double.TryParse(txtY.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double userY);
+
+            if (evyeCap > 0)
+            {
+                HesaplaBaslangicKonumu(userX, userY, evyeCap, evyeCap, out double bX, out double bY);
+                int cx = tasX + (int)((bX + _testerePayi + evyeCap / 2.0) * olcek);
+                int cy = tasY + (int)((bY + _testerePayi + evyeCap / 2.0) * olcek);
+                int capPx = (int)(evyeCap * olcek);
+
+                using (var fill = new SolidBrush(Color.FromArgb(60, 0, 255, 100)))
+                using (var border = new Pen(Color.FromArgb(0, 255, 100), 2) { DashStyle = DashStyle.Dash })
+                {
+                    g.FillEllipse(fill, cx - capPx / 2, cy - capPx / 2, capPx, capPx);
+                    g.DrawEllipse(border, cx - capPx / 2, cy - capPx / 2, capPx, capPx);
+                }
+
+                // Merkez çizgisi
+                using (var pen = new Pen(Color.FromArgb(0, 255, 100), 1.5f))
+                {
+                    g.DrawLine(pen, cx - 8, cy, cx + 8, cy);
+                    g.DrawLine(pen, cx, cy - 8, cx, cy + 8);
+                }
+
+                using (var font = new Font("Segoe UI", 8F, FontStyle.Bold))
+                using (var brush = new SolidBrush(Color.FromArgb(0, 255, 100)))
+                {
+                    string yontemStr = _daireKesimYontemi == DaireselKesimYontemi.Freze ? "F" : "T";
+                    string text = $"{yontemStr} ⌀{evyeCap:0}";
+                    SizeF ts = g.MeasureString(text, font);
+                    g.DrawString(text, font, brush, cx - ts.Width / 2, cy + capPx / 2 + 4);
                 }
             }
         }
@@ -598,7 +840,7 @@ namespace EVYELI4TARAFADA
             using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
             using (var brush = new SolidBrush(Color.FromArgb(160, 165, 175)))
             {
-                g.DrawString("🔩 Batarya Tapası Önizleme", font, brush, 8, 8);
+                g.DrawString(Dil.Al("faucet_preview"), font, brush, 8, 8);
             }
 
             double.TryParse(txtEn.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double tapaCapi);
@@ -610,7 +852,7 @@ namespace EVYELI4TARAFADA
                 using (var font = new Font("Segoe UI", 10F, FontStyle.Italic))
                 using (var brush = new SolidBrush(Color.FromArgb(200, 200, 50)))
                 {
-                    g.DrawString("⚠ Önce bir evye ekleyin,\nsonra batarya tapasını\nekleyebilirsiniz.", font, brush, 20, panelH / 2 - 30);
+                    g.DrawString(Dil.Al("add_sink_first"), font, brush, 20, panelH / 2 - 30);
                 }
                 return;
             }
@@ -689,7 +931,7 @@ namespace EVYELI4TARAFADA
             using (var font = new Font("Segoe UI", 8F, FontStyle.Bold))
             using (var brush = new SolidBrush(Color.FromArgb(130, 140, 150)))
             {
-                g.DrawString("▲ TEZGAH ÜST KENARI (ARKA)", font, brush, SX(alanSolX + alanW / 2) - 80, tezgahUstPx - 18);
+                g.DrawString(Dil.Al("table_top_edge"), font, brush, SX(alanSolX + alanW / 2) - 80, tezgahUstPx - 18);
             }
 
             // ═════════════════════════════════════
@@ -834,12 +1076,12 @@ namespace EVYELI4TARAFADA
                 if (_bataryaXModu == BataryaXKonum.EvyeSolundan)
                 {
                     xRefPx = SX(evyeAbsX);
-                    xYon = "Soldan";
+                    xYon = Dil.Al("left_short");
                 }
                 else
                 {
                     xRefPx = SX(evyeAbsX + evyeEn);
-                    xYon = "Sağdan";
+                    xYon = Dil.Al("right_short");
                 }
 
                 using (var pen = new Pen(Color.FromArgb(220, 255, 165, 0), 1.5f) { DashStyle = DashStyle.Dash })
@@ -887,7 +1129,7 @@ namespace EVYELI4TARAFADA
                 using (var font = new Font("Segoe UI", 7F, FontStyle.Italic))
                 using (var brush = new SolidBrush(Color.FromArgb(100, 110, 130)))
                 {
-                    g.DrawString("evye merkezi", font, brush, bcx - 30, evyeUstPx + evyeGorunurBoyPx + 2);
+                    g.DrawString(Dil.Al("sink_center_label"), font, brush, bcx - 30, evyeUstPx + evyeGorunurBoyPx + 2);
                 }
             }
 
@@ -895,7 +1137,7 @@ namespace EVYELI4TARAFADA
             using (var font = new Font("Segoe UI", 7.5F))
             using (var brush = new SolidBrush(Color.FromArgb(100, 110, 120)))
             {
-                string bilgi = "💡 Ölçüler batarya deliği MERKEZİNE göre";
+                string bilgi = Dil.Al("measure_to_center");
                 g.DrawString(bilgi, font, brush, 8, panelH - 22);
             }
         }
@@ -918,14 +1160,14 @@ namespace EVYELI4TARAFADA
             SetToggleState(btnOnden, _dikeyYon == DikeyYon.Onden, AktifKenar);
 
             // Label'ları güncelle
-            string xYon = _yatayYon == YatayYon.Soldan ? "Soldan" : "Sağdan";
-            string yYon = _dikeyYon == DikeyYon.Arkadan ? "Arkadan" : "Önden";
-            string nokta = _olcuNoktasi == OlcuNoktasi.Kenar ? "kenara" : "merkeze";
+            string xYon = _yatayYon == YatayYon.Soldan ? Dil.Al("left_short") : Dil.Al("right_short");
+            string yYon = _dikeyYon == DikeyYon.Arkadan ? Dil.Al("back_short") : Dil.Al("front_short");
+            string nokta = _olcuNoktasi == OlcuNoktasi.Kenar ? Dil.Al("sink_edge") : Dil.Al("sink_center");
 
             lblX.Text = $"X: {xYon} {nokta}:";
             lblY.Text = $"Y: {yYon} {nokta}:";
 
-            _lblOzet.Text = $"💡 {xYon} ve {yYon} → evye {nokta} ölçü";
+            _lblOzet.Text = $"💡 {xYon} & {yYon} → {nokta}";
 
             OnizlemeGuncelle();
         }
@@ -942,9 +1184,9 @@ namespace EVYELI4TARAFADA
             txtBataryaXOfset.Visible = xMesafeGorunur;
 
             if (_bataryaXModu == BataryaXKonum.EvyeSolundan)
-                lblBataryaXOfset.Text = "Soldan X:";
+                lblBataryaXOfset.Text = Dil.Al("from_left_x");
             else if (_bataryaXModu == BataryaXKonum.EvyeSagindan)
-                lblBataryaXOfset.Text = "Sağdan X:";
+                lblBataryaXOfset.Text = Dil.Al("from_right_x");
 
             OnizlemeGuncelle();
         }
@@ -954,7 +1196,7 @@ namespace EVYELI4TARAFADA
             cmbBagliEvye.Items.Clear();
             if (_mevcutEvyeler == null || _mevcutEvyeler.Count == 0)
             {
-                cmbBagliEvye.Items.Add("(Önce evye ekleyin)");
+                cmbBagliEvye.Items.Add(Dil.Al("no_sink_available"));
                 cmbBagliEvye.SelectedIndex = 0;
                 cmbBagliEvye.Enabled = false;
                 return;
@@ -1128,6 +1370,9 @@ namespace EVYELI4TARAFADA
             if (cmbTip.SelectedItem == null) return;
             EvyeTipi secilen = (EvyeTipi)cmbTip.SelectedItem;
 
+            // Daire paneli varsayılan gizle
+            if (pnlDaireselKesimYontemi != null) pnlDaireselKesimYontemi.Visible = false;
+
             if (secilen == EvyeTipi.BataryaTapasi)
             {
                 txtEn.Enabled = true;
@@ -1152,7 +1397,36 @@ namespace EVYELI4TARAFADA
                 txtX.Visible = false;
                 lblY.Visible = false;
                 txtY.Visible = false;
-                _lblOzet.Text = "💡 Batarya tapası seçili evyeye göre konumlandırılacak";
+                _lblOzet.Text = Dil.Al("faucet_info");
+            }
+            else if (secilen == EvyeTipi.DaireselEvye)
+            {
+                // Dairesel evye: Çap girişi, Boy otomatik
+                txtEn.Enabled = true;
+                txtEn.BackColor = InputRenk;
+                txtBoy.Text = txtEn.Text;
+                txtBoy.Enabled = false;
+                txtBoy.BackColor = Color.FromArgb(38, 40, 44);
+                txtRadius.Text = "0";
+                txtRadius.Enabled = false;
+                txtRadius.BackColor = Color.FromArgb(38, 40, 44);
+                lblRadius.Visible = false;
+                txtRadius.Visible = false;
+                pnlCokertmeGroup.Visible = false;
+
+                // Standart konumlandırmayı göster (Soldan/Sağdan/Kenar/Merkez)
+                pnlStandartKonum.Visible = true;
+                pnlBataryaKonumGroup.Visible = false;
+                lblX.Visible = true;
+                txtX.Visible = true;
+                lblY.Visible = true;
+                txtY.Visible = true;
+
+                // Daire kesim yöntemi panelini göster
+                pnlDaireselKesimYontemi.Visible = true;
+                DaireKesimYontemiGuncelle();
+
+                _lblOzet.Text = Dil.Al("step_info");
             }
             else if (secilen == EvyeTipi.Radiuslu)
             {
@@ -1196,6 +1470,110 @@ namespace EVYELI4TARAFADA
             }
 
             OnizlemeGuncelle();
+            YerlesimGuncelle();
+        }
+
+        /// <summary>
+        /// Tüm dinamik bölümlerin Y konumlarını görünür panellere göre hesaplar.
+        /// Mesafe başlık/kontroller, dairesel panel, çökertme, butonlar — hepsi dinamik.
+        /// </summary>
+        private void YerlesimGuncelle()
+        {
+            int px = 20;
+
+            // Başlangıç Y: görünür konumlandırma panelinin alt kenarından
+            int py;
+            if (pnlBataryaKonumGroup.Visible)
+                py = pnlBataryaKonumGroup.Location.Y + pnlBataryaKonumGroup.Height + 6;
+            else
+                py = pnlStandartKonum.Location.Y + pnlStandartKonum.Height + 6;
+
+            // ── MESAFE BÖLÜMÜ ──
+            bool mesafeGorunur = lblX.Visible;
+            if (_lblMesafeBaslik != null) _lblMesafeBaslik.Visible = mesafeGorunur;
+            if (_pnlMesafeCizgi != null) _pnlMesafeCizgi.Visible = mesafeGorunur;
+
+            if (mesafeGorunur)
+            {
+                // Başlık + çizgi
+                if (_lblMesafeBaslik != null)
+                    _lblMesafeBaslik.Location = new Point(px, py);
+                if (_pnlMesafeCizgi != null)
+                    _pnlMesafeCizgi.Location = new Point(px, py + 20);
+                py += 30;
+
+                // X satırı
+                lblX.Location = new Point(px, py + 3);
+                txtX.Location = new Point(px + 160, py);
+                if (_lblTasBilgi != null)
+                {
+                    _lblTasBilgi.Visible = true;
+                    _lblTasBilgi.Location = new Point(px + 280, py + 3);
+                }
+                py += 32;
+
+                // Y satırı
+                lblY.Location = new Point(px, py + 3);
+                txtY.Location = new Point(px + 160, py);
+                py += 38;
+
+                // Özet etiketi
+                _lblOzet.Location = new Point(px, py);
+                py += 24;
+            }
+            else
+            {
+                // Batarya modunda: taş bilgi gizle, faucet bilgisini göster
+                if (_lblTasBilgi != null) _lblTasBilgi.Visible = false;
+                _lblOzet.Location = new Point(px, py);
+                py += 24;
+            }
+
+            // ── DAİRESEL KESİM YÖNTEMİ PANELİ ──
+            if (pnlDaireselKesimYontemi != null && pnlDaireselKesimYontemi.Visible)
+            {
+                pnlDaireselKesimYontemi.Location = new Point(px, py);
+                py += pnlDaireselKesimYontemi.Height + 10;
+            }
+
+            // ── ÇÖKERTME PANELİ ──
+            if (pnlCokertmeGroup.Visible)
+            {
+                pnlCokertmeGroup.Location = new Point(px, py);
+                py += pnlCokertmeGroup.Height + 10;
+            }
+
+            // ── ALT BUTONLAR ──
+            btnKaydet.Location = new Point(px, py);
+            btnIptal.Location = new Point(px + 220, py);
+        }
+
+        private void DaireKesimYontemiGuncelle()
+        {
+            SetToggleState(btnTestere, _daireKesimYontemi == DaireselKesimYontemi.Testere, OrangeRenk);
+            SetToggleState(btnFreze, _daireKesimYontemi == DaireselKesimYontemi.Freze, CyanRenk);
+
+            // Adım sayısı sadece testere modunda
+            bool testereAktif = _daireKesimYontemi == DaireselKesimYontemi.Testere;
+            lblAdimSayisi.Visible = testereAktif;
+            txtAdimSayisi.Visible = testereAktif;
+
+            // Freze moduysa ama freze aktif değilse uyarı
+            if (_daireKesimYontemi == DaireselKesimYontemi.Freze && !_genelAyarlar.FrezeModuAktif)
+            {
+                _lblOzet.Text = Dil.Al("mill_required_warning");
+            }
+            else if (testereAktif)
+            {
+                _lblOzet.Text = Dil.Al("step_info");
+            }
+            else
+            {
+                _lblOzet.Text = "";
+            }
+
+            OnizlemeGuncelle();
+            YerlesimGuncelle();
         }
 
         // ═══════════════════════════════════════
@@ -1211,7 +1589,28 @@ namespace EVYELI4TARAFADA
                 YeniEvye.En = ParseDouble(txtEn.Text, "En");
                 YeniEvye.Boy = ParseDouble(string.IsNullOrWhiteSpace(txtBoy.Text) ? "0" : txtBoy.Text, "Boy");
 
-                if (YeniEvye.Tip == EvyeTipi.BataryaTapasi)
+                if (YeniEvye.Tip == EvyeTipi.DaireselEvye)
+                {
+                    YeniEvye.Boy = YeniEvye.En; // Çap = En = Boy
+                    YeniEvye.DaireKesimYontemi = _daireKesimYontemi;
+                    if (_daireKesimYontemi == DaireselKesimYontemi.Testere)
+                    {
+                        int adim = 5;
+                        int.TryParse(txtAdimSayisi.Text, out adim);
+                        if (adim < 1) adim = 1;
+                        YeniEvye.DaireAdimSayisi = adim;
+                    }
+
+                    double userX = ParseDouble(txtX.Text, "X Mesafe");
+                    double userY = ParseDouble(txtY.Text, "Y Mesafe");
+
+                    HesaplaBaslangicKonumu(userX, userY, YeniEvye.En, YeniEvye.Boy,
+                        out double baslangicX, out double baslangicY);
+
+                    YeniEvye.BaslangicX = baslangicX;
+                    YeniEvye.BaslangicY = baslangicY;
+                }
+                else if (YeniEvye.Tip == EvyeTipi.BataryaTapasi)
                 {
                     YeniEvye.Boy = YeniEvye.En;
 
@@ -1219,7 +1618,7 @@ namespace EVYELI4TARAFADA
                     int gercekIdx = BagliEvyeGercekIndex();
                     if (gercekIdx < 0 || _mevcutEvyeler == null || gercekIdx >= _mevcutEvyeler.Count)
                     {
-                        MessageBox.Show("Lütfen batarya tapası için bir bağlı evye seçiniz.", "Bağlı Evye Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(Dil.Al("select_linked_sink"), Dil.Al("linked_sink_required"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
 
@@ -1297,7 +1696,7 @@ namespace EVYELI4TARAFADA
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Hatalı Giriş", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, Dil.Al("invalid_input"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -1306,9 +1705,9 @@ namespace EVYELI4TARAFADA
         // ═══════════════════════════════════════
         private double ParseDouble(string text, string name)
         {
-            if (string.IsNullOrWhiteSpace(text)) throw new Exception($"{name} alanı boş olamaz.");
+            if (string.IsNullOrWhiteSpace(text)) throw new Exception(Dil.Al("field_empty", name));
             if (!double.TryParse(text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double val))
-                throw new Exception($"{name} alanına geçerli bir sayı giriniz.");
+                throw new Exception(Dil.Al("valid_number", name));
             return val;
         }
 

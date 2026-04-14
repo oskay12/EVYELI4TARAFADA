@@ -32,7 +32,7 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Text = "Çoklu Tezgah Kesim Listesi";
+            this.Text = Dil.Al("multi_bench_title");
             this.Size = new Size(900, 650);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(25, 25, 30);
@@ -57,7 +57,7 @@ namespace EVYELI4TARAFADA
 
             Label lblBaslik = new Label
             {
-                Text = "🔧 Çoklu Tezgah Kesim Listesi",
+                Text = Dil.Al("multi_bench_title"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 14F, FontStyle.Bold),
                 AutoSize = true,
@@ -68,7 +68,7 @@ namespace EVYELI4TARAFADA
             // Mod geçiş butonu
             Button btnTekliMod = new Button
             {
-                Text = "◀ Geri Dön",
+                Text = Dil.Al("go_back"),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Size = new Size(110, 35),
                 Location = new Point(this.Width - 140, 8),
@@ -105,13 +105,13 @@ namespace EVYELI4TARAFADA
                 Font = fntNormal,
                 BorderStyle = BorderStyle.FixedSingle
             };
-            _listView.Columns.Add("Sıra", 45, HorizontalAlignment.Center);
-            _listView.Columns.Add("Ad", 100, HorizontalAlignment.Left);
-            _listView.Columns.Add("Boyut", 95, HorizontalAlignment.Center);
-            _listView.Columns.Add("Kalınlık", 65, HorizontalAlignment.Center);
-            _listView.Columns.Add("Evye", 50, HorizontalAlignment.Center);
-            _listView.Columns.Add("Yerleştirme", 80, HorizontalAlignment.Center);
-            _listView.Columns.Add("Kesim Sırası", 80, HorizontalAlignment.Center);
+            _listView.Columns.Add(Dil.Al("col_order"), 45, HorizontalAlignment.Center);
+            _listView.Columns.Add(Dil.Al("col_name"), 100, HorizontalAlignment.Left);
+            _listView.Columns.Add(Dil.Al("col_size"), 95, HorizontalAlignment.Center);
+            _listView.Columns.Add(Dil.Al("col_kalinlik"), 65, HorizontalAlignment.Center);
+            _listView.Columns.Add(Dil.Al("col_sink"), 50, HorizontalAlignment.Center);
+            _listView.Columns.Add(Dil.Al("col_placement"), 80, HorizontalAlignment.Center);
+            _listView.Columns.Add(Dil.Al("col_cut_order"), 80, HorizontalAlignment.Center);
             _listView.SelectedIndexChanged += ListView_SelectedIndexChanged;
             solPanel.Controls.Add(_listView);
 
@@ -120,15 +120,15 @@ namespace EVYELI4TARAFADA
             int btnH = 38;
             Color btnColor = Color.FromArgb(52, 58, 64);
 
-            Button btnEkle = MakeButton("➕ Tezgah Oluştur", 15, btnY, 150, btnH, Color.FromArgb(40, 167, 69));
+            Button btnEkle = MakeButton(Dil.Al("create_bench"), 15, btnY, 150, btnH, Color.FromArgb(40, 167, 69));
             btnEkle.Click += BtnEkle_Click;
             solPanel.Controls.Add(btnEkle);
 
-            Button btnDuzenle = MakeButton("✏ Düzenle", 175, btnY, 100, btnH, Color.FromArgb(13, 110, 253));
+            Button btnDuzenle = MakeButton(Dil.Al("edit_btn"), 175, btnY, 100, btnH, Color.FromArgb(13, 110, 253));
             btnDuzenle.Click += BtnDuzenle_Click;
             solPanel.Controls.Add(btnDuzenle);
 
-            Button btnSil = MakeButton("🗑 Sil", 285, btnY, 65, btnH, Color.FromArgb(220, 53, 69));
+            Button btnSil = MakeButton(Dil.Al("delete_btn"), 285, btnY, 65, btnH, Color.FromArgb(220, 53, 69));
             btnSil.Click += BtnSil_Click;
             solPanel.Controls.Add(btnSil);
 
@@ -143,7 +143,7 @@ namespace EVYELI4TARAFADA
             // Bilgi etiketi
             Label lblBilgi = new Label
             {
-                Text = "💡 Her tezgahın ayarları bağımsızdır. Yerleştirmede tüm plakalar görünür.",
+                Text = Dil.Al("benches_info"),
                 ForeColor = Color.FromArgb(150, 150, 150),
                 Font = new Font("Segoe UI", 8.5F),
                 AutoSize = true,
@@ -164,7 +164,7 @@ namespace EVYELI4TARAFADA
 
             _lblDetay = new Label
             {
-                Text = "Tezgah oluşturmak için\n➕ butonuna basın",
+                Text = Dil.Al("create_bench_info"),
                 ForeColor = Color.FromArgb(173, 181, 189),
                 Font = new Font("Segoe UI", 10F, FontStyle.Italic),
                 AutoSize = false,
@@ -174,12 +174,12 @@ namespace EVYELI4TARAFADA
             };
             _detayPanel.Controls.Add(_lblDetay);
 
-            Button btnYerlestir = MakeButton("🎯 Tablaya Yerleştir", 15, 140, 280, 55, Color.FromArgb(13, 110, 253));
+            Button btnYerlestir = MakeButton(Dil.Al("place_on_table"), 15, 140, 280, 55, Color.FromArgb(13, 110, 253));
             btnYerlestir.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnYerlestir.Click += BtnYerlestir_Click;
             _detayPanel.Controls.Add(btnYerlestir);
 
-            Button btnSiraSecim = MakeButton("📋 Kesim Sırası Belirle", 15, 210, 280, 55, Color.FromArgb(111, 66, 193));
+            Button btnSiraSecim = MakeButton(Dil.Al("set_cut_order"), 15, 210, 280, 55, Color.FromArgb(111, 66, 193));
             btnSiraSecim.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnSiraSecim.Click += BtnSiraSecim_Click;
             _detayPanel.Controls.Add(btnSiraSecim);
@@ -197,7 +197,7 @@ namespace EVYELI4TARAFADA
 
             Button btnOnayla = new Button
             {
-                Text = "✅ ONAYLA VE G-CODE OLUŞTUR",
+                Text = Dil.Al("approve_gcode"),
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 Size = new Size(400, 50),
                 Location = new Point(250, 8),
@@ -212,7 +212,7 @@ namespace EVYELI4TARAFADA
 
             Button btnIptal = new Button
             {
-                Text = "İPTAL",
+                Text = Dil.Al("cancel"),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 Size = new Size(120, 50),
                 Location = new Point(120, 8),
@@ -249,7 +249,7 @@ namespace EVYELI4TARAFADA
         private void BtnDuzenle_Click(object sender, EventArgs e)
         {
             int idx = SeciliIndex();
-            if (idx < 0) { MessageBox.Show("Önce bir tezgah seçin.", "Bilgi"); return; }
+            if (idx < 0) { MessageBox.Show(Dil.Al("select_bench_first"), Dil.Al("info")); return; }
 
             using (var duzenleForm = new TezgahOlusturForm(_ayarlar, _gruplar[idx]))
             {
@@ -266,9 +266,9 @@ namespace EVYELI4TARAFADA
         private void BtnSil_Click(object sender, EventArgs e)
         {
             int idx = SeciliIndex();
-            if (idx < 0) { MessageBox.Show("Önce bir tezgah seçin.", "Bilgi"); return; }
+            if (idx < 0) { MessageBox.Show(Dil.Al("select_bench_first"), Dil.Al("info")); return; }
 
-            if (MessageBox.Show($"\"{_gruplar[idx].Ad}\" silinsin mi?", "Onay",
+            if (MessageBox.Show(Dil.Al("confirm_delete", _gruplar[idx].Ad), Dil.Al("confirm"),
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 _gruplar.RemoveAt(idx);
@@ -312,7 +312,7 @@ namespace EVYELI4TARAFADA
         private void BtnYerlestir_Click(object sender, EventArgs e)
         {
             int idx = SeciliIndex();
-            if (idx < 0) { MessageBox.Show("Önce bir tezgah seçin.", "Bilgi"); return; }
+            if (idx < 0) { MessageBox.Show(Dil.Al("select_bench_first"), Dil.Al("info")); return; }
 
             var grup = _gruplar[idx];
 
@@ -338,7 +338,7 @@ namespace EVYELI4TARAFADA
         private void BtnSiraSecim_Click(object sender, EventArgs e)
         {
             int idx = SeciliIndex();
-            if (idx < 0) { MessageBox.Show("Önce bir tezgah seçin.", "Bilgi"); return; }
+            if (idx < 0) { MessageBox.Show(Dil.Al("select_bench_first"), Dil.Al("info")); return; }
 
             var grup = _gruplar[idx];
             using (var siraForm = new SiraSecimForm(grup.Tas, grup.Plan))
@@ -360,7 +360,7 @@ namespace EVYELI4TARAFADA
         {
             if (_gruplar.Count == 0)
             {
-                MessageBox.Show("En az bir tezgah eklemelisiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Dil.Al("at_least_one"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -368,8 +368,8 @@ namespace EVYELI4TARAFADA
             if (yerlestirilmemis.Count > 0)
             {
                 var sonuc = MessageBox.Show(
-                    $"{yerlestirilmemis.Count} tezgah henüz yerleştirilmedi.\nVarsayılan konumlarla devam edilsin mi?",
-                    "Uyarı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    Dil.Al("not_placed", yerlestirilmemis.Count),
+                    Dil.Al("warning"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (sonuc == DialogResult.No) return;
             }
 
@@ -429,15 +429,15 @@ namespace EVYELI4TARAFADA
             if (g.Plan.Kenar2_45Derece) kenarlar += "Ön-45° ";
             if (g.Plan.Kenar3_45Derece) kenarlar += "Sağ-45° ";
             if (g.Plan.Kenar4_45Derece) kenarlar += "Arka-45° ";
-            if (string.IsNullOrEmpty(kenarlar)) kenarlar = "Tüm kenarlar düz";
+            if (string.IsNullOrEmpty(kenarlar)) kenarlar = Dil.Al("all_edges_straight");
 
             _lblDetay.Text = $"📐 {g.Ad}\n" +
                              $"Boyut: {g.Tas.En:0} x {g.Tas.Boy:0} mm\n" +
                              $"Kalınlık: {g.Tas.GercekKalinlik:0} mm\n" +
                              $"Kenarlar: {kenarlar}\n" +
                              $"Evye: {evyeStr}\n" +
-                             $"Yerleştirme: {(g.Yerlestirildi ? "✅ Tamam" : "❌ Bekliyor")}\n" +
-                             $"Kesim Sırası: {(g.SiraSecildi ? "✅ Tamam" : "❌ Bekliyor")}";
+                             $"{Dil.Al("col_placement")}: {(g.Yerlestirildi ? Dil.Al("placement_done") : Dil.Al("placement_pending"))}\n" +
+                             $"{Dil.Al("col_cut_order")}: {(g.SiraSecildi ? Dil.Al("placement_done") : Dil.Al("placement_pending"))}";
             _lblDetay.ForeColor = Color.White;
             _lblDetay.Font = new Font("Segoe UI", 10F);
         }

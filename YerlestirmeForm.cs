@@ -67,7 +67,7 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Text = "Plaka Yerleştirme ve Döndürme Önizleme";
+            this.Text = Dil.Al("placement_title");
             this.Size = new Size(1100, 780);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(25, 25, 30);
@@ -93,15 +93,15 @@ namespace EVYELI4TARAFADA
             Color lblColor = Color.White;
             Color cyan = Color.FromArgb(13, 202, 240);
 
-            ustPanel.Controls.Add(MakeLabel("Tabla En:", px, py, lblFont, lblColor)); px += 65;
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("table_width"), px, py, lblFont, lblColor)); px += 65;
             _txtTablaEn = MakeTextBox(_tablaEn.ToString(), px, py, 60, txtFont); ustPanel.Controls.Add(_txtTablaEn); px += 68;
 
-            ustPanel.Controls.Add(MakeLabel("Boy:", px, py, lblFont, lblColor)); px += 35;
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("table_length"), px, py, lblFont, lblColor)); px += 35;
             _txtTablaBoy = MakeTextBox(_tablaBoy.ToString(), px, py, 60, txtFont); ustPanel.Controls.Add(_txtTablaBoy); px += 80;
 
             ustPanel.Controls.Add(MakeLabel("│", px, py - 4, new Font("Segoe UI", 12F), Color.Gray)); px += 18;
 
-            ustPanel.Controls.Add(MakeLabel("Ofset X:", px, py, lblFont, cyan)); px += 58;
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("offset_x"), px, py, lblFont, cyan)); px += 58;
             _txtOfsetX = MakeTextBox("0", px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetX); px += 68;
 
             ustPanel.Controls.Add(MakeLabel("Y:", px, py, lblFont, cyan)); px += 20;
@@ -110,7 +110,7 @@ namespace EVYELI4TARAFADA
             // Uygula butonu (her iki satır için de)
             Button btnUygula = new Button
             {
-                Text = "UYGULA",
+                Text = Dil.Al("apply_btn"),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Size = new Size(80, 65),
                 Location = new Point(ustPanel.Width - 100, 8),
@@ -128,10 +128,10 @@ namespace EVYELI4TARAFADA
             px = 10; py = 48;
             Color gold = Color.FromArgb(255, 215, 0);
 
-            ustPanel.Controls.Add(MakeLabel("Açı (°):", px, py, lblFont, gold)); px += 55;
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("angle_deg"), px, py, lblFont, gold)); px += 55;
             _txtAci = MakeTextBox("0", px, py, 55, txtFont, gold); ustPanel.Controls.Add(_txtAci); px += 70;
 
-            ustPanel.Controls.Add(MakeLabel("Merkez:", px, py, lblFont, gold)); px += 55;
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("center_label"), px, py, lblFont, gold)); px += 55;
             _cmbMerkez = new ComboBox
             {
                 Location = new Point(px, py - 2),
@@ -141,13 +141,13 @@ namespace EVYELI4TARAFADA
                 BackColor = Color.FromArgb(52, 58, 64),
                 ForeColor = Color.White
             };
-            _cmbMerkez.Items.AddRange(new string[] { "Plaka Merkezi", "Sol-Arka Köşe", "Sıfır Noktası" });
+            _cmbMerkez.Items.AddRange(new string[] { Dil.Al("center_slab"), Dil.Al("center_corner"), Dil.Al("center_origin") });
             _cmbMerkez.SelectedIndex = 0;
             _cmbMerkez.SelectedIndexChanged += (s, e) => { _merkezTipi = _cmbMerkez.SelectedIndex; MerkeziGuncelle(); _cizimPanel.Invalidate(); };
             ustPanel.Controls.Add(_cmbMerkez);
             px += 155;
 
-            ustPanel.Controls.Add(MakeLabel("( - saat yönü / + saat tersi )", px, py, new Font("Segoe UI", 8F), Color.Gray));
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("clock_neg_cw"), px, py, new Font("Segoe UI", 8F), Color.Gray));
 
             // TextBox'lara Enter ile uygulama
             _txtTablaEn.KeyDown += TxtKeyDown_Uygula;
@@ -173,7 +173,7 @@ namespace EVYELI4TARAFADA
 
             _lblOfset = new Label
             {
-                Text = "Ofset: X=0  Y=0  |  Açı: 0°",
+                Text = "Ofset: X=0  Y=0  |  " + Dil.Al("angle_deg") + " 0°",
                 ForeColor = Color.FromArgb(13, 202, 240),
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 Location = new Point(15, 8),
@@ -183,7 +183,7 @@ namespace EVYELI4TARAFADA
 
             _lblTalimat = new Label
             {
-                Text = "Fare: sürükle | Scroll: döndür (±1°) | Ok: 1mm | M: hassas öteleme | R: hassas açı | Enter: onayla",
+                Text = Dil.Al("instructions"),
                 ForeColor = Color.FromArgb(150, 150, 150),
                 Font = new Font("Segoe UI", 8.5F),
                 Location = new Point(15, 35),
@@ -193,7 +193,7 @@ namespace EVYELI4TARAFADA
 
             Button btnOnayla = new Button
             {
-                Text = "✅ ONAYLA",
+                Text = Dil.Al("confirm_btn"),
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 Size = new Size(180, 45),
                 Location = new Point(altPanel.Width - 200, 8),
@@ -209,7 +209,7 @@ namespace EVYELI4TARAFADA
 
             Button btnIptal = new Button
             {
-                Text = "İPTAL",
+                Text = Dil.Al("cancel"),
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 Size = new Size(100, 45),
                 Location = new Point(altPanel.Width - 320, 8),
@@ -349,7 +349,7 @@ namespace EVYELI4TARAFADA
         {
             using (Form f = new Form())
             {
-                f.Text = "Hassas Öteleme (mm)"; f.Size = new Size(320, 200);
+                f.Text = Dil.Al("precise_offset"); f.Size = new Size(320, 200);
                 f.StartPosition = FormStartPosition.CenterParent;
                 f.BackColor = Color.FromArgb(33, 37, 41);
                 f.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -358,15 +358,15 @@ namespace EVYELI4TARAFADA
                 var fnt = new Font("Segoe UI", 10F);
                 var bfnt = new Font("Segoe UI", 10F, FontStyle.Bold);
 
-                f.Controls.Add(new Label { Text = "X Öteleme:", ForeColor = Color.White, Font = bfnt, Location = new Point(20, 20), AutoSize = true });
+                f.Controls.Add(new Label { Text = Dil.Al("x_translate"), ForeColor = Color.White, Font = bfnt, Location = new Point(20, 20), AutoSize = true });
                 TextBox txtX = MakeTextBox("0", 130, 18, 120, fnt); f.Controls.Add(txtX);
 
-                f.Controls.Add(new Label { Text = "Y Öteleme:", ForeColor = Color.White, Font = bfnt, Location = new Point(20, 58), AutoSize = true });
+                f.Controls.Add(new Label { Text = Dil.Al("y_translate"), ForeColor = Color.White, Font = bfnt, Location = new Point(20, 58), AutoSize = true });
                 TextBox txtY = MakeTextBox("0", 130, 56, 120, fnt); f.Controls.Add(txtY);
 
-                f.Controls.Add(new Label { Text = "+X=sağa  -X=sola  |  +Y=arkaya  -Y=öne", ForeColor = Color.Gray, Font = new Font("Segoe UI", 8F), Location = new Point(20, 90), AutoSize = true });
+                f.Controls.Add(new Label { Text = Dil.Al("offset_info"), ForeColor = Color.Gray, Font = new Font("Segoe UI", 8F), Location = new Point(20, 90), AutoSize = true });
 
-                Button btn = new Button { Text = "UYGULA", Font = bfnt, Size = new Size(230, 35), Location = new Point(20, 115), BackColor = Color.FromArgb(13, 110, 253), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+                Button btn = new Button { Text = Dil.Al("apply_btn"), Font = bfnt, Size = new Size(230, 35), Location = new Point(20, 115), BackColor = Color.FromArgb(13, 110, 253), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
                 btn.FlatAppearance.BorderSize = 0;
                 btn.Click += (s, e) =>
                 {
@@ -392,7 +392,7 @@ namespace EVYELI4TARAFADA
         {
             using (Form f = new Form())
             {
-                f.Text = "Hassas Döndürme (°)"; f.Size = new Size(320, 160);
+                f.Text = Dil.Al("precise_rotation"); f.Size = new Size(320, 160);
                 f.StartPosition = FormStartPosition.CenterParent;
                 f.BackColor = Color.FromArgb(33, 37, 41);
                 f.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -401,12 +401,12 @@ namespace EVYELI4TARAFADA
                 var fnt = new Font("Segoe UI", 10F);
                 var bfnt = new Font("Segoe UI", 10F, FontStyle.Bold);
 
-                f.Controls.Add(new Label { Text = "Açı (derece):", ForeColor = Color.White, Font = bfnt, Location = new Point(20, 20), AutoSize = true });
+                f.Controls.Add(new Label { Text = Dil.Al("angle_degrees"), ForeColor = Color.White, Font = bfnt, Location = new Point(20, 20), AutoSize = true });
                 TextBox txtA = MakeTextBox(_aci.ToString("F1"), 140, 18, 120, fnt, Color.FromArgb(255, 215, 0)); f.Controls.Add(txtA);
 
-                f.Controls.Add(new Label { Text = "- = saat yönü  |  + = saat tersi", ForeColor = Color.Gray, Font = new Font("Segoe UI", 8F), Location = new Point(20, 55), AutoSize = true });
+                f.Controls.Add(new Label { Text = Dil.Al("clock_info"), ForeColor = Color.Gray, Font = new Font("Segoe UI", 8F), Location = new Point(20, 55), AutoSize = true });
 
-                Button btn = new Button { Text = "UYGULA", Font = bfnt, Size = new Size(230, 35), Location = new Point(20, 80), BackColor = Color.FromArgb(255, 215, 0), ForeColor = Color.Black, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+                Button btn = new Button { Text = Dil.Al("apply_btn"), Font = bfnt, Size = new Size(230, 35), Location = new Point(20, 80), BackColor = Color.FromArgb(255, 215, 0), ForeColor = Color.Black, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
                 btn.FlatAppearance.BorderSize = 0;
                 btn.Click += (s, e) =>
                 {
@@ -462,11 +462,11 @@ namespace EVYELI4TARAFADA
             if (enIhtiyac > _tablaEn || boyIhtiyac > _tablaBoy)
             {
                 var sonuc = MessageBox.Show(
-                    $"⚠ Plaka tablaya sığmıyor!\n" +
-                    $"Gerekli alan: {enIhtiyac:F0} x {boyIhtiyac:F0} mm\n" +
-                    $"Tabla: {_tablaEn:F0} x {_tablaBoy:F0} mm\n\n" +
-                    $"Yine de devam etmek istiyor musunuz?",
-                    "Tabla Boyutu Uyarısı", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                    Dil.Al("slab_too_big") + $"\n" +
+                    $"{enIhtiyac:F0} x {boyIhtiyac:F0} mm\n" +
+                    $"{_tablaEn:F0} x {_tablaBoy:F0} mm\n\n" +
+                    Dil.Al("continue_anyway"),
+                    Dil.Al("table_size_warning"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (sonuc == DialogResult.No) return;
             }
 

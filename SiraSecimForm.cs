@@ -27,7 +27,7 @@ namespace EVYELI4TARAFADA
 
         private void InitializeUI()
         {
-            this.Text = "Kesim Sırası ve Seçimi";
+            this.Text = Dil.Al("cut_order_title");
             this.Size = new Size(500, 650);
             this.StartPosition = FormStartPosition.CenterParent;
             this.BackColor = Color.FromArgb(33, 37, 41);
@@ -38,7 +38,7 @@ namespace EVYELI4TARAFADA
             // --- Başlık ---
             Label lblBaslik = new Label
             {
-                Text = "Kesilecek Kenarları ve Sırasını Belirleyin",
+                Text = Dil.Al("select_edges"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 AutoSize = false,
@@ -61,15 +61,15 @@ namespace EVYELI4TARAFADA
             this.Controls.Add(flowPanel);
 
             // Satırları Ekle
-            satirlar.Add(new SiraSatiri("Sol Kenar", OlusturulanPlan.Sol_Kesilecek, OlusturulanPlan.Sol_Sira));
-            satirlar.Add(new SiraSatiri("Ön Kenar", OlusturulanPlan.On_Kesilecek, OlusturulanPlan.On_Sira));
-            satirlar.Add(new SiraSatiri("Sağ Kenar", OlusturulanPlan.Sag_Kesilecek, OlusturulanPlan.Sag_Sira));
-            satirlar.Add(new SiraSatiri("Arka Kenar", OlusturulanPlan.Arka_Kesilecek, OlusturulanPlan.Arka_Sira));
+            satirlar.Add(new SiraSatiri(Dil.Al("left_edge"), OlusturulanPlan.Sol_Kesilecek, OlusturulanPlan.Sol_Sira));
+            satirlar.Add(new SiraSatiri(Dil.Al("front_edge"), OlusturulanPlan.On_Kesilecek, OlusturulanPlan.On_Sira));
+            satirlar.Add(new SiraSatiri(Dil.Al("right_edge"), OlusturulanPlan.Sag_Kesilecek, OlusturulanPlan.Sag_Sira));
+            satirlar.Add(new SiraSatiri(Dil.Al("back_edge"), OlusturulanPlan.Arka_Kesilecek, OlusturulanPlan.Arka_Sira));
             
             // Eğer evye varsa evye satırını da ekle
             if (_tas.Evyeler != null && _tas.Evyeler.Count > 0)
             {
-                satirlar.Add(new SiraSatiri("Evye Kesimleri", OlusturulanPlan.Evye_Kesilecek, OlusturulanPlan.Evye_Sira));
+                satirlar.Add(new SiraSatiri(Dil.Al("sink_cuts"), OlusturulanPlan.Evye_Kesilecek, OlusturulanPlan.Evye_Sira));
             }
 
             foreach (var satir in satirlar)
@@ -80,7 +80,7 @@ namespace EVYELI4TARAFADA
             // --- Onay Butonu ---
             Button btnOnay = new Button
             {
-                Text = "ONAYLA VE KESİME BAŞLA",
+                Text = Dil.Al("confirm_start"),
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 Size = new Size(385, 60),
                 Location = new Point(25, 480),
@@ -147,7 +147,7 @@ namespace EVYELI4TARAFADA
             // Toggle Text Label
             lblSecim = new Label
             {
-                Text = GecerliMi ? $"{text} (AÇIK)" : $"{text} (KAPALI)",
+                Text = GecerliMi ? $"{text} {Dil.Al("open_status")}" : $"{text} {Dil.Al("closed_status")}",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Color.White,
                 Location = new Point(15, 20),
@@ -212,7 +212,7 @@ namespace EVYELI4TARAFADA
 
         private void GuncelleGorseller(string text)
         {
-            lblSecim.Text = GecerliMi ? $"{text} (AÇIK)" : $"{text} (KAPALI)";
+            lblSecim.Text = GecerliMi ? $"{text} {Dil.Al("open_status")}" : $"{text} {Dil.Al("closed_status")}";
             container.BackColor = GecerliMi ? Color.FromArgb(13, 110, 253) : Color.FromArgb(108, 117, 125);
             
             lblSira.Text = Sira.ToString();
