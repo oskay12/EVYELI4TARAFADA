@@ -52,8 +52,23 @@ namespace EVYELI4TARAFADA
             _sinTheta = Math.Sin(rad);
         }
 
+        // --- MOTOR MERKEZ KOMPANZASYONU ---
+        private double _motorOfsetX = 0;
+        private double _motorOfsetY = 0;
+
         /// <summary>
-        /// Koordinat dönüşüm zinciri: 1. Döndürme (merkez etrafında) → 2. Öteleme
+        /// Motor merkez kayıklığı için ek ofset ayarlar.
+        /// C ekseni döndüğünde motorun tam merkeze oturmamasından kaynaklanan farkı düzeltir.
+        /// Slab placement ofsetinden bağımsız çalışır.
+        /// </summary>
+        public void MotorMerkezOfsetiAyarla(double xOfset, double yOfset)
+        {
+            _motorOfsetX = xOfset;
+            _motorOfsetY = yOfset;
+        }
+
+        /// <summary>
+        /// Koordinat dönüşüm zinciri: 1. Döndürme (merkez etrafında) → 2. Öteleme → 3. Motor Merkez Kompanzasyonu
         /// </summary>
         private void DonusumUygula(ref double x, ref double y)
         {
@@ -66,9 +81,13 @@ namespace EVYELI4TARAFADA
                 y = _sinTheta * dx + _cosTheta * dy + _dondurmeMerkeziY;
             }
 
-            // 2. ÖTELEME
+            // 2. ÖTELEME (plaka yerleştirme)
             x += _globalOfsetX;
             y += _globalOfsetY;
+
+            // 3. MOTOR MERKEZ KOMPANZASYONU
+            x += _motorOfsetX;
+            y += _motorOfsetY;
         }
 
         // Programın başına standart güvenlik ve başlangıç kodlarını ekler

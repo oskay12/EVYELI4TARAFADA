@@ -38,6 +38,9 @@ namespace EVYELI4TARAFADA
         private TextBox txtOnZ, txtOnKacik, txtArkaZ, txtArkaKacik;
         private TextBox txtSagZ, txtSagKacik, txtSolZ, txtSolKacik;
 
+        // 5. Motor Merkez Kompanzasyonu
+        private TextBox txtMotorOfset180, txtMotorOfset90;
+
         // Hesaplayıcı Araçlar
         private TextBox txtIcOfset, txtTestKalinlik;
         private TextBox txtCalibCap, txtCalibZ_Dik, txtCalibZ_Yatik;
@@ -50,6 +53,7 @@ namespace EVYELI4TARAFADA
             if (_ayarlar.Freze == null) _ayarlar.Freze = new FrezeAyarlari();
             if (_ayarlar.Kalibrasyon == null) _ayarlar.Kalibrasyon = new Toleranslar();
             if (_ayarlar.Pnomatik == null) _ayarlar.Pnomatik = new PnomatikAyarlari();
+            if (_ayarlar.MotorMerkez == null) _ayarlar.MotorMerkez = new MotorMerkezOfseti();
 
             InitializeUI();
             VerileriYukle();
@@ -186,6 +190,10 @@ namespace EVYELI4TARAFADA
             txtSagKacik.Text = _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki.ToString();
             txtSolZ.Text = _ayarlar.Kalibrasyon.Sol_Z_Farki.ToString();
             txtSolKacik.Text = _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki.ToString();
+
+            // Motor Merkez Kompanzasyonu
+            if (txtMotorOfset180 != null) txtMotorOfset180.Text = _ayarlar.MotorMerkez.Ofset_180.ToString();
+            if (txtMotorOfset90 != null) txtMotorOfset90.Text = _ayarlar.MotorMerkez.Ofset_90.ToString();
         }
 
         private void btnKaydet_Click(object sender, EventArgs e)
@@ -254,6 +262,11 @@ namespace EVYELI4TARAFADA
             _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki = Oku(txtSagKacik);
             _ayarlar.Kalibrasyon.Sol_Z_Farki = Oku(txtSolZ);
             _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki = Oku(txtSolKacik);
+
+            // Motor Merkez Kompanzasyonu
+            if (_ayarlar.MotorMerkez == null) _ayarlar.MotorMerkez = new MotorMerkezOfseti();
+            _ayarlar.MotorMerkez.Ofset_180 = Oku(txtMotorOfset180);
+            _ayarlar.MotorMerkez.Ofset_90 = Oku(txtMotorOfset90);
 
             AyarYoneticisi.Kaydet(_ayarlar);
 
@@ -619,6 +632,77 @@ namespace EVYELI4TARAFADA
 
             tabTol.Controls.Add(panelTol);
             tabs.TabPages.Add(tabTol);
+
+            // --- TAB 6: MOTOR MERKEZ KOMPANZASYONU ---
+            TabPage tabMotor = CreateModernTab(Dil.Al("motor_center_tab"));
+            Panel panelMotor = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(20) };
+
+            yPos = 20;
+
+            // Açıklama Kartı
+            Panel cardMotorAciklama = CreateWarningCard(Dil.Al("motor_center_title"), yPos);
+            cardY = 40;
+
+            Label lblMotorDesc = new Label
+            {
+                Text = Dil.Al("motor_center_desc"),
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 50,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(73, 80, 87)
+            };
+            cardMotorAciklama.Controls.Add(lblMotorDesc);
+            cardY += 60;
+
+            // +180° Kompanzasyon
+            AddModernInput(cardMotorAciklama, Dil.Al("offset_180_label"), "mm", ref txtMotorOfset180, cardY); cardY += 40;
+
+            Label lblInfo180 = new Label
+            {
+                Text = Dil.Al("offset_180_info"),
+                Location = new Point(25, cardY),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Italic),
+                ForeColor = Color.FromArgb(0, 123, 255)
+            };
+            cardMotorAciklama.Controls.Add(lblInfo180);
+            cardY += 40;
+
+            // +90° Kompanzasyon
+            AddModernInput(cardMotorAciklama, Dil.Al("offset_90_label"), "mm", ref txtMotorOfset90, cardY); cardY += 40;
+
+            Label lblInfo90 = new Label
+            {
+                Text = Dil.Al("offset_90_info"),
+                Location = new Point(25, cardY),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Italic),
+                ForeColor = Color.FromArgb(0, 123, 255)
+            };
+            cardMotorAciklama.Controls.Add(lblInfo90);
+            cardY += 50;
+
+            // Uyarı
+            Label lblMotorWarning = new Label
+            {
+                Text = Dil.Al("motor_center_warning"),
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 45,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(220, 53, 69)
+            };
+            cardMotorAciklama.Controls.Add(lblMotorWarning);
+            cardY += 55;
+
+            cardMotorAciklama.Height = cardY + 20;
+            panelMotor.Controls.Add(cardMotorAciklama);
+
+            tabMotor.Controls.Add(panelMotor);
+            tabs.TabPages.Add(tabMotor);
 
             // Ana buton paneli
             Panel bottomPanel = new Panel

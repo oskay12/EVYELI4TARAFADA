@@ -20,6 +20,7 @@ namespace EVYELI4TARAFADA
         private void KafayiYatir(double cAcisi, double hedefAci)
         {
             _gcode.HizliGit(c: cAcisi);
+            MotorMerkezKompanzasyonuUygula(cAcisi); // Motor merkez kayıklığını C açısına göre uygula
             if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -hedefAci);
             else
             {
@@ -39,6 +40,45 @@ namespace EVYELI4TARAFADA
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
                 _gcode.HizliGit(c: cAcisi);
             }
+            MotorMerkezKompanzasyonuUygula(cAcisi); // Kaldırınca da C açısına göre güncelle
+        }
+
+        /// <summary>
+        /// C ekseni açısına göre motor merkez kayıklığı kompanzasyonunu uygular.
+        /// Motor tam merkeze oturmadığında, kafa döndükçe kesim çizgisi kayar.
+        /// C=0°: Referans (kompanzasyon yok)
+        /// C=180°: Y ekseninde öteleme (+değer=yukarı, -değer=aşağı)
+        /// C=90°: X ekseninde öteleme (+değer=sağa, -değer=sola)
+        /// C=-90°: X ekseninde ters öteleme (90°'nin tersi)
+        /// </summary>
+        private void MotorMerkezKompanzasyonuUygula(double cAcisi)
+        {
+            if (_ayarlar.MotorMerkez == null)
+            {
+                _gcode.MotorMerkezOfsetiAyarla(0, 0);
+                return;
+            }
+
+            double xOfset = 0, yOfset = 0;
+
+            // C=180°: Y ekseninde kompanzasyon
+            if (Math.Abs(cAcisi - 180) < 0.1 || Math.Abs(cAcisi + 180) < 0.1)
+            {
+                yOfset = _ayarlar.MotorMerkez.Ofset_180;
+            }
+            // C=+90°: X ekseninde kompanzasyon
+            else if (Math.Abs(cAcisi - 90) < 0.1)
+            {
+                xOfset = _ayarlar.MotorMerkez.Ofset_90;
+            }
+            // C=-90°: X ekseninde ters kompanzasyon
+            else if (Math.Abs(cAcisi + 90) < 0.1)
+            {
+                xOfset = -_ayarlar.MotorMerkez.Ofset_90;
+            }
+            // C=0° veya diğer: kompanzasyon yok
+            
+            _gcode.MotorMerkezOfsetiAyarla(xOfset, yOfset);
         }
 
         // --- ANA G-CODE ÜRETİMİ ---

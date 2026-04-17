@@ -1581,6 +1581,50 @@ namespace EVYELI4TARAFADA
                 ["tr"] = "Kusursuz Ofset Sonucu", ["en"] = "Perfect Offset Result",
                 ["sq"] = "Rezultati i Përsosur i Offsetit", ["mk"] = "Перфектен Резултат на Офсет"
             },
+
+            // ═══════════════════════════════════════
+            // 12. MOTOR MERKEZ KOMPANZASYONU
+            // ═══════════════════════════════════════
+            ["motor_center_tab"] = new Dictionary<string, string> {
+                ["tr"] = "Motor Merkez", ["en"] = "Motor Center",
+                ["sq"] = "Qendra e Motorit", ["mk"] = "Центар на Мотор"
+            },
+            ["motor_center_title"] = new Dictionary<string, string> {
+                ["tr"] = "Motor Merkez Kompanzasyonu", ["en"] = "Motor Center Compensation",
+                ["sq"] = "Kompensimi i Qendrës së Motorit", ["mk"] = "Компензација на Центарот на Моторот"
+            },
+            ["motor_center_desc"] = new Dictionary<string, string> {
+                ["tr"] = "Motor tam merkeze oturmadığında, kafa 180° veya 90° döndüğünde kesim çizgisi kayar.\nBu farkı kapatmak için aşağıdaki değerleri girin.",
+                ["en"] = "When the motor is not perfectly centered, the cut line shifts when the head rotates 180° or 90°.\nEnter the values below to compensate for this offset.",
+                ["sq"] = "Kur motori nuk është i përqendruar mirë, linja e prerjes zhvendoset kur koka rrotullohet 180° ose 90°.\nVendosni vlerat më poshtë për të kompensuar.",
+                ["mk"] = "Кога моторот не е совршено центриран, линијата на сечење се поместува при ротација од 180° или 90°.\nВнесете вредности подолу за компензација."
+            },
+            ["offset_180_label"] = new Dictionary<string, string> {
+                ["tr"] = "+180° Kompanzasyon", ["en"] = "+180° Compensation",
+                ["sq"] = "Kompensimi +180°", ["mk"] = "Компензација +180°"
+            },
+            ["offset_90_label"] = new Dictionary<string, string> {
+                ["tr"] = "+90° Kompanzasyon", ["en"] = "+90° Compensation",
+                ["sq"] = "Kompensimi +90°", ["mk"] = "Компензација +90°"
+            },
+            ["offset_180_info"] = new Dictionary<string, string> {
+                ["tr"] = "💡 +180°: (−) değer = aşağı öteleme  |  (+) değer = yukarı öteleme",
+                ["en"] = "💡 +180°: (−) value = shift down  |  (+) value = shift up",
+                ["sq"] = "💡 +180°: (−) vlerë = zhvendosje poshtë  |  (+) vlerë = zhvendosje lart",
+                ["mk"] = "💡 +180°: (−) вредност = поместување надолу  |  (+) вредност = поместување нагоре"
+            },
+            ["offset_90_info"] = new Dictionary<string, string> {
+                ["tr"] = "💡 +90°: (+) değer = sağa öteleme  |  (−) değer = sola öteleme",
+                ["en"] = "💡 +90°: (+) value = shift right  |  (−) value = shift left",
+                ["sq"] = "💡 +90°: (+) vlerë = zhvendosje djathtas  |  (−) vlerë = zhvendosje majtas",
+                ["mk"] = "💡 +90°: (+) вредност = поместување десно  |  (−) вредност = поместување лево"
+            },
+            ["motor_center_warning"] = new Dictionary<string, string> {
+                ["tr"] = "⚠ Bu değerler tüm kesim operasyonlarında otomatik uygulanır.\nÖnce test kesimi yaparak doğrulayın!",
+                ["en"] = "⚠ These values are automatically applied to all cutting operations.\nVerify with a test cut first!",
+                ["sq"] = "⚠ Këto vlera aplikohen automatikisht në të gjitha operacionet e prerjes.\nVerifikoni me një prerje testuese fillimisht!",
+                ["mk"] = "⚠ Овие вредности автоматски се применуваат на сите операции за сечење.\nПроверете со тест сечење прво!"
+            },
         };
     }
 }
