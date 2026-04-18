@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace EVYELI4TARAFADA
 {
@@ -16,14 +16,11 @@ namespace EVYELI4TARAFADA
         {
             OfsetSonucu sonuc = new OfsetSonucu();
 
-            // 1. TEMEL GEOMETRİ HESABI
+            // Her iki eksen (X ve Z) için MEVCUT testere yarıçapını kullan.
+            // Operatör her testere değişiminde Z sıfırlaması (40mm prosedürü) yapıyor.
+            // Sıfırlama yeni testerenin ucunu referans alarak koordinat sistemini yeniden kurar.
+            // Bu nedenle X ve Z için ayrı "kalibrasyon bıçağı" konsepti gereksizdir.
             double testereYaricap = ayar.TestereCapi / 2.0;
-
-            // KRİTİK DÜZELTME: 
-            // Eğer tezgah kontrolcüsü takım boyunu (TCP) otomatik telafi etmiyorsa 
-            // toplam kol = Pivot + Yarıçap olmalıdır. Aksi halde devasa kaçıklıklar (90-100mm) oluşur.
-            // Makinenizin C/A eksen konstrüksiyonuna göre sadece PivotMesafesi yeterli olabilir. 
-            // Şimdilik matematiğin ham hali:
             double toplamKolUzunlugu = ayar.PivotMesafesi + testereYaricap;
 
             if (toplamKolUzunlugu <= 0) return sonuc;
@@ -32,24 +29,15 @@ namespace EVYELI4TARAFADA
             double aciRadyan = aciDerece * (Math.PI / 180.0);
             double tanAci = Math.Tan(aciRadyan);
 
-            // 2. TEORİK UÇ KAYMASI (Pivot noktasından bıçak ucuna kadar olan kayma)
-            // 45° kesimde bıçak kenarı (P+R) mesafesinde - TEST EDİLDİ, DOĞRU ÇALIŞIYOR
+            // Teorik uç kaymaları (X ve Z için artık aynı L kullanılıyor)
             double tipXKaymasi = toplamKolUzunlugu * Math.Sin(aciRadyan);
             double tipZKaymasi = toplamKolUzunlugu * (1.0 - Math.Cos(aciRadyan));
 
-            // 3. DİNAMİK KALINLIK TELAFİSİ (Hardcoded Değil!)
-            // ayar.KalibrasyonKalinligi: Kullanıcının ayarlar ekranından girdiği referans değer (Örn: 12 veya 50)
+            // Taş kalınlığı X kompanzasyonu (KalibrasyonTasKalinligi korunuyor)
             double kalibrasyonRef = ayar.KalibrasyonTasKalinligi > 0 ? ayar.KalibrasyonTasKalinligi : 0;
-
-            // Mevcut taş ile kalibrasyon taşı arasındaki fark
-            // ΔT = T_mevcut - T_ref
             double kalinlikFarki = mevcutTasKalinligi - kalibrasyonRef;
-
-            // Yataydaki izdüşüm farkı: ΔX = ΔT * tan(θ)
             double telafiX = kalinlikFarki * tanAci;
 
-            // SONUÇ: Teorik kaymadan sadece kalınlık farkından gelen sapmayı çıkartıyoruz.
-            // Bu sayede mevcutTasKalinligi == KalibrasyonKalinligi ise telafi 0 olur, ayarların bozulmaz.
             sonuc.X_Kaymasi = tipXKaymasi - telafiX;
             sonuc.Z_Kaymasi = tipZKaymasi;
 

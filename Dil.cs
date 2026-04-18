@@ -1442,6 +1442,10 @@ namespace EVYELI4TARAFADA
                 ["tr"] = "Kalib. Taş Kalınlığı", ["en"] = "Calib. Stone Thickness",
                 ["sq"] = "Trashësia Kalib. e Gurit", ["mk"] = "Калибр. Дебелина на Камен"
             },
+            ["calib_saw_diameter"] = new Dictionary<string, string> {
+                ["tr"] = "Kalib. Testere Çapı", ["en"] = "Calib. Saw Diameter",
+                ["sq"] = "Diametri Kalib. i Sharrës", ["mk"] = "Калибр. Дијаметар на Пила"
+            },
             ["processing_speeds"] = new Dictionary<string, string> {
                 ["tr"] = "İşleme Hızları", ["en"] = "Processing Speeds",
                 ["sq"] = "Shpejtësitë e Procesimit", ["mk"] = "Брзини на Обработка"
