@@ -41,6 +41,9 @@ namespace EVYELI4TARAFADA
         // 5. Motor Merkez Kompanzasyonu
         private TextBox txtMotorOfset180, txtMotorOfset90;
 
+        // 6. Referans Noktası
+        private RadioButton rbRefSolUst, rbRefSolAlt;
+
         // Hesaplayıcı Araçlar
         private TextBox txtIcOfset, txtTestKalinlik;
         private TextBox txtCalibCap, txtCalibZ_Dik, txtCalibZ_Yatik;
@@ -194,6 +197,13 @@ namespace EVYELI4TARAFADA
             // Motor Merkez Kompanzasyonu
             if (txtMotorOfset180 != null) txtMotorOfset180.Text = _ayarlar.MotorMerkez.Ofset_180.ToString();
             if (txtMotorOfset90 != null) txtMotorOfset90.Text = _ayarlar.MotorMerkez.Ofset_90.ToString();
+
+            // Referans Noktası
+            if (rbRefSolUst != null && rbRefSolAlt != null)
+            {
+                rbRefSolUst.Checked = _ayarlar.ReferansNoktasi == ReferansNoktasi.SolUst;
+                rbRefSolAlt.Checked = _ayarlar.ReferansNoktasi == ReferansNoktasi.SolAlt;
+            }
         }
 
         private void btnKaydet_Click(object sender, EventArgs e)
@@ -267,6 +277,11 @@ namespace EVYELI4TARAFADA
             if (_ayarlar.MotorMerkez == null) _ayarlar.MotorMerkez = new MotorMerkezOfseti();
             _ayarlar.MotorMerkez.Ofset_180 = Oku(txtMotorOfset180);
             _ayarlar.MotorMerkez.Ofset_90 = Oku(txtMotorOfset90);
+
+            // Referans Noktası
+            _ayarlar.ReferansNoktasi = (rbRefSolAlt != null && rbRefSolAlt.Checked)
+                ? ReferansNoktasi.SolAlt
+                : ReferansNoktasi.SolUst;
 
             AyarYoneticisi.Kaydet(_ayarlar);
 
@@ -373,9 +388,66 @@ namespace EVYELI4TARAFADA
 
             int yPos = 20;
 
+            // Referans Noktası Kartı
+            Panel cardRef = CreateWarningCard(Dil.Al("ref_point_title"), yPos);
+            int cardY = 40;
+
+            Label lblRefDesc = new Label
+            {
+                Text = Dil.Al("ref_point_desc"),
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 55,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(73, 80, 87)
+            };
+            cardRef.Controls.Add(lblRefDesc);
+            cardY += 60;
+
+            rbRefSolUst = new RadioButton
+            {
+                Text = Dil.Al("ref_sol_ust"),
+                Location = new Point(25, cardY),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(40, 167, 69),
+                Checked = true
+            };
+            cardRef.Controls.Add(rbRefSolUst);
+            cardY += 30;
+
+            rbRefSolAlt = new RadioButton
+            {
+                Text = Dil.Al("ref_sol_alt"),
+                Location = new Point(25, cardY),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 123, 255)
+            };
+            cardRef.Controls.Add(rbRefSolAlt);
+            cardY += 35;
+
+            Label lblRefWarn = new Label
+            {
+                Text = Dil.Al("ref_warning"),
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 30,
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(220, 53, 69)
+            };
+            cardRef.Controls.Add(lblRefWarn);
+            cardY += 35;
+
+            cardRef.Height = cardY + 10;
+            mainPanel.Controls.Add(cardRef);
+            yPos += cardRef.Height + 20;
+
             // Kinematik Parametreler Kartı
             Panel cardKinematik = CreateCard(Dil.Al("kinematic_params"), yPos);
-            int cardY = 40;
+            cardY = 40;
             AddModernInput(cardKinematik, Dil.Al("pivot_distance"), "mm", ref txtPivot, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("tilt_angle"), "°", ref txtKesimAcisi, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("z_safety_45"), "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;

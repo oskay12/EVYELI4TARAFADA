@@ -484,11 +484,12 @@ namespace EVYELI4TARAFADA
         // ═══════════════════════════════════════
         private void MerkeziGuncelle()
         {
+            bool solAlt = AyarYoneticisi.Yukle()?.ReferansNoktasi == ReferansNoktasi.SolAlt;
             switch (_merkezTipi)
             {
                 case 0: // Plaka Merkezi
                     _merkezX = _tas.En / 2.0;
-                    _merkezY = -_tas.Boy / 2.0;
+                    _merkezY = solAlt ? (_tas.Boy / 2.0) : (-_tas.Boy / 2.0);
                     break;
                 case 1: // Sol-Arka Köşe (orijin)
                     _merkezX = 0;

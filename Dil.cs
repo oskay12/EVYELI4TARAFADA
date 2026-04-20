@@ -1629,6 +1629,34 @@ namespace EVYELI4TARAFADA
                 ["sq"] = "⚠ Këto vlera aplikohen automatikisht në të gjitha operacionet e prerjes.\nVerifikoni me një prerje testuese fillimisht!",
                 ["mk"] = "⚠ Овие вредности автоматски се применуваат на сите операции за сечење.\nПроверете со тест сечење прво!"
             },
+
+            // ═══════════════════════════════════════
+            // 13. REFERANS NOKTASI
+            // ═══════════════════════════════════════
+            ["ref_point_title"] = new Dictionary<string, string> {
+                ["tr"] = "Koordinat Referans Noktası", ["en"] = "Coordinate Reference Point",
+                ["sq"] = "Pika e Referencës së Koordinatave", ["mk"] = "Референтна Точка на Координати"
+            },
+            ["ref_point_desc"] = new Dictionary<string, string> {
+                ["tr"] = "Kesim koordinatlarının başlangıç noktasını belirler.\nSol-Üst: Mevcut sistem (arka-sol köşe referans)\nSol-Alt: Yeni sistem (ön-sol köşe referans, X+Y+)",
+                ["en"] = "Determines the origin point for cutting coordinates.\nTop-Left: Current system (back-left corner reference)\nBottom-Left: New system (front-left corner reference, X+Y+)",
+                ["sq"] = "Përcakton pikën e origjinës për koordinatat e prerjes.\nLart-Majtas: Sistemi aktual (referenca këndi i pasmë-majtas)\nPoshtë-Majtas: Sistemi i ri (referenca këndi i përparmë-majtas, X+Y+)",
+                ["mk"] = "Ја одредува почетната точка за координатите на сечење.\nГоре-Лево: Тековен систем (референца заден-лев агол)\nДолу-Лево: Нов систем (референца преден-лев агол, X+Y+)"
+            },
+            ["ref_sol_ust"] = new Dictionary<string, string> {
+                ["tr"] = "Sol-Üst (Arka-Sol) — Mevcut", ["en"] = "Top-Left (Back-Left) — Current",
+                ["sq"] = "Lart-Majtas (Mbrapa-Majtas) — Aktual", ["mk"] = "Горе-Лево (Назад-Лево) — Тековен"
+            },
+            ["ref_sol_alt"] = new Dictionary<string, string> {
+                ["tr"] = "Sol-Alt (Ön-Sol) — X+ Y+", ["en"] = "Bottom-Left (Front-Left) — X+ Y+",
+                ["sq"] = "Poshtë-Majtas (Përpara-Majtas) — X+ Y+", ["mk"] = "Долу-Лево (Напред-Лево) — X+ Y+"
+            },
+            ["ref_warning"] = new Dictionary<string, string> {
+                ["tr"] = "⚠ Referans noktası değiştirildiğinde makine sıfır noktası da fiziksel olarak değiştirilmelidir!",
+                ["en"] = "⚠ When reference point is changed, the machine zero point must also be physically changed!",
+                ["sq"] = "⚠ Kur ndryshon pika e referencës, pika zero e makinës duhet gjithashtu të ndryshojë fizikisht!",
+                ["mk"] = "⚠ Кога се менува референтната точка, нултата точка на машината мора физички да се промени!"
+            },
         };
     }
 }

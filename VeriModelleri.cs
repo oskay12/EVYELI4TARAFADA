@@ -58,6 +58,17 @@ namespace EVYELI4TARAFADA
         EvyeSagindan   // Evyenin sağ kenarından mesafe
     }
 
+    /// <summary>
+    /// Koordinat sistemi referans noktası.
+    /// SolUst: Mevcut sistem (Y- aşağı, referans arka-sol köşe)
+    /// SolAlt: Yeni sistem (Y+ yukarı, referans ön-sol köşe, 1. çeyrek)
+    /// </summary>
+    public enum ReferansNoktasi
+    {
+        SolUst,   // Mevcut: yArka=0, yOn=-Boy (4. çeyrek)
+        SolAlt    // Yeni:   yOn=0,   yArka=+Boy (1. çeyrek)
+    }
+
     public class TasBilgisi
     {
         public double En { get; set; }
@@ -138,6 +149,12 @@ namespace EVYELI4TARAFADA
 
         /// <summary>Seçili dil kodu: tr, en, sq, mk</summary>
         public string Dil { get; set; } = "tr";
+
+        /// <summary>
+        /// Koordinat sistemi referans noktası.
+        /// SolUst = mevcut davranış, SolAlt = yeni (X+Y+ 1. çeyrek)
+        /// </summary>
+        public ReferansNoktasi ReferansNoktasi { get; set; } = ReferansNoktasi.SolUst;
     }
 
     public class PnomatikAyarlari

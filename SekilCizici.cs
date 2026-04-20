@@ -29,18 +29,24 @@ namespace EVYELI4TARAFADA
         private double _olcek;
         private int _marjX, _marjY;
         private double _tablaEn, _tablaBoy;
+        private bool _solAlt = false;
 
         public void OlcekHesapla(int panelW, int panelH, double tablaEn, double tablaBoy)
         {
             _tablaEn = tablaEn;
             _tablaBoy = tablaBoy;
+            _solAlt = AyarYoneticisi.Yukle()?.ReferansNoktasi == ReferansNoktasi.SolAlt;
 
             double olcekX = (panelW - 80) / tablaEn;
             double olcekY = (panelH - 80) / tablaBoy;
             _olcek = Math.Min(olcekX, olcekY);
 
             _marjX = (int)((panelW - tablaEn * _olcek) / 2);
-            _marjY = (int)((panelH - tablaBoy * _olcek) / 2);
+            // SolAlt: Y=0 ekranın altında olmalı → marjY yukarı kaydırılır
+            if (_solAlt)
+                _marjY = (int)((panelH + tablaBoy * _olcek) / 2);
+            else
+                _marjY = (int)((panelH - tablaBoy * _olcek) / 2);
         }
 
         public double Olcek => _olcek;
@@ -55,7 +61,7 @@ namespace EVYELI4TARAFADA
         public void TablaCiz(Graphics g)
         {
             int x = ToScreenX(0);
-            int y = ToScreenY(0);
+            int y = _solAlt ? ToScreenY(_tablaBoy) : ToScreenY(0);
             int w = (int)(_tablaEn * _olcek);
             int h = (int)(_tablaBoy * _olcek);
 
@@ -73,10 +79,21 @@ namespace EVYELI4TARAFADA
                     int sx = ToScreenX(mx);
                     g.DrawLine(pen, sx, y, sx, y + h);
                 }
-                for (double my = -100; my > -_tablaBoy; my -= 100)
+                if (_solAlt)
                 {
-                    int sy = ToScreenY(my);
-                    g.DrawLine(pen, x, sy, x + w, sy);
+                    for (double my = 100; my < _tablaBoy; my += 100)
+                    {
+                        int sy = ToScreenY(my);
+                        g.DrawLine(pen, x, sy, x + w, sy);
+                    }
+                }
+                else
+                {
+                    for (double my = -100; my > -_tablaBoy; my -= 100)
+                    {
+                        int sy = ToScreenY(my);
+                        g.DrawLine(pen, x, sy, x + w, sy);
+                    }
                 }
             }
 
@@ -136,7 +153,7 @@ namespace EVYELI4TARAFADA
         private void PlakaCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
         {
             int x = ToScreenX(ofsetX);
-            int y = ToScreenY(ofsetY);
+            int y = _solAlt ? ToScreenY(ofsetY + tas.Boy) : ToScreenY(ofsetY);
             int w = (int)(tas.En * _olcek);
             int h = (int)(tas.Boy * _olcek);
 
@@ -163,6 +180,8 @@ namespace EVYELI4TARAFADA
         private void KenarlarCiz(Graphics g, TasBilgisi tas, KesimPlani plan, double ofsetX, double ofsetY)
         {
             float kalinlik = 3f;
+            double yArka = _solAlt ? (ofsetY + tas.Boy) : ofsetY;
+            double yOn = _solAlt ? ofsetY : (ofsetY - tas.Boy);
 
             if (plan.Sol_Kesilecek)
             {
@@ -170,7 +189,7 @@ namespace EVYELI4TARAFADA
                 using (var pen = new Pen(renk, kalinlik))
                 {
                     int x = ToScreenX(ofsetX);
-                    g.DrawLine(pen, x, ToScreenY(ofsetY), x, ToScreenY(ofsetY - tas.Boy));
+                    g.DrawLine(pen, x, ToScreenY(yArka), x, ToScreenY(yOn));
                 }
             }
 
@@ -179,7 +198,7 @@ namespace EVYELI4TARAFADA
                 Color renk = plan.Kenar2_45Derece ? Kesim45Renk : KesimDuzRenk;
                 using (var pen = new Pen(renk, kalinlik))
                 {
-                    int y = ToScreenY(ofsetY - tas.Boy);
+                    int y = ToScreenY(yOn);
                     g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
                 }
             }
@@ -190,7 +209,7 @@ namespace EVYELI4TARAFADA
                 using (var pen = new Pen(renk, kalinlik))
                 {
                     int x = ToScreenX(ofsetX + tas.En);
-                    g.DrawLine(pen, x, ToScreenY(ofsetY), x, ToScreenY(ofsetY - tas.Boy));
+                    g.DrawLine(pen, x, ToScreenY(yArka), x, ToScreenY(yOn));
                 }
             }
 
@@ -199,7 +218,7 @@ namespace EVYELI4TARAFADA
                 Color renk = plan.Kenar4_45Derece ? Kesim45Renk : KesimDuzRenk;
                 using (var pen = new Pen(renk, kalinlik))
                 {
-                    int y = ToScreenY(ofsetY);
+                    int y = ToScreenY(yArka);
                     g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
                 }
             }
@@ -212,7 +231,9 @@ namespace EVYELI4TARAFADA
             foreach (var evye in tas.Evyeler)
             {
                 double evyeX = ofsetX + evye.BaslangicX + tas.TesterePayi;
-                double evyeY = ofsetY - evye.BaslangicY - tas.TesterePayi;
+                double evyeY = _solAlt
+                    ? (ofsetY + evye.BaslangicY + tas.TesterePayi)
+                    : (ofsetY - evye.BaslangicY - tas.TesterePayi);
 
                 // Batarya Tapası → dairesel çizim
                 if (evye.Tip == EvyeTipi.BataryaTapasi)
@@ -364,8 +385,9 @@ namespace EVYELI4TARAFADA
                 double oY = tas.OfsetY;
 
                 // Plaka dolgusu (yarı-saydam)
+                // Plaka dolgusu (yarı-saydam)
                 int px = ToScreenX(oX);
-                int py = ToScreenY(oY);
+                int py = _solAlt ? ToScreenY(oY + tas.Boy) : ToScreenY(oY);
                 int pw = (int)(tas.En * _olcek);
                 int ph = (int)(tas.Boy * _olcek);
 
@@ -396,15 +418,17 @@ namespace EVYELI4TARAFADA
                     }
                     if (plan.Arka_Kesilecek)
                     {
-                        int yT = ToScreenY(oY + tp / 2);
-                        int yB = ToScreenY(oY - tp / 2);
+                        double arkaY = _solAlt ? (oY + tas.Boy) : oY;
+                        int yT = ToScreenY(arkaY + tp / 2);
+                        int yB = ToScreenY(arkaY - tp / 2);
                         g.DrawLine(testPen, px, yT, px + pw, yT);
                         g.DrawLine(testPen, px, yB, px + pw, yB);
                     }
                     if (plan.On_Kesilecek)
                     {
-                        int yT = ToScreenY(oY - tas.Boy + tp / 2);
-                        int yB = ToScreenY(oY - tas.Boy - tp / 2);
+                        double onY = _solAlt ? oY : (oY - tas.Boy);
+                        int yT = ToScreenY(onY + tp / 2);
+                        int yB = ToScreenY(onY - tp / 2);
                         g.DrawLine(testPen, px, yT, px + pw, yT);
                         g.DrawLine(testPen, px, yB, px + pw, yB);
                     }
@@ -416,7 +440,9 @@ namespace EVYELI4TARAFADA
                     foreach (var evye in tas.Evyeler)
                     {
                         double evyeX = oX + evye.BaslangicX + tp;
-                        double evyeY = oY - evye.BaslangicY - tp;
+                        double evyeY = _solAlt
+                            ? (oY + evye.BaslangicY + tp)
+                            : (oY - evye.BaslangicY - tp);
                         int ex = ToScreenX(evyeX);
                         int ey = ToScreenY(evyeY);
                         int ew = (int)(evye.En * _olcek);
