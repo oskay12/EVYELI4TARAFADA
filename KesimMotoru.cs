@@ -46,10 +46,10 @@ namespace EVYELI4TARAFADA
         /// <summary>
         /// C ekseni açısına göre motor merkez kayıklığı kompanzasyonunu uygular.
         /// Motor tam merkeze oturmadığında, kafa döndükçe kesim çizgisi kayar.
-        /// C=0°: Referans (kompanzasyon yok)
-        /// C=180°: Y ekseninde öteleme (+değer=yukarı, -değer=aşağı)
-        /// C=90°: X ekseninde öteleme (+değer=sağa, -değer=sola)
-        /// C=-90°: X ekseninde ters öteleme (90°'nin tersi)
+        /// C=0°  : Referans — kompanzasyon yok
+        /// C=-90°: Referans gibi davranır — kompanzasyon yok
+        /// C=+90°: X ekseninde öteleme (+değer=sağa, -değer=sola)
+        /// C=+180°: Y ekseninde öteleme (+değer=yukarı, -değer=aşağı)
         /// </summary>
         private void MotorMerkezKompanzasyonuUygula(double cAcisi)
         {
@@ -61,7 +61,7 @@ namespace EVYELI4TARAFADA
 
             double xOfset = 0, yOfset = 0;
 
-            // C=180°: Y ekseninde kompanzasyon
+            // C=+180°: Y ekseninde kompanzasyon
             if (Math.Abs(cAcisi - 180) < 0.1 || Math.Abs(cAcisi + 180) < 0.1)
             {
                 yOfset = _ayarlar.MotorMerkez.Ofset_180;
@@ -71,13 +71,8 @@ namespace EVYELI4TARAFADA
             {
                 xOfset = _ayarlar.MotorMerkez.Ofset_90;
             }
-            // C=-90°: X ekseninde ters kompanzasyon
-            else if (Math.Abs(cAcisi + 90) < 0.1)
-            {
-                xOfset = -_ayarlar.MotorMerkez.Ofset_90;
-            }
-            // C=0° veya diğer: kompanzasyon yok
-            
+            // C=0°, C=-90° veya diğer: kompanzasyon yok (referans)
+
             _gcode.MotorMerkezOfsetiAyarla(xOfset, yOfset);
         }
 
