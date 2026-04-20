@@ -47,6 +47,8 @@ namespace EVYELI4TARAFADA
         // Hesaplayıcı Araçlar
         private TextBox txtIcOfset, txtTestKalinlik;
         private TextBox txtCalibCap, txtCalibZ_Dik, txtCalibZ_Yatik;
+        private TextBox txtCalibX_Dik, txtCalibX_Yatik; // YENİ: X kalibrasyonu
+        private TextBox txtYatayOfset; // YENİ: Yatay motor ofseti (d_x)
 
         public AyarlarForm()
         {
@@ -76,7 +78,7 @@ namespace EVYELI4TARAFADA
             {
                 double OkuGuvenli(TextBox t)
                 {
-                    if (string.IsNullOrWhiteSpace(t.Text)) return 0;
+                    if (t == null || string.IsNullOrWhiteSpace(t.Text)) return 0;
                     return double.TryParse(t.Text, out double v) ? v : 0;
                 }
 
@@ -90,6 +92,7 @@ namespace EVYELI4TARAFADA
                 }
 
                 double pivot = OkuGuvenli(txtPivot);
+                double d_x = OkuGuvenli(txtYatayOfset); // YENİ: Yatay motor ofseti
                 double aci = OkuGuvenli(txtKesimAcisi);
                 if (aci <= 0) aci = 45.0;
 
@@ -101,10 +104,13 @@ namespace EVYELI4TARAFADA
                 double cap = (capInput > 0) ? capInput : ayarCapi;
 
                 double R = cap / 2.0;
-                double L = pivot + R;
+                double L_dikey = pivot + R;
 
                 double aciRadyan = aci * (Math.PI / 180.0);
-                double deltaZ = L * (1.0 - Math.Cos(aciRadyan));
+                double sinA = Math.Sin(aciRadyan);
+                double cosA = Math.Cos(aciRadyan);
+                // Tam kinematik: Z = d_x*sin(θ) + L*(1-cos(θ))
+                double deltaZ = d_x * sinA + L_dikey * (1.0 - cosA);
 
                 double sonucZ = zDikReferans + (deltaZ * yon);
 
@@ -138,6 +144,7 @@ namespace EVYELI4TARAFADA
         private void VerileriYukle()
         {
             txtPivot.Text = _ayarlar.PivotMesafesi.ToString();
+            if (txtYatayOfset != null) txtYatayOfset.Text = _ayarlar.YatayMotorOfseti.ToString();
             txtCitaBoslugu.Text = _ayarlar.TezgahCitaBoslugu.ToString();
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
             txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
@@ -214,6 +221,7 @@ namespace EVYELI4TARAFADA
             _ayarlar.TestereCapi = (capInput > 0) ? capInput : _ayarlar.TestereCapi;
 
             _ayarlar.PivotMesafesi = Oku(txtPivot);
+            _ayarlar.YatayMotorOfseti = (txtYatayOfset != null) ? Oku(txtYatayOfset) : 0;
             _ayarlar.DevirHizi = Oku(txtDevir);
             _ayarlar.KalibrasyonTasKalinligi = Oku(txtKalibTasKalinligi); // <--- YENİ: Veriyi Kaydet
             _ayarlar.IlerlemeHizi = Oku(txtIlerleme);
@@ -336,11 +344,53 @@ namespace EVYELI4TARAFADA
                 if (aci <= 0) aci = 45.0;
 
                 double yaricap = cap / 2.0;
-                double carpan = 1.0 - Math.Cos(aci * Math.PI / 180.0);
-                double pivot = (zFarki / carpan) - yaricap;
+                double aciRad = aci * Math.PI / 180.0;
+                double sinA = Math.Sin(aciRad);
+                double cosA = Math.Cos(aciRad);
+                double birEksiCos = 1.0 - cosA;
 
-                txtPivot.Text = pivot.ToString("F2");
-                MessageBox.Show(Dil.Al("calc_pivot", pivot), Dil.Al("success"));
+                // X kalibrasyonu da girildi mi kontrol et
+                double xDik = 0, xYatik = 0;
+                bool xKalibrasyonVar = false;
+                if (txtCalibX_Dik != null && txtCalibX_Yatik != null &&
+                    double.TryParse(txtCalibX_Dik.Text, out xDik) &&
+                    double.TryParse(txtCalibX_Yatik.Text, out xYatik))
+                {
+                    double xFarki = Math.Abs(xYatik - xDik);
+                    if (xFarki > 0) xKalibrasyonVar = true;
+                }
+
+                if (xKalibrasyonVar)
+                {
+                    // === YENİ: Tam kalibrasyon (Z + X → pivot + d_x) ===
+                    double xFarki = Math.Abs(xYatik - xDik);
+
+                    // d_x = [Z_shift × sin(θ)/(1-cos(θ)) - X_shift] / 2
+                    double d_x = (zFarki * sinA / birEksiCos - xFarki) / 2.0;
+
+                    // L_dikey = (Z_shift - d_x × sin(θ)) / (1-cos(θ))
+                    double L_dikey = (zFarki - d_x * sinA) / birEksiCos;
+                    double pivot = L_dikey - yaricap;
+
+                    txtPivot.Text = pivot.ToString("F2");
+                    if (txtYatayOfset != null) txtYatayOfset.Text = d_x.ToString("F2");
+
+                    MessageBox.Show(
+                        Dil.Al("calc_pivot_full", pivot, d_x),
+                        Dil.Al("success"));
+                }
+                else
+                {
+                    // === ESKİ: Sadece Z ile pivot hesabı (d_x = 0 varsayılır) ===
+                    double pivot = (zFarki / birEksiCos) - yaricap;
+
+                    txtPivot.Text = pivot.ToString("F2");
+                    if (txtYatayOfset != null) txtYatayOfset.Text = "0";
+
+                    MessageBox.Show(
+                        Dil.Al("calc_pivot", pivot) + "\n\n" + Dil.Al("x_calib_hint"),
+                        Dil.Al("success"));
+                }
             }
             catch (Exception ex) { MessageBox.Show(Dil.Al("error_prefix") + ex.Message); }
         }
@@ -449,6 +499,7 @@ namespace EVYELI4TARAFADA
             Panel cardKinematik = CreateCard(Dil.Al("kinematic_params"), yPos);
             cardY = 40;
             AddModernInput(cardKinematik, Dil.Al("pivot_distance"), "mm", ref txtPivot, cardY); cardY += 50;
+            AddModernInput(cardKinematik, Dil.Al("horizontal_motor_offset"), "mm", ref txtYatayOfset, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("tilt_angle"), "°", ref txtKesimAcisi, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("z_safety_45"), "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("z_safety_straight"), "mm", ref txtDuzGuvenlik, cardY); cardY += 50;
@@ -546,6 +597,21 @@ namespace EVYELI4TARAFADA
             AddModernInput(cardPivot, Dil.Al("saw_diameter"), "mm", ref txtCalibCap, cardY); cardY += 50;
             AddModernInput(cardPivot, Dil.Al("z_vertical"), "mm", ref txtCalibZ_Dik, cardY); cardY += 50;
             AddModernInput(cardPivot, Dil.Al("z_tilted"), "mm", ref txtCalibZ_Yatik, cardY); cardY += 50;
+            AddModernInput(cardPivot, Dil.Al("x_vertical"), "mm", ref txtCalibX_Dik, cardY); cardY += 50;
+            AddModernInput(cardPivot, Dil.Al("x_tilted"), "mm", ref txtCalibX_Yatik, cardY); cardY += 50;
+
+            Label lblXHint = new Label
+            {
+                Text = Dil.Al("x_calib_info"),
+                ForeColor = Color.FromArgb(0, 123, 255),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Italic),
+                AutoSize = false,
+                Width = 700,
+                Height = 35,
+                Location = new Point(25, cardY)
+            };
+            cardPivot.Controls.Add(lblXHint);
+            cardY += 40;
 
             Button btnCalib = CreateModernButton(Dil.Al("calc_pivot_btn"), 250, cardY, Color.FromArgb(220, 53, 69));
             btnCalib.Click += btnCalibHesapla_Click;

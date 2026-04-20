@@ -12,6 +12,8 @@ namespace EVYELI4TARAFADA
     public static class KinematikHesaplayici
     {
         // Makine 45 (veya başka açıya) yattığında oluşan fiziksel kaçıklığı hesaplar
+        // d_x (YatayMotorOfseti) dahil: Motor şaftı pivot ekseninden yatay uzaklıktaysa
+        // X ve Z kaymaları basit L*sin/L*(1-cos) yerine tam rotasyon formülleriyle hesaplanır.
         public static OfsetSonucu OfsetleriHesapla(MakineAyarlari ayar, double mevcutTasKalinligi)
         {
             OfsetSonucu sonuc = new OfsetSonucu();
@@ -19,19 +21,23 @@ namespace EVYELI4TARAFADA
             // Her iki eksen (X ve Z) için MEVCUT testere yarıçapını kullan.
             // Operatör her testere değişiminde Z sıfırlaması (40mm prosedürü) yapıyor.
             // Sıfırlama yeni testerenin ucunu referans alarak koordinat sistemini yeniden kurar.
-            // Bu nedenle X ve Z için ayrı "kalibrasyon bıçağı" konsepti gereksizdir.
             double testereYaricap = ayar.TestereCapi / 2.0;
-            double toplamKolUzunlugu = ayar.PivotMesafesi + testereYaricap;
+            double d_x = ayar.YatayMotorOfseti; // Yatay motor ofseti (pivot ekseninden yatay uzaklık)
+            double L_dikey = ayar.PivotMesafesi + testereYaricap; // Dikey kol uzunluğu (gerçek pivot + R)
 
-            if (toplamKolUzunlugu <= 0) return sonuc;
+            if (L_dikey <= 0) return sonuc;
 
             double aciDerece = ayar.KesimAcisi > 0 ? ayar.KesimAcisi : 45.0;
             double aciRadyan = aciDerece * (Math.PI / 180.0);
+            double sinA = Math.Sin(aciRadyan);
+            double cosA = Math.Cos(aciRadyan);
+            double birEksiCos = 1.0 - cosA;
             double tanAci = Math.Tan(aciRadyan);
 
-            // Teorik uç kaymaları (X ve Z için artık aynı L kullanılıyor)
-            double tipXKaymasi = toplamKolUzunlugu * Math.Sin(aciRadyan);
-            double tipZKaymasi = toplamKolUzunlugu * (1.0 - Math.Cos(aciRadyan));
+            // Tam kinematik formüller (yatay motor ofseti dahil)
+            // d_x=0 olduğunda eski formüllerle birebir aynı sonucu verir.
+            double tipXKaymasi = -d_x * birEksiCos + L_dikey * sinA;
+            double tipZKaymasi = d_x * sinA + L_dikey * birEksiCos;
 
             // Taş kalınlığı X kompanzasyonu (KalibrasyonTasKalinligi korunuyor)
             double kalibrasyonRef = ayar.KalibrasyonTasKalinligi > 0 ? ayar.KalibrasyonTasKalinligi : 0;

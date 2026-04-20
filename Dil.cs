@@ -650,6 +650,56 @@ namespace EVYELI4TARAFADA
                 ["tr"] = "Yatık Z giriniz.", ["en"] = "Enter Tilted Z.",
                 ["sq"] = "Vendosni Z të Pjerrët.", ["mk"] = "Внесете Наклонето Z."
             },
+            ["enter_z_dik_val"] = new Dictionary<string, string> {
+                ["tr"] = "Dik Z koordinatını giriniz.", ["en"] = "Enter Vertical Z coordinate.",
+                ["sq"] = "Vendosni koordinatën Z Vertikale.", ["mk"] = "Внесете Вертикална Z координата."
+            },
+            ["x_vertical"] = new Dictionary<string, string> {
+                ["tr"] = "Dik X Koordinatı", ["en"] = "Vertical X Coordinate",
+                ["sq"] = "Koordinata X Vertikale", ["mk"] = "Вертикална X Координата"
+            },
+            ["x_tilted"] = new Dictionary<string, string> {
+                ["tr"] = "Yatık X Koordinatı", ["en"] = "Tilted X Coordinate",
+                ["sq"] = "Koordinata X e Pjerrët", ["mk"] = "Наклонета X Координата"
+            },
+            ["horizontal_motor_offset"] = new Dictionary<string, string> {
+                ["tr"] = "Yatay Motor Ofseti (d_x)", ["en"] = "Horizontal Motor Offset (d_x)",
+                ["sq"] = "Offseti Horizontal i Motorit (d_x)", ["mk"] = "Хоризонтален Офсет на Мотор (d_x)"
+            },
+            ["calc_pivot_full"] = new Dictionary<string, string> {
+                ["tr"] = "✅ Tam Kalibrasyon Tamamlandı!\n\nPivot Mesafesi: {0:F2} mm\nYatay Motor Ofseti (d_x): {1:F2} mm\n\nBu değerler otomatik olarak kaydedildi.",
+                ["en"] = "✅ Full Calibration Complete!\n\nPivot Distance: {0:F2} mm\nHorizontal Motor Offset (d_x): {1:F2} mm\n\nValues saved automatically.",
+                ["sq"] = "✅ Kalibrim i Plotë u Kompletua!\n\nDistanca e Pivotit: {0:F2} mm\nOffseti Horizontal i Motorit (d_x): {1:F2} mm\n\nVlerat u ruajtën automatikisht.",
+                ["mk"] = "✅ Целосна Калибрација Завршена!\n\nРастојание на Пивот: {0:F2} мм\nХоризонтален Офсет на Мотор (d_x): {1:F2} мм\n\nВредностите се зачувани автоматски."
+            },
+            ["x_calib_hint"] = new Dictionary<string, string> {
+                ["tr"] = "💡 X ölçümleri girilmedi. Daha hassas sonuç için X Dik ve X Yatık değerlerini de giriniz.\nX girilmeden yatay motor ofseti (d_x) hesaplanamaz.",
+                ["en"] = "💡 X measurements not entered. For more accurate results, also enter X Vertical and X Tilted values.\nHorizontal motor offset (d_x) cannot be calculated without X.",
+                ["sq"] = "💡 Matjet X nuk u vendosën. Për rezultate më të sakta, vendosni edhe X Vertikale dhe X të Pjerrët.\nOffseti Horizontal (d_x) nuk llogaritet pa X.",
+                ["mk"] = "💡 X мерења не се внесени. За попрецизни резултати, внесете и X Вертикална и X Наклонета.\nХоризонталниот офсет (d_x) не може да се пресмета без X."
+            },
+            ["x_calib_info"] = new Dictionary<string, string> {
+                ["tr"] = "ℹ️ X ölçümleri isteğe bağlıdır. Girilirse Yatay Motor Ofseti (d_x) otomatik hesaplanır ve XY tolerans ihtiyacı ortadan kalkar.",
+                ["en"] = "ℹ️ X measurements are optional. If entered, Horizontal Motor Offset (d_x) will be calculated automatically, eliminating the need for XY tolerances.",
+                ["sq"] = "ℹ️ Matjet X janë opsionale. Nëse vendosen, Offseti Horizontal i Motorit (d_x) llogaritet automatikisht.",
+                ["mk"] = "ℹ️ X мерења се опционални. Ако се внесат, Хоризонталниот Офсет на Моторот (d_x) ќе се пресмета автоматски."
+            },
+            ["calc_pivot_btn"] = new Dictionary<string, string> {
+                ["tr"] = "PIVOT HESAPLA", ["en"] = "CALCULATE PIVOT",
+                ["sq"] = "LLOGARIT PIVOTIN", ["mk"] = "ПРЕСМЕТАЈ ПИВОТ"
+            },
+            ["kinematic_params"] = new Dictionary<string, string> {
+                ["tr"] = "Kinematik Parametreler", ["en"] = "Kinematic Parameters",
+                ["sq"] = "Parametrat Kinematikë", ["mk"] = "Кинематички Параметри"
+            },
+            ["calib_thickness"] = new Dictionary<string, string> {
+                ["tr"] = "Kalib. Taş Kalınlığı", ["en"] = "Calib. Stone Thickness",
+                ["sq"] = "Trashësia Kalib. e Gurit", ["mk"] = "Калибр. Дебелина на Камен"
+            },
+            ["critical_warning"] = new Dictionary<string, string> {
+                ["tr"] = "Kritik Uyarı", ["en"] = "Critical Warning",
+                ["sq"] = "Paralajmërim Kritik", ["mk"] = "Критично Предупредување"
+            },
 
             // ═══════════════════════════════════════
             // 5. EVYE YÖNETİCİ FORMU

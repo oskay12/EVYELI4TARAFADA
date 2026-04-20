@@ -118,6 +118,12 @@ namespace EVYELI4TARAFADA
         public double DalmaHizi { get; set; }
         public double DevirHizi { get; set; }
         public double PivotMesafesi { get; set; }
+        /// <summary>
+        /// Motor şaftı ile dönme ekseni (pivot) arasındaki yatay ofset (mm).
+        /// Pivot kalibrasyonunda Z ve X ölçümlerinden otomatik hesaplanır.
+        /// Bu değer 0 olmadığında X kinematik formülü düzeltilir.
+        /// </summary>
+        public double YatayMotorOfseti { get; set; } = 0;
 
         public double KesimAcisi { get; set; } = 45.0;
          
