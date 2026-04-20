@@ -45,6 +45,12 @@ namespace EVYELI4TARAFADA
         private ComboBox _cmbMerkez;
         private Label _lblOfset, _lblTalimat;
 
+        // Kenar Bölme Paneli
+        private int _seciliKenarIdx = 0; // 0=Sol, 1=Ön, 2=Sağ, 3=Arka
+        private TextBox _txtBolmeNoktasi;
+        private RadioButton _rbAciliOnce, _rbDuzOnce;
+        private bool _bolmeGuncelleniyor = false; // Re-entrancy guard
+
         public YerlestirmeForm(TasBilgisi tas, KesimPlani plan)
             : this(tas, plan, null)
         {
@@ -222,6 +228,139 @@ namespace EVYELI4TARAFADA
             btnIptal.FlatAppearance.BorderSize = 0;
             btnIptal.Click += (s, e) => { this.DialogResult = DialogResult.Cancel; this.Close(); };
             altPanel.Controls.Add(btnIptal);
+
+            // ═══════════════════════════════════════
+            // ORTA-SAĞ: Kenar Bölme Paneli
+            // ═══════════════════════════════════════
+            Panel splitPanel = new Panel
+            {
+                Dock = DockStyle.Right,
+                Width = 180,
+                BackColor = Color.FromArgb(30, 33, 38),
+                Padding = new Padding(8)
+            };
+            this.Controls.Add(splitPanel);
+
+            Label lblSplitTitle = new Label
+            {
+                Text = Dil.Al("edge_split_panel"),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(255, 215, 0),
+                Location = new Point(8, 8),
+                AutoSize = true
+            };
+            splitPanel.Controls.Add(lblSplitTitle);
+
+            // Kenar seçim butonları
+            string[] kenarAdlari = { "left_edge", "front_edge", "right_edge", "back_edge" };
+            Color[] kenarRenkleri = { Color.FromArgb(70, 130, 180), Color.FromArgb(100, 149, 237), Color.FromArgb(70, 130, 180), Color.FromArgb(100, 149, 237) };
+            Button[] kenarButonlari = new Button[4];
+            _seciliKenarIdx = 0;
+
+            for (int i = 0; i < 4; i++)
+            {
+                int idx = i;
+                kenarButonlari[i] = new Button
+                {
+                    Text = Dil.Al(kenarAdlari[i]),
+                    Size = new Size(75, 30),
+                    Location = new Point(8 + (i % 2) * 82, 35 + (i / 2) * 36),
+                    BackColor = kenarRenkleri[i],
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                    Cursor = Cursors.Hand,
+                    Tag = idx
+                };
+                kenarButonlari[i].FlatAppearance.BorderSize = 0;
+                kenarButonlari[i].Click += (s, e) =>
+                {
+                    _seciliKenarIdx = idx;
+                    KenarBolmePaneliGuncelle();
+                    foreach (var b in kenarButonlari) b.BackColor = Color.FromArgb(70, 80, 90);
+                    ((Button)s).BackColor = Color.FromArgb(255, 215, 0);
+                    ((Button)s).ForeColor = Color.Black;
+                };
+                splitPanel.Controls.Add(kenarButonlari[i]);
+            }
+            // İlk butonu aktif yap
+            kenarButonlari[0].BackColor = Color.FromArgb(255, 215, 0);
+            kenarButonlari[0].ForeColor = Color.Black;
+
+            // Bölme noktası girişi
+            Label lblSplitPt = new Label
+            {
+                Text = Dil.Al("split_point"),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.White,
+                Location = new Point(8, 115),
+                AutoSize = true
+            };
+            splitPanel.Controls.Add(lblSplitPt);
+
+            _txtBolmeNoktasi = new TextBox
+            {
+                Text = "0",
+                Location = new Point(8, 135),
+                Width = 160,
+                Font = new Font("Segoe UI", 10F),
+                BackColor = Color.FromArgb(52, 58, 64),
+                ForeColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            _txtBolmeNoktasi.TextChanged += (s, e) => BolmeNoktasiDegisti();
+            splitPanel.Controls.Add(_txtBolmeNoktasi);
+
+            // Yön radio butonları
+            _rbAciliOnce = new RadioButton
+            {
+                Text = Dil.Al("angled_first"),
+                ForeColor = Color.FromArgb(40, 167, 69),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Location = new Point(8, 168),
+                AutoSize = true,
+                Checked = true
+            };
+            _rbAciliOnce.CheckedChanged += (s, e) => { if (_rbAciliOnce.Checked) BolmeYonuDegisti(true); };
+            splitPanel.Controls.Add(_rbAciliOnce);
+
+            _rbDuzOnce = new RadioButton
+            {
+                Text = Dil.Al("straight_first"),
+                ForeColor = Color.FromArgb(220, 53, 69),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Location = new Point(8, 192),
+                AutoSize = true
+            };
+            _rbDuzOnce.CheckedChanged += (s, e) => { if (_rbDuzOnce.Checked) BolmeYonuDegisti(false); };
+            splitPanel.Controls.Add(_rbDuzOnce);
+
+            // Bilgi etiketi
+            Label lblSplitInfo = new Label
+            {
+                Text = Dil.Al("split_info"),
+                ForeColor = Color.Gray,
+                Font = new Font("Segoe UI", 7.5F),
+                Location = new Point(8, 222),
+                Size = new Size(160, 50)
+            };
+            splitPanel.Controls.Add(lblSplitInfo);
+
+            // Sıfırla butonu
+            Button btnSplitSifirla = new Button
+            {
+                Text = Dil.Al("no_split"),
+                Size = new Size(160, 28),
+                Location = new Point(8, 278),
+                BackColor = Color.FromArgb(108, 117, 125),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnSplitSifirla.FlatAppearance.BorderSize = 0;
+            btnSplitSifirla.Click += (s, e) => { _txtBolmeNoktasi.Text = "0"; BolmeNoktasiDegisti(); };
+            splitPanel.Controls.Add(btnSplitSifirla);
 
             // ═══════════════════════════════════════
             // ORTA: Çizim Paneli
@@ -477,6 +616,51 @@ namespace EVYELI4TARAFADA
             SonMerkezY = Math.Round(_merkezY, 3);
             this.DialogResult = DialogResult.OK;
             this.Close();
+        }
+
+        // ═══════════════════════════════════════
+        // KENAR BÖLME YARDIMCILARI
+        // ═══════════════════════════════════════
+        private void KenarBolmePaneliGuncelle()
+        {
+            if (_txtBolmeNoktasi == null || _rbAciliOnce == null || _rbDuzOnce == null) return;
+            _bolmeGuncelleniyor = true;
+            switch (_seciliKenarIdx)
+            {
+                case 0: _txtBolmeNoktasi.Text = _plan.Sol_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.Sol_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.Sol_IlkBolumAcili; break;
+                case 1: _txtBolmeNoktasi.Text = _plan.On_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.On_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.On_IlkBolumAcili; break;
+                case 2: _txtBolmeNoktasi.Text = _plan.Sag_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.Sag_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.Sag_IlkBolumAcili; break;
+                case 3: _txtBolmeNoktasi.Text = _plan.Arka_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.Arka_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.Arka_IlkBolumAcili; break;
+            }
+            _bolmeGuncelleniyor = false;
+        }
+
+        private void BolmeNoktasiDegisti()
+        {
+            if (_bolmeGuncelleniyor) return;
+            double val = ParseSafe(_txtBolmeNoktasi?.Text ?? "0");
+            if (val < 0) val = 0;
+            switch (_seciliKenarIdx)
+            {
+                case 0: _plan.Sol_BolmeNoktasi = val; break;
+                case 1: _plan.On_BolmeNoktasi = val; break;
+                case 2: _plan.Sag_BolmeNoktasi = val; break;
+                case 3: _plan.Arka_BolmeNoktasi = val; break;
+            }
+            _cizimPanel?.Invalidate();
+        }
+
+        private void BolmeYonuDegisti(bool ilkBolumAcili)
+        {
+            if (_bolmeGuncelleniyor) return;
+            switch (_seciliKenarIdx)
+            {
+                case 0: _plan.Sol_IlkBolumAcili = ilkBolumAcili; break;
+                case 1: _plan.On_IlkBolumAcili = ilkBolumAcili; break;
+                case 2: _plan.Sag_IlkBolumAcili = ilkBolumAcili; break;
+                case 3: _plan.Arka_IlkBolumAcili = ilkBolumAcili; break;
+            }
+            _cizimPanel?.Invalidate();
         }
 
         // ═══════════════════════════════════════

@@ -183,44 +183,110 @@ namespace EVYELI4TARAFADA
             double yArka = _solAlt ? (ofsetY + tas.Boy) : ofsetY;
             double yOn = _solAlt ? ofsetY : (ofsetY - tas.Boy);
 
+            // SOL KENAR (dikey: yArka → yOn)
             if (plan.Sol_Kesilecek)
             {
-                Color renk = plan.Kenar1_45Derece ? Kesim45Renk : KesimDuzRenk;
-                using (var pen = new Pen(renk, kalinlik))
+                int x = ToScreenX(ofsetX);
+                if (plan.Sol_BolmeNoktasi > 0 && plan.Sol_BolmeNoktasi < tas.Boy)
                 {
-                    int x = ToScreenX(ofsetX);
-                    g.DrawLine(pen, x, ToScreenY(yArka), x, ToScreenY(yOn));
+                    // Bölme var: kenarın başı=yArka, sonu=yOn, bölme noktası=yArka'dan BolmeNoktasi mm
+                    double bolmeY = yArka - plan.Sol_BolmeNoktasi;
+                    Color ilkRenk = plan.Sol_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
+                    Color ikinciRenk = plan.Sol_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
+                    using (var pen1 = new Pen(ilkRenk, kalinlik))
+                        g.DrawLine(pen1, x, ToScreenY(yArka), x, ToScreenY(bolmeY));
+                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                        g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yOn));
+                    BolmeIsaretiCiz(g, x, ToScreenY(bolmeY));
+                }
+                else
+                {
+                    Color renk = plan.Kenar1_45Derece ? Kesim45Renk : KesimDuzRenk;
+                    using (var pen = new Pen(renk, kalinlik))
+                        g.DrawLine(pen, x, ToScreenY(yArka), x, ToScreenY(yOn));
                 }
             }
 
+            // ÖN KENAR (yatay: xSol → xSag)
             if (plan.On_Kesilecek)
             {
-                Color renk = plan.Kenar2_45Derece ? Kesim45Renk : KesimDuzRenk;
-                using (var pen = new Pen(renk, kalinlik))
+                int y = ToScreenY(yOn);
+                if (plan.On_BolmeNoktasi > 0 && plan.On_BolmeNoktasi < tas.En)
                 {
-                    int y = ToScreenY(yOn);
-                    g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
+                    double bolmeX = ofsetX + plan.On_BolmeNoktasi;
+                    Color ilkRenk = plan.On_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
+                    Color ikinciRenk = plan.On_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
+                    using (var pen1 = new Pen(ilkRenk, kalinlik))
+                        g.DrawLine(pen1, ToScreenX(ofsetX), y, ToScreenX(bolmeX), y);
+                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                        g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX + tas.En), y);
+                    BolmeIsaretiCiz(g, ToScreenX(bolmeX), y);
+                }
+                else
+                {
+                    Color renk = plan.Kenar2_45Derece ? Kesim45Renk : KesimDuzRenk;
+                    using (var pen = new Pen(renk, kalinlik))
+                        g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
                 }
             }
 
+            // SAĞ KENAR (dikey: yOn → yArka)
             if (plan.Sag_Kesilecek)
             {
-                Color renk = plan.Kenar3_45Derece ? Kesim45Renk : KesimDuzRenk;
-                using (var pen = new Pen(renk, kalinlik))
+                int x = ToScreenX(ofsetX + tas.En);
+                if (plan.Sag_BolmeNoktasi > 0 && plan.Sag_BolmeNoktasi < tas.Boy)
                 {
-                    int x = ToScreenX(ofsetX + tas.En);
-                    g.DrawLine(pen, x, ToScreenY(yArka), x, ToScreenY(yOn));
+                    double bolmeY = yOn + plan.Sag_BolmeNoktasi;
+                    Color ilkRenk = plan.Sag_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
+                    Color ikinciRenk = plan.Sag_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
+                    using (var pen1 = new Pen(ilkRenk, kalinlik))
+                        g.DrawLine(pen1, x, ToScreenY(yOn), x, ToScreenY(bolmeY));
+                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                        g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yArka));
+                    BolmeIsaretiCiz(g, x, ToScreenY(bolmeY));
+                }
+                else
+                {
+                    Color renk = plan.Kenar3_45Derece ? Kesim45Renk : KesimDuzRenk;
+                    using (var pen = new Pen(renk, kalinlik))
+                        g.DrawLine(pen, x, ToScreenY(yArka), x, ToScreenY(yOn));
                 }
             }
 
+            // ARKA KENAR (yatay: xSag → xSol)
             if (plan.Arka_Kesilecek)
             {
-                Color renk = plan.Kenar4_45Derece ? Kesim45Renk : KesimDuzRenk;
-                using (var pen = new Pen(renk, kalinlik))
+                int y = ToScreenY(yArka);
+                if (plan.Arka_BolmeNoktasi > 0 && plan.Arka_BolmeNoktasi < tas.En)
                 {
-                    int y = ToScreenY(yArka);
-                    g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
+                    double bolmeX = ofsetX + tas.En - plan.Arka_BolmeNoktasi;
+                    Color ilkRenk = plan.Arka_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
+                    Color ikinciRenk = plan.Arka_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
+                    using (var pen1 = new Pen(ilkRenk, kalinlik))
+                        g.DrawLine(pen1, ToScreenX(ofsetX + tas.En), y, ToScreenX(bolmeX), y);
+                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                        g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX), y);
+                    BolmeIsaretiCiz(g, ToScreenX(bolmeX), y);
                 }
+                else
+                {
+                    Color renk = plan.Kenar4_45Derece ? Kesim45Renk : KesimDuzRenk;
+                    using (var pen = new Pen(renk, kalinlik))
+                        g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
+                }
+            }
+        }
+
+        /// <summary>Bölme noktasını sarı elmas (◆) işaretiyle gösterir.</summary>
+        private void BolmeIsaretiCiz(Graphics g, int cx, int cy)
+        {
+            int s = 6;
+            Point[] diamond = { new Point(cx, cy - s), new Point(cx + s, cy), new Point(cx, cy + s), new Point(cx - s, cy) };
+            using (var fill = new SolidBrush(Color.FromArgb(255, 215, 0)))
+            using (var border = new Pen(Color.FromArgb(200, 170, 0), 1.5f))
+            {
+                g.FillPolygon(fill, diamond);
+                g.DrawPolygon(border, diamond);
             }
         }
 

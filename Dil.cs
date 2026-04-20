@@ -702,6 +702,54 @@ namespace EVYELI4TARAFADA
             },
 
             // ═══════════════════════════════════════
+            // 4B. KENAR BÖLME (Split Edge)
+            // ═══════════════════════════════════════
+            ["edge_split_panel"] = new Dictionary<string, string> {
+                ["tr"] = "✂️ Kenar Bölme", ["en"] = "✂️ Edge Split",
+                ["sq"] = "✂️ Ndarja e Skajit", ["mk"] = "✂️ Делење на Раб"
+            },
+            ["split_point"] = new Dictionary<string, string> {
+                ["tr"] = "Bölme Noktası (mm)", ["en"] = "Split Point (mm)",
+                ["sq"] = "Pika e Ndarjes (mm)", ["mk"] = "Точка на Делење (мм)"
+            },
+            ["angled_first"] = new Dictionary<string, string> {
+                ["tr"] = "Açılı → Düz", ["en"] = "Angled → Straight",
+                ["sq"] = "Këndi → Drejtë", ["mk"] = "Аголно → Право"
+            },
+            ["straight_first"] = new Dictionary<string, string> {
+                ["tr"] = "Düz → Açılı", ["en"] = "Straight → Angled",
+                ["sq"] = "Drejtë → Këndi", ["mk"] = "Право → Аголно"
+            },
+            ["no_split"] = new Dictionary<string, string> {
+                ["tr"] = "Bölme Yok", ["en"] = "No Split",
+                ["sq"] = "Pa Ndarje", ["mk"] = "Без Делење"
+            },
+            ["left_edge"] = new Dictionary<string, string> {
+                ["tr"] = "SOL", ["en"] = "LEFT", ["sq"] = "MAJTAS", ["mk"] = "ЛЕВО"
+            },
+            ["front_edge"] = new Dictionary<string, string> {
+                ["tr"] = "ÖN", ["en"] = "FRONT", ["sq"] = "PARA", ["mk"] = "НАПРЕД"
+            },
+            ["right_edge"] = new Dictionary<string, string> {
+                ["tr"] = "SAĞ", ["en"] = "RIGHT", ["sq"] = "DJATHTAS", ["mk"] = "ДЕСНО"
+            },
+            ["back_edge"] = new Dictionary<string, string> {
+                ["tr"] = "ARKA", ["en"] = "BACK", ["sq"] = "MBRAPA", ["mk"] = "НАЗАД"
+            },
+            ["split_info"] = new Dictionary<string, string> {
+                ["tr"] = "0 = bölme yok. Kenarın başından itibaren mm giriniz.",
+                ["en"] = "0 = no split. Enter mm from edge start.",
+                ["sq"] = "0 = pa ndarje. Vendosni mm nga fillimi i skajit.",
+                ["mk"] = "0 = без делење. Внесете мм од почетокот на работ."
+            },
+            ["split_applied"] = new Dictionary<string, string> {
+                ["tr"] = "{0} kenarı: {1}mm'de bölündü ({2})",
+                ["en"] = "{0} edge: Split at {1}mm ({2})",
+                ["sq"] = "Skaji {0}: Ndarje në {1}mm ({2})",
+                ["mk"] = "Раб {0}: Делење на {1}мм ({2})"
+            },
+
+            // ═══════════════════════════════════════
             // 5. EVYE YÖNETİCİ FORMU
             // ═══════════════════════════════════════
             ["sink_management"] = new Dictionary<string, string> {

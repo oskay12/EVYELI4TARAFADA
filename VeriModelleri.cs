@@ -244,6 +244,25 @@ namespace EVYELI4TARAFADA
 
         public bool Evye_Kesilecek { get; set; } = true;
         public int Evye_Sira { get; set; } = 5;
+
+        // ═══════════════════════════════════════
+        // KENAR BÖLME: Bir kenarın bir kısmını düz, diğerini açılı kes
+        // BolmeNoktasi = 0: Bölme yok (tamamı tek tip, mevcut davranış)
+        // BolmeNoktasi > 0: Kenarın başından itibaren mm cinsinden bölme noktası
+        // IlkBolumAcili = true: 0→BölmeNoktası açılı, sonrası düz
+        // IlkBolumAcili = false: 0→BölmeNoktası düz, sonrası açılı
+        // ═══════════════════════════════════════
+        public double Sol_BolmeNoktasi { get; set; } = 0;
+        public bool Sol_IlkBolumAcili { get; set; } = true;
+
+        public double On_BolmeNoktasi { get; set; } = 0;
+        public bool On_IlkBolumAcili { get; set; } = true;
+
+        public double Sag_BolmeNoktasi { get; set; } = 0;
+        public bool Sag_IlkBolumAcili { get; set; } = true;
+
+        public double Arka_BolmeNoktasi { get; set; } = 0;
+        public bool Arka_IlkBolumAcili { get; set; } = true;
     }
 
     /// <summary>
