@@ -182,7 +182,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                         double xHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef + (zFarkiKisa * tanAci);
@@ -214,7 +214,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSol - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -257,7 +257,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSol - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -281,7 +281,7 @@ namespace EVYELI4TARAFADA
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double xHedef = xSol - xyOfset - (tas.TesterePayi/2); 
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef - (zFarkiKisa * tanAci);
                         _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
@@ -323,7 +323,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         double yHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef + (zFarkiKisa * tanAci);
@@ -353,7 +353,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -394,7 +394,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -417,7 +417,7 @@ namespace EVYELI4TARAFADA
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef - (zFarkiKisa * tanAci);
                         KafayiYatirVeKonumlan(0, kesimAcisi, xSol - GIRIS_PAYI, yBaslangic);
@@ -458,7 +458,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         double xHedef = kesimNoktasi - xyOfset - (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef - (zFarkiKisa * tanAci);
@@ -489,7 +489,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -530,7 +530,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -553,7 +553,7 @@ namespace EVYELI4TARAFADA
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
 
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef + (zFarkiKisa * tanAci);
                         KafayiYatirVeKonumlan(90, kesimAcisi, xBaslangic, yOn - GIRIS_PAYI);
@@ -594,7 +594,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         double yHedef = kesimNoktasi - xyOfset ;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef - (zFarkiKisa * tanAci);
@@ -625,7 +625,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yArka + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -666,7 +666,7 @@ namespace EVYELI4TARAFADA
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                             double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yArka + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -689,7 +689,7 @@ namespace EVYELI4TARAFADA
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double yHedef = yArka + xyOfset + (tas.TesterePayi/2); 
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef + (zFarkiKisa * tanAci);
                         KafayiYatirVeKonumlan(180, kesimAcisi, xSag + GIRIS_PAYI, yBaslangic);
@@ -860,7 +860,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                         double xHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef + (zFarkiKisa * tanAci);
@@ -880,7 +880,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double xHedef = xSol - xyOfset - (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef - (zFarkiKisa * tanAci);
@@ -919,7 +919,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         double yHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef + (zFarkiKisa * tanAci);
@@ -939,7 +939,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef - (zFarkiKisa * tanAci);
@@ -977,7 +977,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         double xHedef = kesimNoktasi - xyOfset - (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef - (zFarkiKisa * tanAci);
@@ -997,7 +997,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef + (zFarkiKisa * tanAci);
@@ -1035,7 +1035,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         double yHedef = kesimNoktasi - xyOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef - (zFarkiKisa * tanAci);
@@ -1055,7 +1055,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? _ayarlar.ManuelYatikZ : teorikZ;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double yHedef = yArka + xyOfset + (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef + (zFarkiKisa * tanAci);
