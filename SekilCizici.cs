@@ -553,5 +553,73 @@ namespace EVYELI4TARAFADA
                 g.DrawString(text, font, Brushes.White, x + 18, y);
             }
         }
+
+        /// <summary>
+        /// Tabla alanı üzerine kareli (checkered) desen çizer.
+        /// Fotoğraf çekilmediğinde varsayılan görünüm olarak kullanılır.
+        /// </summary>
+        public void KareliDesenCiz(Graphics g)
+        {
+            int x = ToScreenX(0);
+            int y = _solAlt ? ToScreenY(_tablaBoy) : ToScreenY(0);
+            int w = (int)(_tablaEn * _olcek);
+            int h = (int)(_tablaBoy * _olcek);
+
+            if (w <= 0 || h <= 0) return;
+
+            int karePixel = 20; // Kare boyutu piksel olarak
+            Color renk1 = Color.FromArgb(40, 200, 200, 200); // Açık gri, yarı-saydam
+            Color renk2 = Color.FromArgb(40, 100, 100, 100); // Koyu gri, yarı-saydam
+
+            // Clip bölgesi ayarla (tabla dışına taşmasın)
+            var oncekiClip = g.Clip;
+            g.SetClip(new Rectangle(x, y, w, h));
+
+            using (var brush1 = new SolidBrush(renk1))
+            using (var brush2 = new SolidBrush(renk2))
+            {
+                for (int row = 0; row * karePixel < h; row++)
+                {
+                    for (int col = 0; col * karePixel < w; col++)
+                    {
+                        var brush = ((row + col) % 2 == 0) ? brush1 : brush2;
+                        g.FillRectangle(brush,
+                            x + col * karePixel,
+                            y + row * karePixel,
+                            karePixel, karePixel);
+                    }
+                }
+            }
+
+            g.Clip = oncekiClip;
+        }
+
+        /// <summary>
+        /// Çekilen fotoğrafı tabla alanı üzerine yarı-saydam olarak çizer.
+        /// Taş/plaka şeffaf olarak üstte kalır, yerleştirme yapılabilir.
+        /// </summary>
+        public void FotoCiz(Graphics g, Image foto)
+        {
+            if (foto == null) return;
+
+            int x = ToScreenX(0);
+            int y = _solAlt ? ToScreenY(_tablaBoy) : ToScreenY(0);
+            int w = (int)(_tablaEn * _olcek);
+            int h = (int)(_tablaBoy * _olcek);
+
+            if (w <= 0 || h <= 0) return;
+
+            // Yarı-saydam çizim için ColorMatrix
+            var cm = new System.Drawing.Imaging.ColorMatrix();
+            cm.Matrix33 = 0.6f; // %60 opaklık
+            using (var ia = new System.Drawing.Imaging.ImageAttributes())
+            {
+                ia.SetColorMatrix(cm);
+                g.DrawImage(foto,
+                    new Rectangle(x, y, w, h),
+                    0, 0, foto.Width, foto.Height,
+                    GraphicsUnit.Pixel, ia);
+            }
+        }
     }
 }

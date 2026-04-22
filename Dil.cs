@@ -1174,6 +1174,62 @@ namespace EVYELI4TARAFADA
             },
 
             // ═══════════════════════════════════════
+            // 7B. KAMERA ÖZELLİĞİ
+            // ═══════════════════════════════════════
+            ["camera_btn"] = new Dictionary<string, string> {
+                ["tr"] = "📷 Kamera", ["en"] = "📷 Camera",
+                ["sq"] = "📷 Kamera", ["mk"] = "📷 Камера"
+            },
+            ["camera_on"] = new Dictionary<string, string> {
+                ["tr"] = "📷 Kamera AÇIK", ["en"] = "📷 Camera ON",
+                ["sq"] = "📷 Kamera AKTIVE", ["mk"] = "📷 Камера ВКЛУЧЕНА"
+            },
+            ["camera_off"] = new Dictionary<string, string> {
+                ["tr"] = "📷 Kamera KAPALI", ["en"] = "📷 Camera OFF",
+                ["sq"] = "📷 Kamera JOAKTIVE", ["mk"] = "📷 Камера ИСКЛУЧЕНА"
+            },
+            ["camera_capture"] = new Dictionary<string, string> {
+                ["tr"] = "📸 Çek", ["en"] = "📸 Capture",
+                ["sq"] = "📸 Kap", ["mk"] = "📸 Сними"
+            },
+            ["camera_clear"] = new Dictionary<string, string> {
+                ["tr"] = "🗑 Sil", ["en"] = "🗑 Clear",
+                ["sq"] = "🗑 Pastro", ["mk"] = "🗑 Избриши"
+            },
+            ["camera_not_found"] = new Dictionary<string, string> {
+                ["tr"] = "Kamera bulunamadı! Bilgisayara bir kamera bağlayın.",
+                ["en"] = "Camera not found! Connect a camera to the computer.",
+                ["sq"] = "Kamera nuk u gjet! Lidhni një kamerë me kompjuterin.",
+                ["mk"] = "Камерата не е пронајдена! Поврзете камера со компјутерот."
+            },
+            ["camera_shortcut_hint"] = new Dictionary<string, string> {
+                ["tr"] = "Ctrl+Shift+K", ["en"] = "Ctrl+Shift+K",
+                ["sq"] = "Ctrl+Shift+K", ["mk"] = "Ctrl+Shift+K"
+            },
+            ["camera_settings"] = new Dictionary<string, string> {
+                ["tr"] = "📷 Kamera Ayarları", ["en"] = "📷 Camera Settings",
+                ["sq"] = "📷 Cilësimet e Kamerës", ["mk"] = "📷 Поставки за Камера"
+            },
+            ["camera_select_desc"] = new Dictionary<string, string> {
+                ["tr"] = "Yerleştirme ekranında fotoğraf çekmek için kullanılacak kamerayı seçin.",
+                ["en"] = "Select the camera to use for taking photos on the placement screen.",
+                ["sq"] = "Zgjidhni kamerën për të bërë foto në ekranin e vendosjes.",
+                ["mk"] = "Изберете камера за фотографирање на екранот за поставување."
+            },
+            ["camera_device"] = new Dictionary<string, string> {
+                ["tr"] = "Kamera Cihazı:", ["en"] = "Camera Device:",
+                ["sq"] = "Pajisja e Kamerës:", ["mk"] = "Уред за Камера:"
+            },
+            ["camera_refresh"] = new Dictionary<string, string> {
+                ["tr"] = "🔄 Yenile", ["en"] = "🔄 Refresh",
+                ["sq"] = "🔄 Rifresko", ["mk"] = "🔄 Освежи"
+            },
+            ["tabla_dimensions"] = new Dictionary<string, string> {
+                ["tr"] = "Tabla Boyutları", ["en"] = "Table Dimensions",
+                ["sq"] = "Dimensionet e Tavolinës", ["mk"] = "Димензии на Маса"
+            },
+
+            // ═══════════════════════════════════════
             // 8. SIRA SEÇİM FORMU
             // ═══════════════════════════════════════
             ["cut_order_title"] = new Dictionary<string, string> {

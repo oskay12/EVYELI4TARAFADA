@@ -161,6 +161,18 @@ namespace EVYELI4TARAFADA
         /// SolUst = mevcut davranış, SolAlt = yeni (X+Y+ 1. çeyrek)
         /// </summary>
         public ReferansNoktasi ReferansNoktasi { get; set; } = ReferansNoktasi.SolUst;
+
+        /// <summary>Ayarlardan seçilen kamera cihazının moniker string'i</summary>
+        public string SecilenKameraAdi { get; set; } = "";
+
+        /// <summary>Kamera modülü aktif mi? Ctrl+Shift+K ile toggle edilir.</summary>
+        public bool KameraModuAktif { get; set; } = false;
+
+        /// <summary>Tabla genişliği (mm)</summary>
+        public double TablaEn { get; set; } = 3200;
+
+        /// <summary>Tabla uzunluğu (mm)</summary>
+        public double TablaBoy { get; set; } = 2100;
     }
 
     public class PnomatikAyarlari

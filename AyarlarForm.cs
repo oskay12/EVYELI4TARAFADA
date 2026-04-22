@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using AForge.Video.DirectShow;
 
 namespace EVYELI4TARAFADA
 {
@@ -43,6 +44,13 @@ namespace EVYELI4TARAFADA
 
         // 6. Referans Noktası
         private RadioButton rbRefSolUst, rbRefSolAlt;
+
+        // 7. Kamera
+        private ComboBox cmbKamera;
+        private Panel cardKameraPanel; // Görünürlük kontrolü için
+
+        // 8. Tabla
+        private TextBox txtTablaEn, txtTablaBoy;
 
         // Hesaplayıcı Araçlar
         private TextBox txtIcOfset, txtTestKalinlik;
@@ -164,6 +172,10 @@ namespace EVYELI4TARAFADA
             txtIcOfset.Text = _ayarlar.EvyeIcOfset.ToString();
             txtDaireHizAzaltma.Text = _ayarlar.DaireKesimHizAzaltmaOrani.ToString();
 
+            // Tabla
+            if (txtTablaEn != null) txtTablaEn.Text = _ayarlar.TablaEn.ToString();
+            if (txtTablaBoy != null) txtTablaBoy.Text = _ayarlar.TablaBoy.ToString();
+
             txtCalibCap.Text = _ayarlar.TestereCapi.ToString();
 
             chkMotorlu.Checked = _ayarlar.MotorluAciEkseni;
@@ -211,6 +223,13 @@ namespace EVYELI4TARAFADA
                 rbRefSolUst.Checked = _ayarlar.ReferansNoktasi == ReferansNoktasi.SolUst;
                 rbRefSolAlt.Checked = _ayarlar.ReferansNoktasi == ReferansNoktasi.SolAlt;
             }
+
+            // Kamera
+            KameralarYukle();
+
+            // Kamera kartı görünürlüğü
+            if (cardKameraPanel != null)
+                cardKameraPanel.Visible = _ayarlar.KameraModuAktif;
         }
 
         private void btnKaydet_Click(object sender, EventArgs e)
@@ -233,6 +252,10 @@ namespace EVYELI4TARAFADA
             _ayarlar.DalmaMiktari = Oku(txtTahtayaDaldir);
             _ayarlar.YatayKesimYaklasmaMesafesi = Oku(txtYatayKesimYaklasmaMesafesi);
             _ayarlar.DaireKesimHizAzaltmaOrani = Oku(txtDaireHizAzaltma);
+
+            // Tabla
+            if (txtTablaEn != null) _ayarlar.TablaEn = Oku(txtTablaEn);
+            if (txtTablaBoy != null) _ayarlar.TablaBoy = Oku(txtTablaBoy);
 
             // Yeni Veriler
             _ayarlar.ManuelYatikZ = Oku(txtManuelYatikZ);
@@ -290,6 +313,12 @@ namespace EVYELI4TARAFADA
             _ayarlar.ReferansNoktasi = (rbRefSolAlt != null && rbRefSolAlt.Checked)
                 ? ReferansNoktasi.SolAlt
                 : ReferansNoktasi.SolUst;
+
+            // Kamera
+            if (cmbKamera != null && cmbKamera.SelectedItem is KameraBilgisi secili)
+                _ayarlar.SecilenKameraAdi = secili.MonikerString;
+            else
+                _ayarlar.SecilenKameraAdi = "";
 
             AyarYoneticisi.Kaydet(_ayarlar);
 
@@ -527,6 +556,21 @@ namespace EVYELI4TARAFADA
             AddModernInput(cardPozisyon, Dil.Al("angled_approach"), "mm", ref txtYatayKesimYaklasmaMesafesi, cardY); cardY += 50;
             AddModernInput(cardPozisyon, Dil.Al("entry_distance"), "mm", ref txtGirisOfset, cardY); cardY += 50;
             AddModernInput(cardPozisyon, Dil.Al("exit_distance"), "mm", ref txtCikisOfset, cardY); cardY += 50;
+
+            // Tabla boyutları
+            Label lblTablaBoyutBaslik = new Label
+            {
+                Text = "─── " + Dil.Al("tabla_dimensions") + " ───",
+                Location = new Point(25, cardY),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 123, 255)
+            };
+            cardPozisyon.Controls.Add(lblTablaBoyutBaslik);
+            cardY += 30;
+
+            AddModernInput(cardPozisyon, Dil.Al("table_width"), "mm", ref txtTablaEn, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, Dil.Al("table_length"), "mm", ref txtTablaBoy, cardY); cardY += 50;
             cardPozisyon.Height = cardY + 20;
             mainPanel.Controls.Add(cardPozisyon);
             yPos += cardPozisyon.Height + 20;
@@ -567,6 +611,54 @@ namespace EVYELI4TARAFADA
             cardManuelZ.Height = cardY + 20;
             mainPanel.Controls.Add(cardManuelZ);
             yPos += cardManuelZ.Height + 20;
+
+            // Kamera Seçimi Kartı (KameraModuAktif'e göre görünür)
+            cardKameraPanel = CreateCard(Dil.Al("camera_settings"), yPos);
+            cardKameraPanel.Visible = _ayarlar.KameraModuAktif;
+            cardY = 40;
+
+            Label lblKameraAciklama = new Label
+            {
+                Text = Dil.Al("camera_select_desc"),
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 25,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(73, 80, 87)
+            };
+            cardKameraPanel.Controls.Add(lblKameraAciklama);
+            cardY += 30;
+
+            Label lblKamera = new Label
+            {
+                Text = Dil.Al("camera_device"),
+                Location = new Point(25, cardY + 5),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.FromArgb(73, 80, 87)
+            };
+            cardKameraPanel.Controls.Add(lblKamera);
+
+            cmbKamera = new ComboBox
+            {
+                Location = new Point(250, cardY),
+                Width = 350,
+                Font = new Font("Segoe UI", 10F),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            cardKameraPanel.Controls.Add(cmbKamera);
+            cardY += 40;
+
+            Button btnKameraYenile = CreateModernButton(Dil.Al("camera_refresh"), 250, cardY, Color.FromArgb(23, 162, 184));
+            btnKameraYenile.Size = new Size(160, 35);
+            btnKameraYenile.Click += (s, e) => KameralarYukle();
+            cardKameraPanel.Controls.Add(btnKameraYenile);
+            cardY += 50;
+
+            cardKameraPanel.Height = cardY + 20;
+            mainPanel.Controls.Add(cardKameraPanel);
+            yPos += cardKameraPanel.Height + 20;
 
             tabGenel.Controls.Add(mainPanel);
             tabs.TabPages.Add(tabGenel);
@@ -910,6 +1002,38 @@ namespace EVYELI4TARAFADA
             txtCalibCap.TextChanged += Input_TextChanged;
             txtCalibZ_Dik.TextChanged += Input_TextChanged;
             txtCalibZ_Yatik.TextChanged += Input_TextChanged;
+        }
+
+        private void KameralarYukle()
+        {
+            if (cmbKamera == null) return;
+            cmbKamera.Items.Clear();
+
+            try
+            {
+                var cihazlar = new FilterInfoCollection(FilterCategory.VideoInputDevice);
+                if (cihazlar != null && cihazlar.Count > 0)
+                {
+                    int seciliIdx = 0;
+                    for (int i = 0; i < cihazlar.Count; i++)
+                    {
+                        var bilgi = new KameraBilgisi { Adi = cihazlar[i].Name, MonikerString = cihazlar[i].MonikerString };
+                        cmbKamera.Items.Add(bilgi);
+                        if (!string.IsNullOrEmpty(_ayarlar.SecilenKameraAdi) && bilgi.MonikerString == _ayarlar.SecilenKameraAdi)
+                            seciliIdx = i;
+                    }
+                    if (cmbKamera.Items.Count > 0)
+                        cmbKamera.SelectedIndex = seciliIdx;
+                }
+            }
+            catch { }
+        }
+
+        private class KameraBilgisi
+        {
+            public string Adi { get; set; }
+            public string MonikerString { get; set; }
+            public override string ToString() => Adi;
         }
 
         private TabPage CreateModernTab(string title)

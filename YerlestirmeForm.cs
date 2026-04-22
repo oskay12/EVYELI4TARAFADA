@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using AForge.Video;
+using AForge.Video.DirectShow;
 
 namespace EVYELI4TARAFADA
 {
@@ -13,9 +15,9 @@ namespace EVYELI4TARAFADA
         private SekilCizici _cizici;
         private List<TezgahKesimGrubu> _oncekiGruplar;
 
-        // Tabla boyutları (mm)
-        private double _tablaEn = 3200;
-        private double _tablaBoy = 2100;
+        // Tabla boyutları (mm) — ayarlardan yüklenir
+        private double _tablaEn;
+        private double _tablaBoy;
 
         // Çıktılar: Ofset (makine koordinat)
         public double SonOfsetX { get; private set; } = 0;
@@ -51,6 +53,10 @@ namespace EVYELI4TARAFADA
         private RadioButton _rbAciliOnce, _rbDuzOnce;
         private bool _bolmeGuncelleniyor = false; // Re-entrancy guard
 
+        // Kamera (Ctrl+Shift+K buton görünürlüğünü açar/kapatır)
+        private Image _cekilenFoto = null;          // Çekilen fotoğraf (null = kareli desen)
+        private Button _btnKameraFoto;              // Başta gizli kamera butonu
+
         public YerlestirmeForm(TasBilgisi tas, KesimPlani plan)
             : this(tas, plan, null)
         {
@@ -62,6 +68,11 @@ namespace EVYELI4TARAFADA
             _plan = plan;
             _cizici = new SekilCizici();
             _oncekiGruplar = oncekiGruplar ?? new List<TezgahKesimGrubu>();
+
+            // Tabla boyutlarını ayarlardan yükle
+            var ayarlar = AyarYoneticisi.Yukle();
+            _tablaEn = (ayarlar != null && ayarlar.TablaEn > 0) ? ayarlar.TablaEn : 3200;
+            _tablaBoy = (ayarlar != null && ayarlar.TablaBoy > 0) ? ayarlar.TablaBoy : 2100;
 
             // Otomatik tabla boyutu: tüm plakaların max boyutundan 10mm büyük
             TablaOtomatikBoyutHesapla();
@@ -79,6 +90,7 @@ namespace EVYELI4TARAFADA
             this.BackColor = Color.FromArgb(25, 25, 30);
             this.KeyPreview = true;
             this.DoubleBuffered = true;
+            this.FormClosing += YerlestirmeForm_FormClosing;
 
             // ═══════════════════════════════════════
             // ÜST PANEL: Tabla + Ofset + Açı
@@ -129,6 +141,26 @@ namespace EVYELI4TARAFADA
             btnUygula.FlatAppearance.BorderSize = 0;
             btnUygula.Click += BtnUygula_Click;
             ustPanel.Controls.Add(btnUygula);
+
+            // --- Kamera Butonu (KameraModuAktif'e göre görünür) ---
+            var kAyar = AyarYoneticisi.Yukle();
+            bool kameraAktif = (kAyar != null && kAyar.KameraModuAktif);
+            _btnKameraFoto = new Button
+            {
+                Text = Dil.Al("camera_btn"),
+                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                Size = new Size(110, 30),
+                Location = new Point(ustPanel.Width - 225, 38),
+                Anchor = AnchorStyles.Right | AnchorStyles.Top,
+                BackColor = Color.FromArgb(13, 110, 253),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                Visible = kameraAktif
+            };
+            _btnKameraFoto.FlatAppearance.BorderSize = 0;
+            _btnKameraFoto.Click += (s, e) => KameraPopupAc();
+            ustPanel.Controls.Add(_btnKameraFoto);
 
             // --- SATIR 2: Döndürme ---
             px = 10; py = 48;
@@ -393,13 +425,23 @@ namespace EVYELI4TARAFADA
             // 1. Tabla
             _cizici.TablaCiz(e.Graphics);
 
-            // 2. ÖNCEKİ PLAKALAR (yarı-saydam, testere payı dahil)
+            // 2. Kamera fotoğrafı veya kareli desen (tabla arka planı)
+            if (_cekilenFoto != null)
+            {
+                _cizici.FotoCiz(e.Graphics, _cekilenFoto);
+            }
+            else
+            {
+                _cizici.KareliDesenCiz(e.Graphics);
+            }
+
+            // 3. ÖNCEKİ PLAKALAR (yarı-saydam, testere payı dahil)
             _cizici.OncekiPlakalarCiz(e.Graphics, _oncekiGruplar);
 
-            // 3. AKTİF Plaka + kenarlar + evyeler (döndürülmüş)
+            // 4. AKTİF Plaka + kenarlar + evyeler (döndürülmüş)
             _cizici.DondurulmusCiz(e.Graphics, _tas, _plan, _ofsetX, _ofsetY, _aci, _merkezX, _merkezY);
 
-            // 4. Lejant
+            // 5. Lejant
             _cizici.LejantCiz(e.Graphics, _cizimPanel.Width, _cizimPanel.Height);
         }
 
@@ -471,6 +513,23 @@ namespace EVYELI4TARAFADA
                 case Keys.R:
                 case Keys.R | Keys.Shift:
                     HassasAciGoster(); return true;
+
+                // Ctrl+Shift+K: Kamera modülü aç/kapat (ayara kaydeder)
+                case Keys.K | Keys.Control | Keys.Shift:
+                {
+                    var gnlAyar = AyarYoneticisi.Yukle() ?? new MakineAyarlari();
+                    gnlAyar.KameraModuAktif = !gnlAyar.KameraModuAktif;
+                    AyarYoneticisi.Kaydet(gnlAyar);
+                    _btnKameraFoto.Visible = gnlAyar.KameraModuAktif;
+                    if (!gnlAyar.KameraModuAktif)
+                    {
+                        // Modül kapatıldı — fotoğrafı da temizle
+                        _cekilenFoto?.Dispose();
+                        _cekilenFoto = null;
+                        _cizimPanel.Invalidate();
+                    }
+                    return true;
+                }
 
                 case Keys.Enter:
                     BtnOnayla_Click(null, null); return true;
@@ -735,6 +794,197 @@ namespace EVYELI4TARAFADA
         private Label MakeLabel(string text, int x, int y, Font font, Color color)
         {
             return new Label { Text = text, ForeColor = color, Font = font, Location = new Point(x, y + 3), AutoSize = true };
+        }
+
+        // ═══════════════════════════════════════
+        // KAMERA
+        // ═══════════════════════════════════════
+        private void KameraPopupAc()
+        {
+            // Fotoğraf zaten varsa — silip yeniden çekmek ister misin?
+            if (_cekilenFoto != null)
+            {
+                var cevap = MessageBox.Show(
+                    Dil.Al("camera_clear") + "?",
+                    Dil.Al("camera_btn"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (cevap == DialogResult.Yes)
+                {
+                    _cekilenFoto.Dispose();
+                    _cekilenFoto = null;
+                    _cizimPanel.Invalidate();
+                }
+                return;
+            }
+
+            // Ayarlardan seçili kamerayı oku
+            var ayarlar = AyarYoneticisi.Yukle();
+            string seciliMoniker = ayarlar?.SecilenKameraAdi ?? "";
+
+            FilterInfoCollection videoCihazlari;
+            try
+            {
+                videoCihazlari = new FilterInfoCollection(FilterCategory.VideoInputDevice);
+                if (videoCihazlari == null || videoCihazlari.Count == 0)
+                {
+                    MessageBox.Show(Dil.Al("camera_not_found"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Dil.Al("camera_not_found") + "\n" + ex.Message, Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Ayarlarda seçili kamerayı bul, yoksa ilk kamerayı kullan
+            string kullanilacakMoniker = videoCihazlari[0].MonikerString;
+            for (int i = 0; i < videoCihazlari.Count; i++)
+            {
+                if (videoCihazlari[i].MonikerString == seciliMoniker)
+                {
+                    kullanilacakMoniker = seciliMoniker;
+                    break;
+                }
+            }
+
+            // Popup kamera dialog
+            using (var dlg = new Form())
+            {
+                dlg.Text = Dil.Al("camera_btn");
+                dlg.Size = new Size(680, 540);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.BackColor = Color.FromArgb(25, 25, 30);
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+
+                // Canlı görüntü alanı
+                var picBox = new PictureBox
+                {
+                    Location = new Point(10, 10),
+                    Size = new Size(640, 440),
+                    BackColor = Color.Black,
+                    SizeMode = PictureBoxSizeMode.Zoom
+                };
+                dlg.Controls.Add(picBox);
+
+                // Çek butonu
+                var btnCek = new Button
+                {
+                    Text = Dil.Al("camera_capture"),
+                    Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                    Size = new Size(200, 45),
+                    Location = new Point(240, 460),
+                    BackColor = Color.FromArgb(40, 167, 69),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Cursor = Cursors.Hand
+                };
+                btnCek.FlatAppearance.BorderSize = 0;
+                dlg.Controls.Add(btnCek);
+
+                // İptal butonu
+                var btnIptal = new Button
+                {
+                    Text = Dil.Al("cancel"),
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    Size = new Size(100, 45),
+                    Location = new Point(460, 460),
+                    BackColor = Color.FromArgb(108, 117, 125),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Cursor = Cursors.Hand
+                };
+                btnIptal.FlatAppearance.BorderSize = 0;
+                btnIptal.Click += (s, e) => { dlg.DialogResult = DialogResult.Cancel; dlg.Close(); };
+                dlg.Controls.Add(btnIptal);
+
+                // Kamera başlat
+                VideoCaptureDevice kamera = null;
+                Bitmap sonKare = null;
+                object kilit = new object();
+
+                try
+                {
+                    kamera = new VideoCaptureDevice(kullanilacakMoniker);
+                    kamera.NewFrame += (s, ev) =>
+                    {
+                        lock (kilit)
+                        {
+                            sonKare?.Dispose();
+                            sonKare = (Bitmap)ev.Frame.Clone();
+                        }
+                        try
+                        {
+                            if (picBox != null && !picBox.IsDisposed)
+                            {
+                                picBox.BeginInvoke((Action)(() =>
+                                {
+                                    if (!picBox.IsDisposed)
+                                    {
+                                        lock (kilit)
+                                        {
+                                            if (sonKare != null)
+                                            {
+                                                picBox.Image?.Dispose();
+                                                picBox.Image = (Bitmap)sonKare.Clone();
+                                            }
+                                        }
+                                    }
+                                }));
+                            }
+                        }
+                        catch { }
+                    };
+                    kamera.Start();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(Dil.Al("camera_not_found") + "\n" + ex.Message, Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Çek butonuna basıldığında
+                btnCek.Click += (s, e) =>
+                {
+                    lock (kilit)
+                    {
+                        if (sonKare != null)
+                        {
+                            _cekilenFoto?.Dispose();
+                            _cekilenFoto = (Image)sonKare.Clone();
+                        }
+                    }
+                    dlg.DialogResult = DialogResult.OK;
+                    dlg.Close();
+                };
+
+                // Dialog kapatılınca kamerayı durdur
+                dlg.FormClosing += (s, e) =>
+                {
+                    if (kamera != null && kamera.IsRunning)
+                    {
+                        kamera.SignalToStop();
+                    }
+                    lock (kilit)
+                    {
+                        sonKare?.Dispose();
+                        sonKare = null;
+                    }
+                    picBox.Image?.Dispose();
+                };
+
+                dlg.ShowDialog(this);
+            }
+
+            _cizimPanel.Invalidate();
+        }
+
+        private void YerlestirmeForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            _cekilenFoto?.Dispose();
+            _cekilenFoto = null;
         }
 
         private TextBox MakeTextBox(string text, int x, int y, int w, Font font, Color? foreColor = null)
