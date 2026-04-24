@@ -60,9 +60,12 @@ namespace EVYELI4TARAFADA
         private Panel pnlBataryaKonumGroup;
         private ComboBox cmbBagliEvye;
         private Button btnXMerkez, btnXSoldan, btnXSagdan;
+        private Button btnBagimsiz, btnBagli; // Bağımsız/Bağlı toggle
         private TextBox txtBataryaXOfset, txtBataryaYMesafe;
         private Label lblBataryaXOfset;
+        private Label lblBagliEvye, lblXKonumBaslik, lblYMesafe, lblYAciklama;
         private BataryaXKonum _bataryaXModu = BataryaXKonum.EvyeMerkezi;
+        private bool _bataryaBagimsiz = false; // true = bağımsız, false = evyeye bağlı
 
         // ═══════════════════════════════════════
         // DAİRESEL EVYE PANELİ
@@ -139,15 +142,31 @@ namespace EVYELI4TARAFADA
 
             if (_mevcutEvye.Tip == EvyeTipi.BataryaTapasi)
             {
-                // Batarya tapası verilerini yükle
-                if (_mevcutEvye.BagliEvyeIndex >= 0 && _mevcutEvye.BagliEvyeIndex < cmbBagliEvye.Items.Count)
-                    cmbBagliEvye.SelectedIndex = _mevcutEvye.BagliEvyeIndex;
-                
-                _bataryaXModu = _mevcutEvye.BataryaXModu;
+                // Bağımsız modu kontrol et
+                _bataryaBagimsiz = _mevcutEvye.BataryaXModu == BataryaXKonum.Bagimsiz;
+
+                if (_bataryaBagimsiz)
+                {
+                    // Bağımsız mod: standart konumlandırma kullan
+                    _olcuNoktasi = OlcuNoktasi.Kenar;
+                    _yatayYon = YatayYon.Soldan;
+                    _dikeyYon = DikeyYon.Arkadan;
+                    ToggleGuncelle();
+                    txtX.Text = _mevcutEvye.BagimsizX.ToString("0.##");
+                    txtY.Text = _mevcutEvye.BagimsizY.ToString("0.##");
+                }
+                else
+                {
+                    // Bağlı mod: mevcut mantık
+                    if (_mevcutEvye.BagliEvyeIndex >= 0 && _mevcutEvye.BagliEvyeIndex < cmbBagliEvye.Items.Count)
+                        cmbBagliEvye.SelectedIndex = _mevcutEvye.BagliEvyeIndex;
+
+                    _bataryaXModu = _mevcutEvye.BataryaXModu;
+                    txtBataryaXOfset.Text = _mevcutEvye.BataryaEvyedenX.ToString("0.##");
+                    txtBataryaYMesafe.Text = _mevcutEvye.BataryaEvyedenY.ToString("0.##");
+                }
+                BataryaModuGuncelle();
                 BataryaXToggleGuncelle();
-                
-                txtBataryaXOfset.Text = _mevcutEvye.BataryaEvyedenX.ToString("0.##");
-                txtBataryaYMesafe.Text = _mevcutEvye.BataryaEvyedenY.ToString("0.##");
             }
             else if (_mevcutEvye.Tip == EvyeTipi.DaireselEvye)
             {
@@ -305,7 +324,7 @@ namespace EVYELI4TARAFADA
             pnlBataryaKonumGroup = new Panel
             {
                 Location = new Point(0, py),
-                Size = new Size(solPanelGenislik + 40, 260),
+                Size = new Size(solPanelGenislik + 40, 320),
                 BackColor = Color.Transparent,
                 Visible = false
             };
@@ -314,8 +333,16 @@ namespace EVYELI4TARAFADA
             int bpY = 0;
             AddSectionLabelInPanel(Dil.Al("faucet_position"), px, bpY, pnlBataryaKonumGroup); bpY += 30;
 
+            // === BAĞIMSIZ / BAĞLI TOGGLE ===
+            btnBagimsiz = MakeToggleInPanel(Dil.Al("independent"), px, bpY, 200, 36, false, pnlBataryaKonumGroup);
+            btnBagimsiz.Click += (s, e) => { _bataryaBagimsiz = true; BataryaModuGuncelle(); };
+
+            btnBagli = MakeToggleInPanel(Dil.Al("linked_to_sink"), px + 210, bpY, 200, 36, true, pnlBataryaKonumGroup);
+            btnBagli.Click += (s, e) => { _bataryaBagimsiz = false; BataryaModuGuncelle(); };
+            bpY += 44;
+
             // Bağlı evye seçimi
-            AddLabelInPanel(Dil.Al("linked_sink"), px, bpY, fBold, pnlBataryaKonumGroup, Color.FromArgb(0, 200, 255));
+            lblBagliEvye = AddLabelInPanel(Dil.Al("linked_sink"), px, bpY, fBold, pnlBataryaKonumGroup, Color.FromArgb(0, 200, 255));
             bpY += 24;
 
             cmbBagliEvye = new ComboBox
@@ -332,7 +359,7 @@ namespace EVYELI4TARAFADA
             bpY += 34;
 
             // X Konum Modu
-            AddLabelInPanel(Dil.Al("x_position"), px, bpY, fBold, pnlBataryaKonumGroup, Color.White);
+            lblXKonumBaslik = AddLabelInPanel(Dil.Al("x_position"), px, bpY, fBold, pnlBataryaKonumGroup, Color.White);
             bpY += 24;
 
             btnXMerkez = MakeToggleInPanel(Dil.Al("at_center"), px, bpY, 130, 34, true, pnlBataryaKonumGroup);
@@ -352,8 +379,8 @@ namespace EVYELI4TARAFADA
             bpY += 34;
 
             // Y Mesafe (evye arka kenarından)
-            AddLabelInPanel(Dil.Al("y_distance_label"), px, bpY, fNormal, pnlBataryaKonumGroup, GoldRenk);
-            var lblYAciklama = AddLabelInPanel(Dil.Al("from_top_edge"), px + 230, bpY, fSmall, pnlBataryaKonumGroup, Color.FromArgb(120, 125, 135));
+            lblYMesafe = AddLabelInPanel(Dil.Al("y_distance_label"), px, bpY, fNormal, pnlBataryaKonumGroup, GoldRenk);
+            lblYAciklama = AddLabelInPanel(Dil.Al("from_top_edge"), px + 230, bpY, fSmall, pnlBataryaKonumGroup, Color.FromArgb(120, 125, 135));
             txtBataryaYMesafe = AddTextBoxInPanel("50", px + 110, bpY - 3, 100, fNormal, pnlBataryaKonumGroup);
             txtBataryaYMesafe.TextChanged += (s, e) => OnizlemeGuncelle();
 
@@ -595,7 +622,10 @@ namespace EVYELI4TARAFADA
 
             if (secilen == EvyeTipi.BataryaTapasi)
             {
-                CizBataryaOnizlemeYakin(g, panelW, panelH);
+                if (_bataryaBagimsiz)
+                    CizBagimsizBataryaOnizleme(g, panelW, panelH);
+                else
+                    CizBataryaOnizlemeYakin(g, panelW, panelH);
             }
             else if (secilen == EvyeTipi.DaireselEvye)
             {
@@ -1142,6 +1172,120 @@ namespace EVYELI4TARAFADA
             }
         }
 
+        /// <summary>
+        /// Bağımsız batarya tapası modunda: Tam taş görünümü + delik pozisyonu.
+        /// Normal evye önizlemesiyle aynı mantık ama dairesel delik çizer.
+        /// </summary>
+        private void CizBagimsizBataryaOnizleme(Graphics g, int panelW, int panelH)
+        {
+            // Başlık
+            using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
+            using (var brush = new SolidBrush(Color.FromArgb(160, 165, 175)))
+            {
+                g.DrawString(Dil.Al("hole_preview"), font, brush, 8, 8);
+            }
+
+            int marj = 40;
+            int cizimW = panelW - marj * 2;
+            int cizimH = panelH - marj * 2 - 20;
+            if (cizimW <= 0 || cizimH <= 0) return;
+
+            double olcekX = cizimW / _tasEn;
+            double olcekY = cizimH / _tasBoy;
+            double olcek = Math.Min(olcekX, olcekY);
+
+            int tasW = (int)(_tasEn * olcek);
+            int tasH = (int)(_tasBoy * olcek);
+            int tasX = marj + (cizimW - tasW) / 2;
+            int tasY = marj + 20 + (cizimH - tasH) / 2;
+
+            // Taş dolgusu
+            using (var fill = new SolidBrush(Color.FromArgb(50, 180, 160, 140)))
+            using (var border = new Pen(Color.FromArgb(120, 100, 80), 2))
+            {
+                g.FillRectangle(fill, tasX, tasY, tasW, tasH);
+                g.DrawRectangle(border, tasX, tasY, tasW, tasH);
+            }
+
+            // Taş boyut etiketleri
+            using (var font = new Font("Segoe UI", 8F))
+            using (var brush = new SolidBrush(Color.FromArgb(180, 185, 195)))
+            {
+                string enStr = $"{_tasEn:0} mm";
+                SizeF es = g.MeasureString(enStr, font);
+                g.DrawString(enStr, font, brush, tasX + tasW / 2 - es.Width / 2, tasY - es.Height - 2);
+
+                string boyStr = $"{_tasBoy:0} mm";
+                SizeF bs = g.MeasureString(boyStr, font);
+                g.DrawString(boyStr, font, brush, tasX + tasW + 4, tasY + tasH / 2 - bs.Height / 2);
+            }
+
+            // Mevcut evyeler (yarı saydam)
+            if (_mevcutEvyeler != null)
+            {
+                foreach (var ev in _mevcutEvyeler)
+                {
+                    if (ev.Tip == EvyeTipi.BataryaTapasi) continue;
+                    int ex = tasX + (int)((ev.BaslangicX + _testerePayi) * olcek);
+                    int ey = tasY + (int)((ev.BaslangicY + _testerePayi) * olcek);
+                    int ew = (int)(ev.En * olcek);
+                    int eh = (int)(ev.Boy * olcek);
+
+                    using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                    using (var border2 = new Pen(Color.FromArgb(120, 255, 165, 0), 1.5f))
+                    {
+                        g.FillRectangle(fill, ex, ey, ew, eh);
+                        g.DrawRectangle(border2, ex, ey, ew, eh);
+                    }
+                }
+            }
+
+            // Yeni delik önizlemesi
+            double.TryParse(txtEn.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double tapaCapi);
+            double.TryParse(txtX.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double userX);
+            double.TryParse(txtY.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double userY);
+
+            if (tapaCapi > 0)
+            {
+                HesaplaBaslangicKonumu(userX, userY, tapaCapi, tapaCapi, out double bX, out double bY);
+                int cx = tasX + (int)((bX + _testerePayi + tapaCapi / 2.0) * olcek);
+                int cy = tasY + (int)((bY + _testerePayi + tapaCapi / 2.0) * olcek);
+                int capPx = Math.Max((int)(tapaCapi * olcek), 8);
+
+                // Delik dolgusu
+                using (var fill = new SolidBrush(Color.FromArgb(80, 0, 200, 255)))
+                using (var border2 = new Pen(Color.FromArgb(0, 200, 255), 3f))
+                {
+                    g.FillEllipse(fill, cx - capPx / 2, cy - capPx / 2, capPx, capPx);
+                    g.DrawEllipse(border2, cx - capPx / 2, cy - capPx / 2, capPx, capPx);
+                }
+
+                // Merkez artı işareti
+                using (var pen = new Pen(Color.FromArgb(220, 0, 200, 255), 2f))
+                {
+                    int hacBoy = Math.Max(capPx / 3, 6);
+                    g.DrawLine(pen, cx - hacBoy, cy, cx + hacBoy, cy);
+                    g.DrawLine(pen, cx, cy - hacBoy, cx, cy + hacBoy);
+                }
+
+                // Etiket
+                using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
+                using (var brush = new SolidBrush(Color.FromArgb(0, 220, 255)))
+                {
+                    string text = $"⌀{tapaCapi:0} mm";
+                    SizeF ts = g.MeasureString(text, font);
+                    g.DrawString(text, font, brush, cx - ts.Width / 2, cy + capPx / 2 + 6);
+                }
+            }
+
+            // Bağımsız mod bilgisi
+            using (var font = new Font("Segoe UI", 7.5F))
+            using (var brush = new SolidBrush(Color.FromArgb(100, 200, 100)))
+            {
+                g.DrawString(Dil.Al("independent_mode_info"), font, brush, 8, panelH - 22);
+            }
+        }
+
         // ═══════════════════════════════════════
         // TOGGLE BUTON GÖRSEL GÜNCELLEME
         // ═══════════════════════════════════════
@@ -1189,6 +1333,48 @@ namespace EVYELI4TARAFADA
                 lblBataryaXOfset.Text = Dil.Al("from_right_x");
 
             OnizlemeGuncelle();
+        }
+
+        /// <summary>
+        /// Bağımsız/Bağlı mod toggle güncellemesi.
+        /// Bağımsız modda: evye seçimi ve X konum kontrolleri gizlenir, standart konum paneli gösterilir.
+        /// Bağlı modda: evye seçimi ve X konum kontrolleri gösterilir, standart konum paneli gizlenir.
+        /// </summary>
+        private void BataryaModuGuncelle()
+        {
+            // Toggle butonları güncelle
+            SetToggleState(btnBagimsiz, _bataryaBagimsiz, Color.FromArgb(40, 167, 69));
+            SetToggleState(btnBagli, !_bataryaBagimsiz, AktifKenar);
+
+            // Bağlı evye kontrolleri
+            bool bagliGorunur = !_bataryaBagimsiz;
+            lblBagliEvye.Visible = bagliGorunur;
+            cmbBagliEvye.Visible = bagliGorunur;
+            lblXKonumBaslik.Visible = bagliGorunur;
+            btnXMerkez.Visible = bagliGorunur;
+            btnXSoldan.Visible = bagliGorunur;
+            btnXSagdan.Visible = bagliGorunur;
+            lblBataryaXOfset.Visible = bagliGorunur && _bataryaXModu != BataryaXKonum.EvyeMerkezi;
+            txtBataryaXOfset.Visible = bagliGorunur && _bataryaXModu != BataryaXKonum.EvyeMerkezi;
+            lblYMesafe.Visible = bagliGorunur;
+            lblYAciklama.Visible = bagliGorunur;
+            txtBataryaYMesafe.Visible = bagliGorunur;
+
+            // Standart konumlandırma paneli ve mesafe alanları
+            pnlStandartKonum.Visible = _bataryaBagimsiz;
+            lblX.Visible = _bataryaBagimsiz;
+            txtX.Visible = _bataryaBagimsiz;
+            lblY.Visible = _bataryaBagimsiz;
+            txtY.Visible = _bataryaBagimsiz;
+
+            // Özet bilgisi
+            if (_bataryaBagimsiz)
+                _lblOzet.Text = Dil.Al("independent_mode_info");
+            else
+                _lblOzet.Text = Dil.Al("faucet_info");
+
+            OnizlemeGuncelle();
+            YerlesimGuncelle();
         }
 
         private void BagliEvyeListesiDoldur()
@@ -1387,17 +1573,10 @@ namespace EVYELI4TARAFADA
                 txtRadius.Visible = false;
                 pnlCokertmeGroup.Visible = false;
 
-                // Standart konumlandırmayı gizle, batarya panelini göster
-                pnlStandartKonum.Visible = false;
+                // Batarya panelini göster
                 pnlBataryaKonumGroup.Visible = true;
                 BagliEvyeListesiDoldur();
-
-                // Mesafe alanlarını gizle (bataryada kullanılmıyor)
-                lblX.Visible = false;
-                txtX.Visible = false;
-                lblY.Visible = false;
-                txtY.Visible = false;
-                _lblOzet.Text = Dil.Al("faucet_info");
+                BataryaModuGuncelle();
             }
             else if (secilen == EvyeTipi.DaireselEvye)
             {
@@ -1613,54 +1792,69 @@ namespace EVYELI4TARAFADA
                 else if (YeniEvye.Tip == EvyeTipi.BataryaTapasi)
                 {
                     YeniEvye.Boy = YeniEvye.En;
-
-                    // Bağlı evye kontrolü
-                    int gercekIdx = BagliEvyeGercekIndex();
-                    if (gercekIdx < 0 || _mevcutEvyeler == null || gercekIdx >= _mevcutEvyeler.Count)
-                    {
-                        MessageBox.Show(Dil.Al("select_linked_sink"), Dil.Al("linked_sink_required"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    var bagliEvye = _mevcutEvyeler[gercekIdx];
-                    double evyeAbsX = bagliEvye.BaslangicX + _testerePayi;
-                    double evyeAbsY = bagliEvye.BaslangicY + _testerePayi;
                     double tapaCapi = YeniEvye.En;
                     double tapaYaricap = tapaCapi / 2.0;
 
-                    // X hesapla
-                    double bataryaMerkezX;
-                    double xOfset = 0;
-                    if (_bataryaXModu != BataryaXKonum.EvyeMerkezi)
-                        xOfset = ParseDouble(txtBataryaXOfset.Text, "X Mesafe");
-
-                    switch (_bataryaXModu)
+                    if (_bataryaBagimsiz)
                     {
-                        case BataryaXKonum.EvyeSolundan:
-                            bataryaMerkezX = evyeAbsX + xOfset;
-                            break;
-                        case BataryaXKonum.EvyeSagindan:
-                            bataryaMerkezX = evyeAbsX + bagliEvye.En - xOfset;
-                            break;
-                        case BataryaXKonum.EvyeMerkezi:
-                        default:
-                            bataryaMerkezX = evyeAbsX + bagliEvye.En / 2.0;
-                            break;
+                        // === BAĞIMSIZ MOD: Standart konumlandırma kullan ===
+                        double userX = ParseDouble(txtX.Text, "X Mesafe");
+                        double userY = ParseDouble(txtY.Text, "Y Mesafe");
+
+                        HesaplaBaslangicKonumu(userX, userY, tapaCapi, tapaCapi,
+                            out double baslangicX, out double baslangicY);
+
+                        YeniEvye.BaslangicX = baslangicX;
+                        YeniEvye.BaslangicY = baslangicY;
+                        YeniEvye.BagliEvyeIndex = -1;
+                        YeniEvye.BataryaXModu = BataryaXKonum.Bagimsiz;
+                        YeniEvye.BagimsizX = userX;
+                        YeniEvye.BagimsizY = userY;
                     }
+                    else
+                    {
+                        // === BAĞLI MOD: Mevcut mantık ===
+                        int gercekIdx = BagliEvyeGercekIndex();
+                        if (gercekIdx < 0 || _mevcutEvyeler == null || gercekIdx >= _mevcutEvyeler.Count)
+                        {
+                            MessageBox.Show(Dil.Al("select_linked_sink"), Dil.Al("linked_sink_required"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
 
-                    // Y hesapla (evyenin üst kenarından mesafe)
-                    double yMesafe = ParseDouble(txtBataryaYMesafe.Text, "Y Mesafe");
-                    double bataryaMerkezY = evyeAbsY - yMesafe;
+                        var bagliEvye = _mevcutEvyeler[gercekIdx];
+                        double evyeAbsX = bagliEvye.BaslangicX + _testerePayi;
+                        double evyeAbsY = bagliEvye.BaslangicY + _testerePayi;
 
-                    // BaslangicX/Y = merkez - yarıçap - testerePayı 
-                    YeniEvye.BaslangicX = bataryaMerkezX - tapaYaricap - _testerePayi;
-                    YeniEvye.BaslangicY = bataryaMerkezY - tapaYaricap - _testerePayi;
+                        double bataryaMerkezX;
+                        double xOfset = 0;
+                        if (_bataryaXModu != BataryaXKonum.EvyeMerkezi)
+                            xOfset = ParseDouble(txtBataryaXOfset.Text, "X Mesafe");
 
-                    // Batarya özel bilgileri kaydet
-                    YeniEvye.BagliEvyeIndex = gercekIdx;
-                    YeniEvye.BataryaXModu = _bataryaXModu;
-                    YeniEvye.BataryaEvyedenX = xOfset;
-                    YeniEvye.BataryaEvyedenY = yMesafe;
+                        switch (_bataryaXModu)
+                        {
+                            case BataryaXKonum.EvyeSolundan:
+                                bataryaMerkezX = evyeAbsX + xOfset;
+                                break;
+                            case BataryaXKonum.EvyeSagindan:
+                                bataryaMerkezX = evyeAbsX + bagliEvye.En - xOfset;
+                                break;
+                            case BataryaXKonum.EvyeMerkezi:
+                            default:
+                                bataryaMerkezX = evyeAbsX + bagliEvye.En / 2.0;
+                                break;
+                        }
+
+                        double yMesafe = ParseDouble(txtBataryaYMesafe.Text, "Y Mesafe");
+                        double bataryaMerkezY = evyeAbsY - yMesafe;
+
+                        YeniEvye.BaslangicX = bataryaMerkezX - tapaYaricap - _testerePayi;
+                        YeniEvye.BaslangicY = bataryaMerkezY - tapaYaricap - _testerePayi;
+
+                        YeniEvye.BagliEvyeIndex = gercekIdx;
+                        YeniEvye.BataryaXModu = _bataryaXModu;
+                        YeniEvye.BataryaEvyedenX = xOfset;
+                        YeniEvye.BataryaEvyedenY = yMesafe;
+                    }
                 }
                 else
                 {

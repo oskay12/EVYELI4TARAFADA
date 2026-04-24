@@ -49,13 +49,14 @@ namespace EVYELI4TARAFADA
     }
 
     /// <summary>
-    /// Batarya tapasının evye üzerindeki X konumu
+    /// Batarya tapasının konumlandırma modu
     /// </summary>
     public enum BataryaXKonum
     {
         EvyeMerkezi,   // Evyenin tam ortasında
         EvyeSolundan,  // Evyenin sol kenarından mesafe
-        EvyeSagindan   // Evyenin sağ kenarından mesafe
+        EvyeSagindan,  // Evyenin sağ kenarından mesafe
+        Bagimsiz       // Evyeden bağımsız — doğrudan taş üzerinde X/Y koordinatı
     }
 
     /// <summary>
@@ -100,11 +101,15 @@ namespace EVYELI4TARAFADA
         public double CokertmeGenisligi { get; set; }
         public double CokertmeDerinligi { get; set; }
 
-        // Batarya tapası evyeye bağlı konumlandırma
+        // Batarya tapası konumlandırma
         public int BagliEvyeIndex { get; set; } = -1;         // -1 = bağımsız, 0+ = bağlı evye indeksi
         public BataryaXKonum BataryaXModu { get; set; } = BataryaXKonum.EvyeMerkezi;
         public double BataryaEvyedenX { get; set; } = 0;      // X ofset (Soldan/Sağdan modunda)
         public double BataryaEvyedenY { get; set; } = 50;     // Evyenin arka kenarından mesafe
+
+        // Bağımsız batarya tapası doğrudan taş koordinatları
+        public double BagimsizX { get; set; } = 0;            // Taş kenarından X (mm)
+        public double BagimsizY { get; set; } = 0;            // Taş kenarından Y (mm)
 
         // Dairesel evye parametreleri
         public DaireselKesimYontemi DaireKesimYontemi { get; set; } = DaireselKesimYontemi.Freze;

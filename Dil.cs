@@ -877,10 +877,10 @@ namespace EVYELI4TARAFADA
                 ["sq"] = "▼ Nga Përpara (Poshtë)", ["mk"] = "▼ Од Напред (Долу)"
             },
             ["faucet_position"] = new Dictionary<string, string> {
-                ["tr"] = "🔩 Batarya Tapası Konumu (Evyeye Göre)",
-                ["en"] = "🔩 Faucet Hole Position (Relative to Sink)",
-                ["sq"] = "🔩 Pozicioni i Vrimës së Rubinettit (Sipas Lavamanit)",
-                ["mk"] = "🔩 Позиција на Дупка за Славина (Спрема Мијалник)"
+                ["tr"] = "🔩 Batarya Tapası Konumu",
+                ["en"] = "🔩 Faucet Hole Position",
+                ["sq"] = "🔩 Pozicioni i Vrimës së Rubinettit",
+                ["mk"] = "🔩 Позиција на Дупка за Славина"
             },
             ["linked_sink"] = new Dictionary<string, string> {
                 ["tr"] = "Bağlı Evye:", ["en"] = "Linked Sink:",
@@ -977,6 +977,24 @@ namespace EVYELI4TARAFADA
                 ["en"] = "💡 Faucet hole will be positioned relative to selected sink",
                 ["sq"] = "💡 Vrima e rubinettit do të pozicionohet sipas lavamanit të zgjedhur",
                 ["mk"] = "💡 Дупката за славина ќе се позиционира спрема избраниот мијалник"
+            },
+            ["independent"] = new Dictionary<string, string> {
+                ["tr"] = "🔓 Bağımsız", ["en"] = "🔓 Independent",
+                ["sq"] = "🔓 I Pavarur", ["mk"] = "🔓 Независно"
+            },
+            ["linked_to_sink"] = new Dictionary<string, string> {
+                ["tr"] = "🔗 Evyeye Bağlı", ["en"] = "🔗 Linked to Sink",
+                ["sq"] = "🔗 Lidhur me Lavaman", ["mk"] = "🔗 Поврзан со Мијалник"
+            },
+            ["independent_mode_info"] = new Dictionary<string, string> {
+                ["tr"] = "💡 Delik doğrudan taş üzerinde konumlandırılacak",
+                ["en"] = "💡 Hole will be positioned directly on the stone",
+                ["sq"] = "💡 Vrima do të pozicionohet direkt në gur",
+                ["mk"] = "💡 Дупката ќе се позиционира директно на каменот"
+            },
+            ["hole_preview"] = new Dictionary<string, string> {
+                ["tr"] = "🔩 Delik Önizleme", ["en"] = "🔩 Hole Preview",
+                ["sq"] = "🔩 Pamja e Vrimës", ["mk"] = "🔩 Преглед на Дупка"
             },
             ["no_sink_available"] = new Dictionary<string, string> {
                 ["tr"] = "(Önce evye ekleyin)", ["en"] = "(Add a sink first)",
