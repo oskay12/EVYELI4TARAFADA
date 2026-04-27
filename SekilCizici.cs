@@ -31,6 +31,9 @@ namespace EVYELI4TARAFADA
         private double _tablaEn, _tablaBoy;
         private bool _solAlt = false;
 
+        /// <summary>True ise fotoğraf arka planda var — şekiller yarı-saydam çizilir, taş deseni görünsün.</summary>
+        public bool FotoAktif { get; set; } = false;
+
         public void OlcekHesapla(int panelW, int panelH, double tablaEn, double tablaBoy)
         {
             _tablaEn = tablaEn;
@@ -57,8 +60,8 @@ namespace EVYELI4TARAFADA
         public double ToMachineX(int screenX) => (screenX - _marjX) / _olcek;
         public double ToMachineY(int screenY) => -(screenY - _marjY) / _olcek;
 
-        /// <summary>Tabla alanını çizer.</summary>
-        public void TablaCiz(Graphics g)
+        /// <summary>Tabla alanını çizer. izgaraCiz=false ise ızgara çizgileri atlanır.</summary>
+        public void TablaCiz(Graphics g, bool izgaraCiz = true)
         {
             int x = ToScreenX(0);
             int y = _solAlt ? ToScreenY(_tablaBoy) : ToScreenY(0);
@@ -72,27 +75,30 @@ namespace EVYELI4TARAFADA
                 g.DrawRectangle(border, x, y, w, h);
             }
 
-            using (var pen = new Pen(IzgaraRenk, 1))
+            if (izgaraCiz)
             {
-                for (double mx = 100; mx < _tablaEn; mx += 100)
+                using (var pen = new Pen(IzgaraRenk, 1))
                 {
-                    int sx = ToScreenX(mx);
-                    g.DrawLine(pen, sx, y, sx, y + h);
-                }
-                if (_solAlt)
-                {
-                    for (double my = 100; my < _tablaBoy; my += 100)
+                    for (double mx = 100; mx < _tablaEn; mx += 100)
                     {
-                        int sy = ToScreenY(my);
-                        g.DrawLine(pen, x, sy, x + w, sy);
+                        int sx = ToScreenX(mx);
+                        g.DrawLine(pen, sx, y, sx, y + h);
                     }
-                }
-                else
-                {
-                    for (double my = -100; my > -_tablaBoy; my -= 100)
+                    if (_solAlt)
                     {
-                        int sy = ToScreenY(my);
-                        g.DrawLine(pen, x, sy, x + w, sy);
+                        for (double my = 100; my < _tablaBoy; my += 100)
+                        {
+                            int sy = ToScreenY(my);
+                            g.DrawLine(pen, x, sy, x + w, sy);
+                        }
+                    }
+                    else
+                    {
+                        for (double my = -100; my > -_tablaBoy; my -= 100)
+                        {
+                            int sy = ToScreenY(my);
+                            g.DrawLine(pen, x, sy, x + w, sy);
+                        }
                     }
                 }
             }
@@ -157,8 +163,16 @@ namespace EVYELI4TARAFADA
             int w = (int)(tas.En * _olcek);
             int h = (int)(tas.Boy * _olcek);
 
-            using (var fill = new SolidBrush(PlakaRenk))
-            using (var border = new Pen(PlakaKenarRenk, 2))
+            // Fotoğraf varken plaka yarı-saydam → taş deseni görünsün
+            Color dolguRenk = FotoAktif
+                ? Color.FromArgb(60, PlakaRenk.R, PlakaRenk.G, PlakaRenk.B)
+                : PlakaRenk;
+            Color kenarRenk = FotoAktif
+                ? Color.FromArgb(180, PlakaKenarRenk.R, PlakaKenarRenk.G, PlakaKenarRenk.B)
+                : PlakaKenarRenk;
+
+            using (var fill = new SolidBrush(dolguRenk))
+            using (var border = new Pen(kenarRenk, 2))
             {
                 g.FillRectangle(fill, x, y, w, h);
                 g.DrawRectangle(border, x, y, w, h);
@@ -611,7 +625,7 @@ namespace EVYELI4TARAFADA
 
             // Yarı-saydam çizim için ColorMatrix
             var cm = new System.Drawing.Imaging.ColorMatrix();
-            cm.Matrix33 = 0.6f; // %60 opaklık
+            cm.Matrix33 = 0.95f; // %95 opaklık — taş belirgin görünsün
             using (var ia = new System.Drawing.Imaging.ImageAttributes())
             {
                 ia.SetColorMatrix(cm);

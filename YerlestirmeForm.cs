@@ -421,9 +421,10 @@ namespace EVYELI4TARAFADA
             e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
             _cizici.OlcekHesapla(_cizimPanel.Width, _cizimPanel.Height, _tablaEn, _tablaBoy);
+            _cizici.FotoAktif = (_cekilenFoto != null);
 
-            // 1. Tabla
-            _cizici.TablaCiz(e.Graphics);
+            // 1. Tabla (fotoğraf varsa ızgara çizgileri gizle)
+            _cizici.TablaCiz(e.Graphics, izgaraCiz: _cekilenFoto == null);
 
             // 2. Kamera fotoğrafı veya kareli desen (tabla arka planı)
             if (_cekilenFoto != null)
@@ -848,7 +849,11 @@ namespace EVYELI4TARAFADA
                 }
             }
 
-            // Popup kamera dialog
+            // ═══════════════════════════════════════
+            // ADIM 1: KAMERA POPUP — FOTOĞRAF ÇEK
+            // ═══════════════════════════════════════
+            Bitmap cekilenKare = null;
+
             using (var dlg = new Form())
             {
                 dlg.Text = Dil.Al("camera_btn");
@@ -859,7 +864,6 @@ namespace EVYELI4TARAFADA
                 dlg.MaximizeBox = false;
                 dlg.MinimizeBox = false;
 
-                // Canlı görüntü alanı
                 var picBox = new PictureBox
                 {
                     Location = new Point(10, 10),
@@ -869,7 +873,6 @@ namespace EVYELI4TARAFADA
                 };
                 dlg.Controls.Add(picBox);
 
-                // Çek butonu
                 var btnCek = new Button
                 {
                     Text = Dil.Al("camera_capture"),
@@ -884,7 +887,6 @@ namespace EVYELI4TARAFADA
                 btnCek.FlatAppearance.BorderSize = 0;
                 dlg.Controls.Add(btnCek);
 
-                // İptal butonu
                 var btnIptal = new Button
                 {
                     Text = Dil.Al("cancel"),
@@ -900,7 +902,6 @@ namespace EVYELI4TARAFADA
                 btnIptal.Click += (s, e) => { dlg.DialogResult = DialogResult.Cancel; dlg.Close(); };
                 dlg.Controls.Add(btnIptal);
 
-                // Kamera başlat
                 VideoCaptureDevice kamera = null;
                 Bitmap sonKare = null;
                 object kilit = new object();
@@ -945,22 +946,19 @@ namespace EVYELI4TARAFADA
                     return;
                 }
 
-                // Çek butonuna basıldığında
                 btnCek.Click += (s, e) =>
                 {
                     lock (kilit)
                     {
                         if (sonKare != null)
                         {
-                            _cekilenFoto?.Dispose();
-                            _cekilenFoto = (Image)sonKare.Clone();
+                            cekilenKare = (Bitmap)sonKare.Clone();
                         }
                     }
                     dlg.DialogResult = DialogResult.OK;
                     dlg.Close();
                 };
 
-                // Dialog kapatılınca kamerayı durdur
                 dlg.FormClosing += (s, e) =>
                 {
                     if (kamera != null && kamera.IsRunning)
@@ -975,8 +973,251 @@ namespace EVYELI4TARAFADA
                     picBox.Image?.Dispose();
                 };
 
-                dlg.ShowDialog(this);
+                if (dlg.ShowDialog(this) != DialogResult.OK || cekilenKare == null)
+                {
+                    cekilenKare?.Dispose();
+                    return;
+                }
             }
+
+            // ═══════════════════════════════════════
+            // ADIM 2: 4 NOKTA SEÇİM POPUP
+            // ═══════════════════════════════════════
+            StoneSelector selector = new StoneSelector();
+            selector.BeginSelection(cekilenKare.Width, cekilenKare.Height);
+
+            using (var secimDlg = new Form())
+            {
+                secimDlg.Text = Dil.Al("stone_select_corners");
+                secimDlg.Size = new Size(900, 700);
+                secimDlg.StartPosition = FormStartPosition.CenterParent;
+                secimDlg.BackColor = Color.FromArgb(25, 25, 30);
+                secimDlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                secimDlg.MaximizeBox = false;
+                secimDlg.MinimizeBox = false;
+
+                // Talimat etiketi
+                var lblTalimat = new Label
+                {
+                    Text = Dil.Al("stone_click_corner") + " 1:Sol-Üst (4 " + Dil.Al("remaining") + ")",
+                    ForeColor = Color.Yellow,
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    Location = new Point(10, 8),
+                    AutoSize = true
+                };
+                secimDlg.Controls.Add(lblTalimat);
+
+                // Fotoğraf gösterim alanı
+                var picSecim = new PictureBox
+                {
+                    Location = new Point(10, 40),
+                    Size = new Size(860, 560),
+                    BackColor = Color.Black,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Image = cekilenKare
+                };
+                secimDlg.Controls.Add(picSecim);
+
+                // Overlay çizimi
+                picSecim.Paint += (s, pe) =>
+                {
+                    if (selector.SelectedCount > 0 && cekilenKare != null)
+                    {
+                        // PictureBox Zoom modunda ölçek hesapla
+                        float imgAspect = (float)cekilenKare.Width / cekilenKare.Height;
+                        float boxAspect = (float)picSecim.Width / picSecim.Height;
+
+                        float drawW, drawH, drawX, drawY;
+                        if (imgAspect > boxAspect)
+                        {
+                            drawW = picSecim.Width;
+                            drawH = picSecim.Width / imgAspect;
+                            drawX = 0;
+                            drawY = (picSecim.Height - drawH) / 2f;
+                        }
+                        else
+                        {
+                            drawH = picSecim.Height;
+                            drawW = picSecim.Height * imgAspect;
+                            drawX = (picSecim.Width - drawW) / 2f;
+                            drawY = 0;
+                        }
+
+                        float scaleX = drawW / cekilenKare.Width;
+                        float scaleY = drawH / cekilenKare.Height;
+
+                        // Offset'i transform ile uygula
+                        pe.Graphics.TranslateTransform(drawX, drawY);
+                        selector.DrawOverlay(pe.Graphics, scaleX, scaleY);
+                        pe.Graphics.ResetTransform();
+                    }
+                };
+
+                // Mouse click ile nokta seçimi
+                picSecim.MouseClick += (s, me) =>
+                {
+                    if (selector.State != StoneSelector.SelectionState.Selecting) return;
+
+                    // PictureBox koordinatlarından orijinal görüntü koordinatlarına dönüştür
+                    float imgAspect = (float)cekilenKare.Width / cekilenKare.Height;
+                    float boxAspect = (float)picSecim.Width / picSecim.Height;
+
+                    float drawW, drawH, drawX, drawY;
+                    if (imgAspect > boxAspect)
+                    {
+                        drawW = picSecim.Width;
+                        drawH = picSecim.Width / imgAspect;
+                        drawX = 0;
+                        drawY = (picSecim.Height - drawH) / 2f;
+                    }
+                    else
+                    {
+                        drawH = picSecim.Height;
+                        drawW = picSecim.Height * imgAspect;
+                        drawX = (picSecim.Width - drawW) / 2f;
+                        drawY = 0;
+                    }
+
+                    float imgX = (me.X - drawX) / (drawW / cekilenKare.Width);
+                    float imgY = (me.Y - drawY) / (drawH / cekilenKare.Height);
+
+                    // Sınır kontrolü
+                    if (imgX < 0 || imgX >= cekilenKare.Width || imgY < 0 || imgY >= cekilenKare.Height) return;
+
+                    selector.AddPoint(new PointF(imgX, imgY));
+                    picSecim.Invalidate();
+
+                    // Talimat güncelle
+                    string[] labels = { "1:Sol-Üst", "2:Sağ-Üst", "3:Sağ-Alt", "4:Sol-Alt" };
+                    int remaining = 4 - selector.SelectedCount;
+                    if (selector.State == StoneSelector.SelectionState.Complete)
+                    {
+                        lblTalimat.Text = Dil.Al("stone_selection_done");
+                        lblTalimat.ForeColor = Color.FromArgb(40, 167, 69);
+
+                        // Otomatik olarak ebat dialog'unu aç
+                        secimDlg.DialogResult = DialogResult.OK;
+                        secimDlg.Close();
+                    }
+                    else
+                    {
+                        string nextLabel = labels[selector.SelectedCount];
+                        lblTalimat.Text = Dil.Al("stone_click_corner") + " " + nextLabel + " (" + remaining + " " + Dil.Al("remaining") + ")";
+                    }
+                };
+
+                // Sıfırla butonu
+                var btnSifirla = new Button
+                {
+                    Text = Dil.Al("reset"),
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    Size = new Size(100, 40),
+                    Location = new Point(660, 610),
+                    BackColor = Color.FromArgb(220, 53, 69),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Cursor = Cursors.Hand
+                };
+                btnSifirla.FlatAppearance.BorderSize = 0;
+                btnSifirla.Click += (s, e) =>
+                {
+                    selector.Reset();
+                    selector.BeginSelection(cekilenKare.Width, cekilenKare.Height);
+                    lblTalimat.Text = Dil.Al("stone_click_corner") + " 1:Sol-Üst (4 " + Dil.Al("remaining") + ")";
+                    lblTalimat.ForeColor = Color.Yellow;
+                    picSecim.Invalidate();
+                };
+                secimDlg.Controls.Add(btnSifirla);
+
+                // İptal butonu
+                var btnSecimIptal = new Button
+                {
+                    Text = Dil.Al("cancel"),
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    Size = new Size(100, 40),
+                    Location = new Point(770, 610),
+                    BackColor = Color.FromArgb(108, 117, 125),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Cursor = Cursors.Hand
+                };
+                btnSecimIptal.FlatAppearance.BorderSize = 0;
+                btnSecimIptal.Click += (s, e) => { secimDlg.DialogResult = DialogResult.Cancel; secimDlg.Close(); };
+                secimDlg.Controls.Add(btnSecimIptal);
+
+                picSecim.Cursor = Cursors.Cross;
+
+                if (secimDlg.ShowDialog(this) != DialogResult.OK || selector.State != StoneSelector.SelectionState.Complete)
+                {
+                    cekilenKare.Dispose();
+                    return;
+                }
+            }
+
+            // ═══════════════════════════════════════
+            // ADIM 3: TAŞ EBATI DIALOG
+            // ═══════════════════════════════════════
+            float tasEn = 0, tasBoy = 0;
+            using (Form ebatDlg = new Form())
+            {
+                ebatDlg.Text = Dil.Al("stone_size_title");
+                ebatDlg.Size = new Size(340, 220);
+                ebatDlg.StartPosition = FormStartPosition.CenterParent;
+                ebatDlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                ebatDlg.MaximizeBox = false;
+                ebatDlg.MinimizeBox = false;
+                ebatDlg.BackColor = Color.FromArgb(30, 30, 30);
+
+                var lblEn = new Label { Text = Dil.Al("stone_width_mm"), ForeColor = Color.White, Font = new Font("Segoe UI", 11F, FontStyle.Bold), Location = new Point(20, 20), AutoSize = true };
+                var txtEn = new TextBox { Text = "", Font = new Font("Segoe UI", 14F, FontStyle.Bold), Location = new Point(190, 16), Size = new Size(110, 35), BackColor = Color.FromArgb(50, 50, 50), ForeColor = Color.White };
+                var lblBoy = new Label { Text = Dil.Al("stone_height_mm"), ForeColor = Color.White, Font = new Font("Segoe UI", 11F, FontStyle.Bold), Location = new Point(20, 65), AutoSize = true };
+                var txtBoy = new TextBox { Text = "", Font = new Font("Segoe UI", 14F, FontStyle.Bold), Location = new Point(190, 61), Size = new Size(110, 35), BackColor = Color.FromArgb(50, 50, 50), ForeColor = Color.White };
+                var btnOk = new Button { Text = Dil.Al("apply_btn"), Font = new Font("Segoe UI", 12F, FontStyle.Bold), BackColor = Color.FromArgb(40, 167, 69), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Size = new Size(280, 45), Location = new Point(20, 115), DialogResult = DialogResult.OK };
+                btnOk.FlatAppearance.BorderSize = 0;
+
+                ebatDlg.Controls.AddRange(new Control[] { lblEn, txtEn, lblBoy, txtBoy, btnOk });
+                ebatDlg.AcceptButton = btnOk;
+                txtEn.Focus();
+
+                if (ebatDlg.ShowDialog(this) != DialogResult.OK)
+                {
+                    cekilenKare.Dispose();
+                    return;
+                }
+
+                if (!float.TryParse(txtEn.Text.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out tasEn) ||
+                    !float.TryParse(txtBoy.Text.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out tasBoy) ||
+                    tasEn <= 0 || tasBoy <= 0)
+                {
+                    MessageBox.Show(Dil.Al("invalid_size"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    cekilenKare.Dispose();
+                    return;
+                }
+            }
+
+            // ═══════════════════════════════════════
+            // ADIM 4: KIRP + MASKELE
+            // ═══════════════════════════════════════
+            float physW, physH;
+            Bitmap croppedStone = selector.GetCroppedStoneImage(cekilenKare, tasEn, tasBoy, out physW, out physH);
+
+            if (croppedStone == null)
+            {
+                MessageBox.Show(Dil.Al("stone_crop_failed"), Dil.Al("warning"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                cekilenKare.Dispose();
+                return;
+            }
+
+            // Eski fotoğrafı temizle, maskelenmiş fotoğrafı koy
+            _cekilenFoto?.Dispose();
+            _cekilenFoto = croppedStone;
+            cekilenKare.Dispose();
+
+            // Tabla boyutlarını güncelle
+            _tablaEn = physW;
+            _tablaBoy = physH;
+            _txtTablaEn.Text = physW.ToString("F0");
+            _txtTablaBoy.Text = physH.ToString("F0");
 
             _cizimPanel.Invalidate();
         }

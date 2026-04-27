@@ -1829,6 +1829,66 @@ namespace EVYELI4TARAFADA
                 ["sq"] = "⚠ Kur ndryshon pika e referencës, pika zero e makinës duhet gjithashtu të ndryshojë fizikisht!",
                 ["mk"] = "⚠ Кога се менува референтната точка, нултата точка на машината мора физички да се промени!"
             },
+
+            // ═══════════════════════════════════════
+            // 14. KAMERA SİSTEMİ
+            // ═══════════════════════════════════════
+            ["camera_btn"] = new Dictionary<string, string> {
+                ["tr"] = "📷 Kamera", ["en"] = "📷 Camera", ["sq"] = "📷 Kamera", ["mk"] = "📷 Камера"
+            },
+            ["camera_capture"] = new Dictionary<string, string> {
+                ["tr"] = "📸 ÇEK", ["en"] = "📸 CAPTURE", ["sq"] = "📸 KAPE", ["mk"] = "📸 СНИМИ"
+            },
+            ["camera_clear"] = new Dictionary<string, string> {
+                ["tr"] = "Mevcut fotoğrafı silip yeniden çekmek ister misiniz",
+                ["en"] = "Do you want to clear the current photo and retake",
+                ["sq"] = "Dëshironi të fshini foton aktuale dhe të ribëni",
+                ["mk"] = "Дали сакате да ја избришете тековната фотографија и да повторите"
+            },
+            ["camera_not_found"] = new Dictionary<string, string> {
+                ["tr"] = "Kamera bulunamadı!", ["en"] = "Camera not found!",
+                ["sq"] = "Kamera nuk u gjet!", ["mk"] = "Камерата не е пронајдена!"
+            },
+            ["stone_select_corners"] = new Dictionary<string, string> {
+                ["tr"] = "Taş Köşe Seçimi", ["en"] = "Stone Corner Selection",
+                ["sq"] = "Zgjedhja e Këndit të Gurit", ["mk"] = "Избор на Агол на Камен"
+            },
+            ["stone_click_corner"] = new Dictionary<string, string> {
+                ["tr"] = "Taş köşesini tıklayın:", ["en"] = "Click stone corner:",
+                ["sq"] = "Klikoni këndin e gurit:", ["mk"] = "Кликнете агол на камен:"
+            },
+            ["remaining"] = new Dictionary<string, string> {
+                ["tr"] = "kaldı", ["en"] = "remaining", ["sq"] = "mbetur", ["mk"] = "останува"
+            },
+            ["stone_selection_done"] = new Dictionary<string, string> {
+                ["tr"] = "✅ 4 köşe seçildi! Devam ediliyor...",
+                ["en"] = "✅ 4 corners selected! Continuing...",
+                ["sq"] = "✅ 4 kënde u zgjodhën! Duke vazhduar...",
+                ["mk"] = "✅ 4 агли избрани! Се продолжува..."
+            },
+            ["reset"] = new Dictionary<string, string> {
+                ["tr"] = "Sıfırla", ["en"] = "Reset", ["sq"] = "Rivendos", ["mk"] = "Ресетирај"
+            },
+            ["stone_size_title"] = new Dictionary<string, string> {
+                ["tr"] = "Taş Boyutu Girin (mm)", ["en"] = "Enter Stone Size (mm)",
+                ["sq"] = "Vendosni Madhësinë e Gurit (mm)", ["mk"] = "Внесете Големина на Камен (мм)"
+            },
+            ["stone_width_mm"] = new Dictionary<string, string> {
+                ["tr"] = "Taş Eni (mm):", ["en"] = "Stone Width (mm):",
+                ["sq"] = "Gjerësia e Gurit (mm):", ["mk"] = "Ширина на Камен (мм):"
+            },
+            ["stone_height_mm"] = new Dictionary<string, string> {
+                ["tr"] = "Taş Boyu (mm):", ["en"] = "Stone Height (mm):",
+                ["sq"] = "Gjatësia e Gurit (mm):", ["mk"] = "Должина на Камен (мм):"
+            },
+            ["invalid_size"] = new Dictionary<string, string> {
+                ["tr"] = "Geçersiz boyut!", ["en"] = "Invalid size!",
+                ["sq"] = "Madhësi e pavlefshme!", ["mk"] = "Невалидна големина!"
+            },
+            ["stone_crop_failed"] = new Dictionary<string, string> {
+                ["tr"] = "Taş kırpılamadı!", ["en"] = "Stone crop failed!",
+                ["sq"] = "Prerja e gurit dështoi!", ["mk"] = "Отсекувањето на каменот не успеа!"
+            },
         };
     }
 }
