@@ -147,7 +147,24 @@ namespace EVYELI4TARAFADA
             double yArka = solAlt ? tas.Boy : 0;
             double yOn   = solAlt ? 0 : -tas.Boy;
             double xSol = 0; double xSag = tas.En;
+            // Düz kesim TP: karşılıklı kenarların tipine göre belirlenir
+            // İki düz karşılıklı → tam TP referansın karşısına
+            // 45° vs düz karşılıklı → TP/2 düz tarafa (45° kendi TP/2'sini taşır)
+            bool onIs45 = plan.Kenar2_45Derece;
+            bool arkaIs45 = plan.Kenar4_45Derece;
+            double onDuzTP, arkaDuzTP;
+            if (!onIs45 && !arkaIs45) // iki taraf da düz
+            {
+                onDuzTP  = solAlt ? 0 : tas.TesterePayi;
+                arkaDuzTP = solAlt ? tas.TesterePayi : 0;
+            }
+            else // en az bir taraf 45°
+            {
+                onDuzTP  = onIs45  ? 0 : tas.TesterePayi / 2.0;
+                arkaDuzTP = arkaIs45 ? 0 : tas.TesterePayi / 2.0;
+            }
             double duzKesimZ = tahtaYuzeyiZ - tas.DalmaMiktari;
+            double yatikKesimZ = tahtaYuzeyiZ - _ayarlar.YatikDalmaMiktari; // 45° kesimler için ayrı dalma
             double kesimAcisi = _ayarlar.KesimAcisi > 0 ? _ayarlar.KesimAcisi : 45.0;
             double aciRadyan = kesimAcisi * (Math.PI / 180.0);
             double tanAci = Math.Tan(aciRadyan);
@@ -182,7 +199,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                         double xHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef + (zFarkiKisa * tanAci);
@@ -213,8 +230,8 @@ namespace EVYELI4TARAFADA
                             if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSol - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -256,8 +273,8 @@ namespace EVYELI4TARAFADA
                             _gcode.KodEkle("(--- Sol Bölme: Açılı bölüm başlangıcı ---)");
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSol - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -280,8 +297,8 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double xHedef = xSol - xyOfset - (tas.TesterePayi/2); 
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef - (zFarkiKisa * tanAci);
                         _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
@@ -323,7 +340,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         double yHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef + (zFarkiKisa * tanAci);
@@ -352,8 +369,8 @@ namespace EVYELI4TARAFADA
                             if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -369,7 +386,7 @@ namespace EVYELI4TARAFADA
 
                             // GEÇİŞ → Düz
                             _gcode.KodEkle("(--- Ön Bölme: Düz bölüm başlangıcı ---)");
-                            KafayiKaldirVeKonumlan(0, xBolme, yOn - tas.TesterePayi);
+                            KafayiKaldirVeKonumlan(0, xBolme, yOn - onDuzTP);
                             _gcode.HizliGit(z: duzGuvenliZ);
                             _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                             _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
@@ -382,7 +399,7 @@ namespace EVYELI4TARAFADA
                             // Düz başla: xSol → xBolme
                             _gcode.KodEkle("(--- Ön Bölme: Düz bölüm başlangıcı ---)");
                             if (sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                            KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yOn - tas.TesterePayi);
+                            KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yOn - onDuzTP);
                             if (sonPozisyonYukarida) _gcode.HizliGit(z: duzGuvenliZ);
                             _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                             _gcode.KesimYap(x: xBolme, f: _ayarlar.IlerlemeHizi);
@@ -393,8 +410,8 @@ namespace EVYELI4TARAFADA
                             _gcode.KodEkle("(--- Ön Bölme: Açılı bölüm başlangıcı ---)");
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -416,8 +433,8 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef - (zFarkiKisa * tanAci);
                         KafayiYatirVeKonumlan(0, kesimAcisi, xSol - GIRIS_PAYI, yBaslangic);
@@ -430,7 +447,7 @@ namespace EVYELI4TARAFADA
                     {
                         _gcode.KodEkle("(--- Tezgah Ön Düz kesim başlangıcı---)");
                         if (sonPozisyonYukarida) { _gcode.HizliGit(z: kafaYatmaGuvenlikZ); }
-                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yOn - tas.TesterePayi);
+                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yOn - onDuzTP);
                         if (sonPozisyonYukarida) { _gcode.HizliGit(z: duzGuvenliZ); }
                         _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
                         _gcode.KodEkle("(--- Tezgah Ön Düz kesim bitişi---)");
@@ -458,7 +475,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         double xHedef = kesimNoktasi - xyOfset - (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef - (zFarkiKisa * tanAci);
@@ -488,8 +505,8 @@ namespace EVYELI4TARAFADA
                             if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -529,8 +546,8 @@ namespace EVYELI4TARAFADA
                             _gcode.KodEkle("(--- Sağ Bölme: Açılı bölüm başlangıcı ---)");
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -552,8 +569,8 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
 
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef + (zFarkiKisa * tanAci);
                         KafayiYatirVeKonumlan(90, kesimAcisi, xBaslangic, yOn - GIRIS_PAYI);
@@ -594,7 +611,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         double yHedef = kesimNoktasi - xyOfset ;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef - (zFarkiKisa * tanAci);
@@ -624,8 +641,8 @@ namespace EVYELI4TARAFADA
                             if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yArka + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -641,7 +658,7 @@ namespace EVYELI4TARAFADA
 
                             // GEÇİŞ → Düz (C=0: xSol→xSag yönünde, segment xSol→xBolme)
                             _gcode.KodEkle("(--- Arka Bölme: Düz bölüm başlangıcı ---)");
-                            KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yArka);
+                            KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yArka + arkaDuzTP);
                             _gcode.HizliGit(z: duzGuvenliZ);
                             _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                             _gcode.KesimYap(x: xBolme, f: _ayarlar.IlerlemeHizi);
@@ -654,7 +671,7 @@ namespace EVYELI4TARAFADA
                             // Düz başla (C=0: xSol→xSag yönünde, segment xBolme→xSag)
                             _gcode.KodEkle("(--- Arka Bölme: Düz bölüm başlangıcı ---)");
                             if (sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                            KafayiKaldirVeKonumlan(0, xBolme, yArka);
+                            KafayiKaldirVeKonumlan(0, xBolme, yArka + arkaDuzTP);
                             if (sonPozisyonYukarida) _gcode.HizliGit(z: duzGuvenliZ);
                             _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                             _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi);
@@ -665,8 +682,8 @@ namespace EVYELI4TARAFADA
                             _gcode.KodEkle("(--- Arka Bölme: Açılı bölüm başlangıcı ---)");
                             double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                             double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
-                            double teorikZ = duzKesimZ + zOfset;
-                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                            double teorikZ = yatikKesimZ + zOfset;
+                            double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                             double yHedef = yArka + xyOfset + (tas.TesterePayi/2);
                             double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                             double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
@@ -688,8 +705,8 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         double yHedef = yArka + xyOfset + (tas.TesterePayi/2); 
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef + (zFarkiKisa * tanAci);
                         KafayiYatirVeKonumlan(180, kesimAcisi, xSag + GIRIS_PAYI, yBaslangic);
@@ -702,7 +719,7 @@ namespace EVYELI4TARAFADA
                     {
                         _gcode.KodEkle("(--- Tezgah Arka Düz kesim başlangıcı---)");
                         if (sonPozisyonYukarida) { _gcode.HizliGit(z: kafaYatmaGuvenlikZ); }
-                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yArka);
+                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yArka + arkaDuzTP);
                         if (sonPozisyonYukarida) { _gcode.HizliGit(z: duzGuvenliZ); }
                         _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); sonPozisyonYukarida = false;
                         _gcode.KodEkle("(--- Tezgah Arka Düz kesim bitişi---)");
@@ -843,6 +860,21 @@ namespace EVYELI4TARAFADA
             // islemler listesine ekler. ref sonPozisyonYukarida kullanılamayacağı için
             // bool değişkeni lambda dışında capture edilir.
             bool _spYukarida = sonPozisyonYukarida;
+            bool solAlt = _ayarlar.ReferansNoktasi == ReferansNoktasi.SolAlt;
+            bool onIs45 = plan.Kenar2_45Derece;
+            bool arkaIs45 = plan.Kenar4_45Derece;
+            double onDuzTP, arkaDuzTP;
+            if (!onIs45 && !arkaIs45)
+            {
+                onDuzTP  = solAlt ? 0 : tas.TesterePayi;
+                arkaDuzTP = solAlt ? tas.TesterePayi : 0;
+            }
+            else
+            {
+                onDuzTP  = onIs45  ? 0 : tas.TesterePayi / 2.0;
+                arkaDuzTP = arkaIs45 ? 0 : tas.TesterePayi / 2.0;
+            }
+            double yatikKesimZ = tahtaYuzeyiZ - _ayarlar.YatikDalmaMiktari; // 45° kesimler için ayrı dalma
 
             // SOL KENAR
             if (plan.Sol_Kesilecek)
@@ -860,7 +892,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
                         double xHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef + (zFarkiKisa * tanAci);
@@ -879,8 +911,8 @@ namespace EVYELI4TARAFADA
                         if (!_spYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double xHedef = xSol - xyOfset - (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef - (zFarkiKisa * tanAci);
@@ -919,7 +951,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
                         double yHedef = kesimNoktasi + xyOfset + (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef + (zFarkiKisa * tanAci);
@@ -938,8 +970,8 @@ namespace EVYELI4TARAFADA
                         if (!_spYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double yHedef = yOn - xyOfset - (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef - (zFarkiKisa * tanAci);
@@ -953,7 +985,7 @@ namespace EVYELI4TARAFADA
                     {
                         _gcode.KodEkle("(--- Tezgah Ön Düz kesim başlangıcı---)");
                         if (_spYukarida) { _gcode.HizliGit(z: kafaYatmaGuvenlikZ); }
-                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yOn - tas.TesterePayi);
+                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yOn - onDuzTP);
                         if (_spYukarida) { _gcode.HizliGit(z: duzGuvenliZ); }
                         _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); _spYukarida = false;
                         _gcode.KodEkle("(--- Tezgah Ön Düz kesim bitişi---)");
@@ -977,7 +1009,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sol_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki;
                         double xHedef = kesimNoktasi - xyOfset - (tas.TesterePayi / 2.0);
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double xBaslangic = xHedef - (zFarkiKisa * tanAci);
@@ -996,8 +1028,8 @@ namespace EVYELI4TARAFADA
                         if (!_spYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Sag_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki;
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double xHedef = xSag + xyOfset + (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double xBaslangic = xHedef + (zFarkiKisa * tanAci);
@@ -1035,7 +1067,7 @@ namespace EVYELI4TARAFADA
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.On_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.On_Kaciklik_Farki;
                         double yHedef = kesimNoktasi - xyOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : (duzKesimZ + zOfset);
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : (yatikKesimZ + zOfset);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi;
                         double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef);
                         double yBaslangic = yHedef - (zFarkiKisa * tanAci);
@@ -1054,8 +1086,8 @@ namespace EVYELI4TARAFADA
                         if (!_spYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         double zOfset = teorikOfset.Z_Kaymasi + _ayarlar.Kalibrasyon.Arka_Z_Farki;
                         double xyOfset = teorikOfset.X_Kaymasi + _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki;
-                        double teorikZ = duzKesimZ + zOfset;
-                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
+                        double teorikZ = yatikKesimZ + zOfset;
+                        double zHedef = (_ayarlar.ManuelYatikZ > 0) ? (_ayarlar.ManuelYatikZ - _ayarlar.YatikDalmaMiktari + zOfset - teorikOfset.Z_Kaymasi) : teorikZ;
                         // ManuelZ sadece Z'yi etkiliyor. X kompanzasyonu yok.
                         double yHedef = yArka + xyOfset + (tas.TesterePayi/2);
                         double yaklasmaZ = tasUstuZ + zOfset + _ayarlar.YatayKesimYaklasmaMesafesi; double zFarkiKisa = Math.Abs(yaklasmaZ - zHedef); double yBaslangic = yHedef + (zFarkiKisa * tanAci);
@@ -1069,7 +1101,7 @@ namespace EVYELI4TARAFADA
                     {
                         _gcode.KodEkle("(--- Tezgah Arka Düz kesim başlangıcı---)");
                         if (_spYukarida) { _gcode.HizliGit(z: kafaYatmaGuvenlikZ); }
-                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yArka);
+                        KafayiKaldirVeKonumlan(0, xSol - GIRIS_PAYI, yArka + arkaDuzTP);
                         if (_spYukarida) { _gcode.HizliGit(z: duzGuvenliZ); }
                         _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi); _gcode.KesimYap(x: xSag + CIKIS_PAYI, f: _ayarlar.IlerlemeHizi); _gcode.HizliGit(z: duzGuvenliZ); _spYukarida = false;
                         _gcode.KodEkle("(--- Tezgah Arka Düz kesim bitişi---)");

@@ -13,7 +13,7 @@ namespace EVYELI4TARAFADA
         // 1. Genel
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
         private TextBox txtDuzGuvenlik;
-        private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatayKesimYaklasmaMesafesi;
+        private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatikDalma, txtYatayKesimYaklasmaMesafesi;
         private TextBox txtKalibTasKalinligi;
         private TextBox txtDaireHizAzaltma; // Daire kesim hız azaltma oranı (%)
 
@@ -57,6 +57,9 @@ namespace EVYELI4TARAFADA
         private TextBox txtCalibCap, txtCalibZ_Dik, txtCalibZ_Yatik;
         private TextBox txtCalibX_Dik, txtCalibX_Yatik; // YENİ: X kalibrasyonu
         private TextBox txtYatayOfset; // YENİ: Yatay motor ofseti (d_x)
+
+        // Z Ofset Hesaplayıcı
+        private TextBox txtZRef_On, txtZRef_Sag, txtZRef_Arka, txtZRef_Sol;
 
         public AyarlarForm()
         {
@@ -155,6 +158,7 @@ namespace EVYELI4TARAFADA
             if (txtYatayOfset != null) txtYatayOfset.Text = _ayarlar.YatayMotorOfseti.ToString();
             txtCitaBoslugu.Text = _ayarlar.TezgahCitaBoslugu.ToString();
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
+            if (txtYatikDalma != null) txtYatikDalma.Text = _ayarlar.YatikDalmaMiktari.ToString();
             txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
             txtKalibTasKalinligi.Text = _ayarlar.KalibrasyonTasKalinligi.ToString(); // <--- YENİ: Veriyi Yükle
 
@@ -250,6 +254,7 @@ namespace EVYELI4TARAFADA
             _ayarlar.EvyeIcOfset = Oku(txtIcOfset);
             _ayarlar.TezgahCitaBoslugu = Oku(txtCitaBoslugu);
             _ayarlar.DalmaMiktari = Oku(txtTahtayaDaldir);
+            _ayarlar.YatikDalmaMiktari = (txtYatikDalma != null) ? Oku(txtYatikDalma) : _ayarlar.YatikDalmaMiktari;
             _ayarlar.YatayKesimYaklasmaMesafesi = Oku(txtYatayKesimYaklasmaMesafesi);
             _ayarlar.DaireKesimHizAzaltmaOrani = Oku(txtDaireHizAzaltma);
 
@@ -424,6 +429,45 @@ namespace EVYELI4TARAFADA
             catch (Exception ex) { MessageBox.Show(Dil.Al("error_prefix") + ex.Message); }
         }
 
+        private void btnZOfsetHesapla_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!double.TryParse(txtZRef_On?.Text, out double zOn))
+                { MessageBox.Show("C=0° (Ön) referans Z değerini girin."); return; }
+
+                double Oku(TextBox t) => (t != null && double.TryParse(t.Text, out double v)) ? v : double.NaN;
+
+                double zSag = Oku(txtZRef_Sag);
+                double zArka = Oku(txtZRef_Arka);
+                double zSol = Oku(txtZRef_Sol);
+
+                if (double.IsNaN(zSag) || double.IsNaN(zArka) || double.IsNaN(zSol))
+                { MessageBox.Show("Tüm 4 açının Z değerini girin."); return; }
+
+                // C=0° (Ön) referans, farklar hesaplanır
+                double farkSag = zSag - zOn;
+                double farkArka = zArka - zOn;
+                double farkSol = zSol - zOn;
+
+                // Tolerans alanlarına yaz
+                txtOnZ.Text = "0";
+                txtSagZ.Text = farkSag.ToString("F2");
+                txtArkaZ.Text = farkArka.ToString("F2");
+                txtSolZ.Text = farkSol.ToString("F2");
+
+                MessageBox.Show(
+                    $"Z Ofsetleri Hesaplandı (Referans: C=0° = {zOn:F2})\n\n" +
+                    $"Ön (C=0°):      0.00 mm (referans)\n" +
+                    $"Sağ (C=+90°):   {farkSag:+0.00;-0.00} mm\n" +
+                    $"Arka (C=+180°): {farkArka:+0.00;-0.00} mm\n" +
+                    $"Sol (C=-90°):   {farkSol:+0.00;-0.00} mm\n\n" +
+                    "Değerler tolerans alanlarına yazıldı. Kaydet'e basarak uygulayın.",
+                    "Z Ofset Hesaplayıcı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) { MessageBox.Show("Hata: " + ex.Message); }
+        }
+
         private void chkMotorlu_CheckedChanged(object sender, EventArgs e)
         {
             pnlPnomatik.Enabled = !chkMotorlu.Checked;
@@ -553,6 +597,7 @@ namespace EVYELI4TARAFADA
             cardY = 40;
             AddModernInput(cardPozisyon, Dil.Al("strip_gap"), "mm", ref txtCitaBoslugu, cardY); cardY += 50;
             AddModernInput(cardPozisyon, Dil.Al("table_plunge"), "mm", ref txtTahtayaDaldir, cardY); cardY += 50;
+            AddModernInput(cardPozisyon, "45° Yatık Dalma", "mm", ref txtYatikDalma, cardY); cardY += 50;
             AddModernInput(cardPozisyon, Dil.Al("angled_approach"), "mm", ref txtYatayKesimYaklasmaMesafesi, cardY); cardY += 50;
             AddModernInput(cardPozisyon, Dil.Al("entry_distance"), "mm", ref txtGirisOfset, cardY); cardY += 50;
             AddModernInput(cardPozisyon, Dil.Al("exit_distance"), "mm", ref txtCikisOfset, cardY); cardY += 50;
@@ -729,6 +774,37 @@ namespace EVYELI4TARAFADA
             cardOfset.Height = cardY + 20;
             panelCalib.Controls.Add(cardOfset);
             yPos += cardOfset.Height + 20;
+
+            // Z Ofset Hesaplayıcı
+            Panel cardZOfset = CreateCard("Z Ofset Hesaplayıcı (46° Dokunma)", yPos);
+            cardY = 40;
+
+            Label lblZOfsetAciklama = new Label
+            {
+                Text = "46° yatık konumda her C açısında taşa değdirip Z değerini girin.\nC=0° (Ön) referans alınır, diğer açılar otomatik hesaplanır.",
+                Location = new Point(25, cardY),
+                AutoSize = false,
+                Width = 700,
+                Height = 40,
+                Font = new Font("Segoe UI", 9F),
+                ForeColor = Color.FromArgb(73, 80, 87)
+            };
+            cardZOfset.Controls.Add(lblZOfsetAciklama);
+            cardY += 50;
+
+            AddModernInput(cardZOfset, "C=0° Ön (Referans)", "mm", ref txtZRef_On, cardY); cardY += 50;
+            AddModernInput(cardZOfset, "C=+90° Sağ", "mm", ref txtZRef_Sag, cardY); cardY += 50;
+            AddModernInput(cardZOfset, "C=+180° Arka", "mm", ref txtZRef_Arka, cardY); cardY += 50;
+            AddModernInput(cardZOfset, "C=-90° Sol", "mm", ref txtZRef_Sol, cardY); cardY += 50;
+
+            Button btnZOfsetHesapla = CreateModernButton("Z Ofsetleri Hesapla", 250, cardY, Color.FromArgb(40, 167, 69));
+            btnZOfsetHesapla.Click += btnZOfsetHesapla_Click;
+            cardZOfset.Controls.Add(btnZOfsetHesapla);
+            cardY += 55;
+
+            cardZOfset.Height = cardY + 20;
+            panelCalib.Controls.Add(cardZOfset);
+            yPos += cardZOfset.Height + 20;
 
             tabCalib.Controls.Add(panelCalib);
             tabs.TabPages.Add(tabCalib);

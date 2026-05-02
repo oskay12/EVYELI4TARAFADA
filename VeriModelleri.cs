@@ -152,6 +152,11 @@ namespace EVYELI4TARAFADA
         // Daire kesimde ilerleme ve dalma hızı bu oranda düşürülür
         public double DaireKesimHizAzaltmaOrani { get; set; } = 30.0;  // %30 azaltma varsayılan
         public double DalmaMiktari { get; set; } = 2.0;
+        /// <summary>
+        /// 45° yatık kesimde tahtaya dalma miktarı (mm).
+        /// Düz kesim dalmasından bağımsız, yatık bıçağın pürüzsüz kesim için tahtaya girmesi gereken miktar.
+        /// </summary>
+        public double YatikDalmaMiktari { get; set; } = 3.0;
 
         public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
         public double KalibrasyonTasKalinligi { get; set; } = 20.0;
