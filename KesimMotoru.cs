@@ -1292,7 +1292,9 @@ namespace EVYELI4TARAFADA
                         double takimYaricap = _ayarlar.Freze.Cap / 2.0;
                         double netRadius = R - takimYaricap;
                         if (netRadius < 0.1) netRadius = 0.1;
+                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         _gcode.HizliGit(c: 0);
+                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -90);
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                         
@@ -1341,6 +1343,7 @@ namespace EVYELI4TARAFADA
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
                         _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: 0);
                     }
                 }
 
@@ -1372,6 +1375,7 @@ namespace EVYELI4TARAFADA
 
                     // Freze aktif et
                     _gcode.HizliGit(c: 0);
+                    if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -90);
                     _gcode.HizliGit(z: frezeGuvenliZ);
                     _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                     if (_ayarlar.Freze.DevirHizi > 0)
@@ -1387,6 +1391,7 @@ namespace EVYELI4TARAFADA
                     _gcode.HizliGit(z: frezeGuvenliZ);
                     _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
                     _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                    if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: 0);
                     _gcode.KodEkle("(--- BATARYA TAPASI BİTİŞİ ---)");
                 }
 
@@ -1423,6 +1428,7 @@ namespace EVYELI4TARAFADA
                         double merkezY = solAlt ? (yReferansArka - evyeAbsY - tapaYaricap) : (evyeAbsY + tapaYaricap);
 
                         _gcode.HizliGit(c: 0);
+                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -90);
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                         if (_ayarlar.Freze.DevirHizi > 0)
@@ -1437,6 +1443,7 @@ namespace EVYELI4TARAFADA
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
                         _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: 0);
                         _gcode.KodEkle("(--- DAİRESEL EVYE FREZE KESİMİ BİTİŞİ ---)");
                     }
                     else
