@@ -190,7 +190,7 @@ namespace EVYELI4TARAFADA
                         _gcode.KodEkle("(--- SOL ÇITA KESİMİ BAŞLANGICI ---)");
                         double kesimNoktasi = xSol - (tas.TesterePayi / 2.0) - CITA_ARA_BOSLUK;
                         // A) DÜZ KESİM
-                        double xDuzleme = kesimNoktasi - tas.CitaGenisligi - (tas.TesterePayi / 2.0);
+                        double xDuzleme = kesimNoktasi - tas.CitaGenisligi + (tas.TesterePayi / 2.0);
                         if (!sonPozisyonYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         KafayiKaldirVeKonumlan(-90, xDuzleme, yArka + GIRIS_PAYI);
                         _gcode.HizliGit(z: duzGuvenliZ);
@@ -884,7 +884,7 @@ namespace EVYELI4TARAFADA
                     {
                         _gcode.KodEkle("(--- SOL ÇITA KESİMİ BAŞLANGICI ---)");
                         double kesimNoktasi = xSol - (tas.TesterePayi / 2.0) - CITA_ARA_BOSLUK;
-                        double xDuzleme = kesimNoktasi - tas.CitaGenisligi - (tas.TesterePayi / 2.0);
+                        double xDuzleme = kesimNoktasi - tas.CitaGenisligi + (tas.TesterePayi / 2.0);
                         if (!_spYukarida) _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         KafayiKaldirVeKonumlan(-90, xDuzleme, yArka + GIRIS_PAYI);
                         _gcode.HizliGit(z: duzGuvenliZ);
