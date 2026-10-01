@@ -1286,15 +1286,21 @@ namespace EVYELI4TARAFADA
                         double fX = _ayarlar.Freze.X_Ofseti;
                         double fY = _ayarlar.Freze.Y_Ofseti;
                         double fZ = _ayarlar.Freze.Z_Ofseti;
+                        double frezeGuvenlikZ = _ayarlar.Freze.GuvenlikMesafesi > 0 ? _ayarlar.Freze.GuvenlikMesafesi : kafaYatmaGuvenlikZ;
                         double frezeGuvenliZ = duzGuvenliZ + fZ;
+                        if (frezeGuvenliZ > frezeGuvenlikZ) frezeGuvenliZ = frezeGuvenlikZ;
                         double frezeDalmaZ = duzKesimZ + fZ;
                         double R = evye.KoseRadiusu;
                         double takimYaricap = _ayarlar.Freze.Cap / 2.0;
                         double netRadius = R - takimYaricap;
                         if (netRadius < 0.1) netRadius = 0.1;
-                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        _gcode.HizliGit(z: frezeGuvenlikZ);
+                        _gcode.KodEkle("M5");
+                        if (_ayarlar.Freze.SpindleDurmaSuresi > 0)
+                            _gcode.KodEkle($"G4 P{_ayarlar.Freze.SpindleDurmaSuresi.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
                         _gcode.HizliGit(c: 0);
-                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -90);
+                        if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                            _gcode.HizliGit(a: -90);
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                         
@@ -1342,40 +1348,45 @@ namespace EVYELI4TARAFADA
 
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
-                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: 0);
+                        _gcode.HizliGit(z: frezeGuvenlikZ);
+                        if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                            _gcode.HizliGit(a: 0);
                     }
                 }
 
                 // === BATARYA TAPASI (Dairesel Freze Kesim) ===
                 if (evye.Tip == EvyeTipi.BataryaTapasi && _ayarlar.FrezeModuAktif)
                 {
+                    double frezeGuvenlikZ = _ayarlar.Freze.GuvenlikMesafesi > 0 ? _ayarlar.Freze.GuvenlikMesafesi : kafaYatmaGuvenlikZ;
                     _gcode.KodEkle("(--- BATARYA TAPASI BAŞLANGICI ---)");
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                    _gcode.HizliGit(z: frezeGuvenlikZ);
                     KafayiKaldir(0);
 
                     double fX = _ayarlar.Freze.X_Ofseti;
                     double fY = _ayarlar.Freze.Y_Ofseti;
                     double fZ = _ayarlar.Freze.Z_Ofseti;
                     double frezeGuvenliZ = duzGuvenliZ + fZ;
+                    if (frezeGuvenliZ > frezeGuvenlikZ) frezeGuvenliZ = frezeGuvenlikZ;
                     double frezeDalmaZ = duzKesimZ + fZ;
                     double fDalma = _ayarlar.Freze.DalmaHizi;
                     double fIlerleme = _ayarlar.Freze.IlerlemeHizi;
 
-                    // Batarya tapası çapı = evye.En olarak kullanılır (kullanıcı girdiği çap)
                     double tapaCapi = evye.En;
                     double tapaYaricap = tapaCapi / 2.0;
                     double takimYaricap = _ayarlar.Freze.Cap / 2.0;
                     double netRadius = tapaYaricap - takimYaricap;
                     if (netRadius < 0.1) netRadius = 0.1;
 
-                    // Merkez koordinatları (evye konumuna göre)
                     double merkezX = evyeAbsX + tapaYaricap;
                     double merkezY = solAlt ? (yReferansArka - evyeAbsY - tapaYaricap) : (evyeAbsY + tapaYaricap);
 
-                    // Freze aktif et
+                    _gcode.HizliGit(z: frezeGuvenlikZ);
+                    _gcode.KodEkle("M5");
+                    if (_ayarlar.Freze.SpindleDurmaSuresi > 0)
+                        _gcode.KodEkle($"G4 P{_ayarlar.Freze.SpindleDurmaSuresi.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
                     _gcode.HizliGit(c: 0);
-                    if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -90);
+                    if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                        _gcode.HizliGit(a: -90);
                     _gcode.HizliGit(z: frezeGuvenliZ);
                     _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                     if (_ayarlar.Freze.DevirHizi > 0)
@@ -1384,14 +1395,14 @@ namespace EVYELI4TARAFADA
 
                     _gcode.KodEkle($"(BATARYA TAPASI ÇAP={tapaCapi:F1} MM, MERKEZ X={merkezX:F1} Y={merkezY:F1})");
 
-                    // 360° tam daire arc noktaları oluştur
                     List<PointD> daireNoktalar = GetArcPoints(merkezX, merkezY, netRadius, 0, 360, 2);
-                    ZigzagKesimYap(daireNoktalar, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, solAlt ? false : false, 0); // Batarya tapası: merkezY zaten dönüştürüldü
+                    ZigzagKesimYap(daireNoktalar, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, solAlt ? false : false, 0);
 
                     _gcode.HizliGit(z: frezeGuvenliZ);
                     _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
-                    _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                    if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: 0);
+                    _gcode.HizliGit(z: frezeGuvenlikZ);
+                    if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                        _gcode.HizliGit(a: 0);
                     _gcode.KodEkle("(--- BATARYA TAPASI BİTİŞİ ---)");
                 }
 
@@ -1405,15 +1416,16 @@ namespace EVYELI4TARAFADA
 
                     if (evye.DaireKesimYontemi == DaireselKesimYontemi.Freze && _ayarlar.FrezeModuAktif)
                     {
-                        // Freze ile daire kesimi — BataryaTapası ile aynı mantık
+                        double frezeGuvenlikZ = _ayarlar.Freze.GuvenlikMesafesi > 0 ? _ayarlar.Freze.GuvenlikMesafesi : kafaYatmaGuvenlikZ;
                         _gcode.KodEkle("(--- DAİRESEL EVYE FREZE KESİMİ BAŞLANGICI ---)");
-                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
+                        _gcode.HizliGit(z: frezeGuvenlikZ);
                         KafayiKaldir(0);
 
                         double fX = _ayarlar.Freze.X_Ofseti;
                         double fY = _ayarlar.Freze.Y_Ofseti;
                         double fZ = _ayarlar.Freze.Z_Ofseti;
                         double frezeGuvenliZ = duzGuvenliZ + fZ;
+                        if (frezeGuvenliZ > frezeGuvenlikZ) frezeGuvenliZ = frezeGuvenlikZ;
                         double frezeDalmaZ = duzKesimZ + fZ;
                         double fDalma = _ayarlar.Freze.DalmaHizi * hizOrani;
                         double fIlerleme = _ayarlar.Freze.IlerlemeHizi * hizOrani;
@@ -1427,8 +1439,13 @@ namespace EVYELI4TARAFADA
                         double merkezX = evyeAbsX + tapaYaricap;
                         double merkezY = solAlt ? (yReferansArka - evyeAbsY - tapaYaricap) : (evyeAbsY + tapaYaricap);
 
+                        _gcode.HizliGit(z: frezeGuvenlikZ);
+                        _gcode.KodEkle("M5");
+                        if (_ayarlar.Freze.SpindleDurmaSuresi > 0)
+                            _gcode.KodEkle($"G4 P{_ayarlar.Freze.SpindleDurmaSuresi.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
                         _gcode.HizliGit(c: 0);
-                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: -90);
+                        if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                            _gcode.HizliGit(a: -90);
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                         if (_ayarlar.Freze.DevirHizi > 0)
@@ -1438,12 +1455,13 @@ namespace EVYELI4TARAFADA
                         _gcode.KodEkle($"(DAİRESEL EVYE FREZE ÇAP={tapaCapi:F1} MM, MERKEZ X={merkezX:F1} Y={merkezY:F1})");
 
                         List<PointD> daireNoktalar = GetArcPoints(merkezX, merkezY, netRadius, 0, 360, 2);
-                        ZigzagKesimYap(daireNoktalar, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, false, 0); // merkezY zaten dönüştürüldü
+                        ZigzagKesimYap(daireNoktalar, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, false, 0);
 
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
-                        _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
-                        if (_ayarlar.MotorluAciEkseni) _gcode.HizliGit(a: 0);
+                        _gcode.HizliGit(z: frezeGuvenlikZ);
+                        if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                            _gcode.HizliGit(a: 0);
                         _gcode.KodEkle("(--- DAİRESEL EVYE FREZE KESİMİ BİTİŞİ ---)");
                     }
                     else

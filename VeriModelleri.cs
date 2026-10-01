@@ -66,8 +66,14 @@ namespace EVYELI4TARAFADA
     /// </summary>
     public enum ReferansNoktasi
     {
-        SolUst,   // Mevcut: yArka=0, yOn=-Boy (4. çeyrek)
-        SolAlt    // Yeni:   yOn=0,   yArka=+Boy (1. çeyrek)
+        SolUst,
+        SolAlt
+    }
+
+    public enum FrezeSistemi
+    {
+        Pnomatik,
+        TestereMilinde
     }
 
     public class TasBilgisi
@@ -196,6 +202,7 @@ namespace EVYELI4TARAFADA
 
     public class FrezeAyarlari
     {
+        public FrezeSistemi SistemTipi { get; set; } = FrezeSistemi.TestereMilinde;
         public string AktifEtmeKodu { get; set; } = "M50";
         public string PasifEtmeKodu { get; set; } = "M51";
         public double X_Ofseti { get; set; }
@@ -203,11 +210,11 @@ namespace EVYELI4TARAFADA
         public double Z_Ofseti { get; set; }
         public double Cap { get; set; }
         public double UzatmaMesafesi { get; set; } = 10.0;
-        
-        // YENİ: Frezeye Özel Hızlar
+        public double SpindleDurmaSuresi { get; set; } = 5.0;
         public double IlerlemeHizi { get; set; } = 1000.0;
         public double DalmaHizi { get; set; } = 300.0;
         public double DevirHizi { get; set; } = 8000.0;
+        public double GuvenlikMesafesi { get; set; } = 50.0;
     }
 
     /// <summary>

@@ -29,9 +29,9 @@ namespace EVYELI4TARAFADA
         private TextBox txtKodYatirTetik, txtKodYatirIslem;
         private TextBox txtKodKaldirTetik, txtKodKaldirIslem;
 
-        // 3. Freze
-        private TextBox txtFrezeX, txtFrezeY, txtFrezeZ, txtFrezeCap, txtFrezeUzatma, txtFrezeAktif, txtFrezePasif;
-        private TextBox txtFrezeIlerleme, txtFrezeDalma, txtFrezeDevir; // YENİ: Hız kutuları
+        private TextBox txtFrezeX, txtFrezeY, txtFrezeZ, txtFrezeCap, txtFrezeUzatma, txtFrezeAktif, txtFrezePasif, txtFrezeSpindleDurma, txtFrezeGuvenlik;
+        private TextBox txtFrezeIlerleme, txtFrezeDalma, txtFrezeDevir;
+        private RadioButton rbFrezePnomatik, rbFrezeTestereMili;
 
 
 
@@ -206,6 +206,12 @@ namespace EVYELI4TARAFADA
 
                 txtFrezeAktif.Text = _ayarlar.Freze.AktifEtmeKodu;
                 txtFrezePasif.Text = _ayarlar.Freze.PasifEtmeKodu;
+                if (txtFrezeSpindleDurma != null) txtFrezeSpindleDurma.Text = _ayarlar.Freze.SpindleDurmaSuresi.ToString();
+                if (txtFrezeGuvenlik != null) txtFrezeGuvenlik.Text = _ayarlar.Freze.GuvenlikMesafesi.ToString();
+                if (_ayarlar.Freze.SistemTipi == FrezeSistemi.Pnomatik)
+                    rbFrezePnomatik.Checked = true;
+                else
+                    rbFrezeTestereMili.Checked = true;
             }
 
             txtOnZ.Text = _ayarlar.Kalibrasyon.On_Z_Farki.ToString();
@@ -295,6 +301,9 @@ namespace EVYELI4TARAFADA
 
                 _ayarlar.Freze.AktifEtmeKodu = txtFrezeAktif.Text;
                 _ayarlar.Freze.PasifEtmeKodu = txtFrezePasif.Text;
+                _ayarlar.Freze.SpindleDurmaSuresi = Oku(txtFrezeSpindleDurma);
+                _ayarlar.Freze.GuvenlikMesafesi = Oku(txtFrezeGuvenlik);
+                _ayarlar.Freze.SistemTipi = rbFrezePnomatik.Checked ? FrezeSistemi.Pnomatik : FrezeSistemi.TestereMilinde;
             }
 
           
@@ -875,6 +884,39 @@ namespace EVYELI4TARAFADA
                 Panel cardFreze = CreateCard(Dil.Al("milling_params"), yPos);
                 cardY = 40;
 
+                Label lblFrezeSistem = new Label
+                {
+                    Text = Dil.Al("milling_system_type"),
+                    Location = new Point(25, cardY),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(52, 58, 64)
+                };
+                cardFreze.Controls.Add(lblFrezeSistem);
+                cardY += 28;
+
+                rbFrezePnomatik = new RadioButton
+                {
+                    Text = Dil.Al("milling_side_pneumatic"),
+                    Location = new Point(25, cardY),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(52, 58, 64)
+                };
+                cardFreze.Controls.Add(rbFrezePnomatik);
+                cardY += 28;
+
+                rbFrezeTestereMili = new RadioButton
+                {
+                    Text = Dil.Al("milling_saw_shaft"),
+                    Location = new Point(25, cardY),
+                    AutoSize = true,
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(52, 58, 64)
+                };
+                cardFreze.Controls.Add(rbFrezeTestereMili);
+                cardY += 35;
+
                 AddModernInput(cardFreze, Dil.Al("x_offset"), "mm", ref txtFrezeX, cardY); cardY += 50;
                 AddModernInput(cardFreze, Dil.Al("y_offset"), "mm", ref txtFrezeY, cardY); cardY += 50;
                 AddModernInput(cardFreze, Dil.Al("z_offset"), "mm", ref txtFrezeZ, cardY); cardY += 50;
@@ -888,6 +930,8 @@ namespace EVYELI4TARAFADA
 
                 AddModernInput(cardFreze, Dil.Al("active_m_code"), "", ref txtFrezeAktif, cardY); cardY += 50;
                 AddModernInput(cardFreze, Dil.Al("passive_m_code"), "", ref txtFrezePasif, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("spindle_stop_wait"), Dil.Al("seconds"), ref txtFrezeSpindleDurma, cardY); cardY += 50;
+                AddModernInput(cardFreze, Dil.Al("mill_safety_distance"), "mm", ref txtFrezeGuvenlik, cardY); cardY += 50;
 
                 cardFreze.Height = cardY + 20;
                 panelFreze.Controls.Add(cardFreze);

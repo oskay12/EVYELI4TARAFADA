@@ -1889,6 +1889,26 @@ namespace EVYELI4TARAFADA
                 ["tr"] = "Taş kırpılamadı!", ["en"] = "Stone crop failed!",
                 ["sq"] = "Prerja e gurit dështoi!", ["mk"] = "Отсекувањето на каменот не успеа!"
             },
+            ["spindle_stop_wait"] = new Dictionary<string, string> {
+                ["tr"] = "Spindle Durma Beklemesi", ["en"] = "Spindle Stop Wait",
+                ["sq"] = "Pritja e Ndalimit të Spindlit", ["mk"] = "Чекање за запирање на вретеното"
+            },
+            ["milling_system_type"] = new Dictionary<string, string> {
+                ["tr"] = "Freze Sistemi / Montaj Tipi", ["en"] = "Milling System / Mounting Type",
+                ["sq"] = "Lloji i Sistemit të Frezimit", ["mk"] = "Тип на систем за глодање"
+            },
+            ["milling_side_pneumatic"] = new Dictionary<string, string> {
+                ["tr"] = "Yandan Pnömatik Çıkan Spindle", ["en"] = "Side Pneumatic Spindle",
+                ["sq"] = "Spindle Pneumatik Anësor", ["mk"] = "Странично пневматско вретено"
+            },
+            ["milling_saw_shaft"] = new Dictionary<string, string> {
+                ["tr"] = "Testere Milinde (Kafadan A-90 Yatmalı)", ["en"] = "On Saw Shaft (Head A-90 Tilt)",
+                ["sq"] = "Në Boshtin e Sharrës (Me anim Koke A-90)", ["mk"] = "На оската на пилата (со навалување A-90)"
+            },
+            ["mill_safety_distance"] = new Dictionary<string, string> {
+                ["tr"] = "Freze Güvenlik Mesafesi (Z)", ["en"] = "Milling Safety Distance (Z)",
+                ["sq"] = "Distanca e Sigurisë së Frezimit (Z)", ["mk"] = "Безбедносно растојание за глодање (Z)"
+            },
         };
     }
 }
