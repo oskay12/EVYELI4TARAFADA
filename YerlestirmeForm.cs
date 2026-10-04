@@ -70,15 +70,34 @@ namespace EVYELI4TARAFADA
             _cizici = new SekilCizici();
             _oncekiGruplar = oncekiGruplar ?? new List<TezgahKesimGrubu>();
 
-            // Tabla boyutlarını ayarlardan yükle
+            if (_tas != null)
+            {
+                _ofsetX = _tas.OfsetX;
+                _ofsetY = _tas.OfsetY;
+                _aci = _tas.DondurmeAcisi;
+                _merkezX = _tas.DondurmeMerkeziX;
+                _merkezY = _tas.DondurmeMerkeziY;
+            }
+
             var ayarlar = AyarYoneticisi.Yukle();
             _tablaEn = (ayarlar != null && ayarlar.TablaEn > 0) ? ayarlar.TablaEn : 3200;
             _tablaBoy = (ayarlar != null && ayarlar.TablaBoy > 0) ? ayarlar.TablaBoy : 2100;
 
-            // Otomatik tabla boyutu: tüm plakaların max boyutundan 10mm büyük
-            TablaOtomatikBoyutHesapla();
+            if (_tas != null && _plan != null && _tas.CitaGenisligi > 0)
+            {
+                double gap = (_tas.TesterePayi / 2.0) + _cizici.CitaBoslugu;
+                bool solAlt = ayarlar?.ReferansNoktasi == ReferansNoktasi.SolAlt;
+                if (_ofsetX == 0 && _plan.Kenar1_Cita)
+                {
+                    _ofsetX = Math.Round(_tas.CitaGenisligi + gap + 10, 1);
+                }
+                if (_ofsetY == 0 && solAlt && _plan.Kenar2_Cita)
+                {
+                    _ofsetY = Math.Round(_tas.CitaGenisligi + gap + 10, 1);
+                }
+            }
 
-            // Varsayılan merkez: plaka merkezi
+            TablaOtomatikBoyutHesapla();
             MerkeziGuncelle();
             InitializeUI();
         }
@@ -121,10 +140,10 @@ namespace EVYELI4TARAFADA
             ustPanel.Controls.Add(MakeLabel("│", px, py - 4, new Font("Segoe UI", 12F), Color.Gray)); px += 18;
 
             ustPanel.Controls.Add(MakeLabel(Dil.Al("offset_x"), px, py, lblFont, cyan)); px += 58;
-            _txtOfsetX = MakeTextBox("0", px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetX); px += 68;
+            _txtOfsetX = MakeTextBox(_ofsetX.ToString("F1"), px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetX); px += 68;
 
             ustPanel.Controls.Add(MakeLabel("Y:", px, py, lblFont, cyan)); px += 20;
-            _txtOfsetY = MakeTextBox("0", px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetY); px += 75;
+            _txtOfsetY = MakeTextBox(_ofsetY.ToString("F1"), px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetY); px += 75;
 
             // Uygula butonu (her iki satır için de)
             Button btnUygula = new Button
@@ -168,7 +187,7 @@ namespace EVYELI4TARAFADA
             Color gold = Color.FromArgb(255, 215, 0);
 
             ustPanel.Controls.Add(MakeLabel(Dil.Al("angle_deg"), px, py, lblFont, gold)); px += 55;
-            _txtAci = MakeTextBox("0", px, py, 55, txtFont, gold); ustPanel.Controls.Add(_txtAci); px += 70;
+            _txtAci = MakeTextBox(_aci.ToString("F1"), px, py, 55, txtFont, gold); ustPanel.Controls.Add(_txtAci); px += 70;
 
             ustPanel.Controls.Add(MakeLabel(Dil.Al("center_label"), px, py, lblFont, gold)); px += 55;
             _cmbMerkez = new ComboBox
@@ -691,11 +710,18 @@ namespace EVYELI4TARAFADA
         // ═══════════════════════════════════════
         private void BtnOnayla_Click(object sender, EventArgs e)
         {
-            // Plaka tablaya sığıyor mu kontrol et
-            double enIhtiyac = _ofsetX + _tas.En + _tas.TesterePayi;
-            double boyIhtiyac = Math.Abs(_ofsetY) + _tas.Boy + _tas.TesterePayi;
+            double gap = (_tas.TesterePayi / 2.0) + _cizici.CitaBoslugu;
+            double ekstraSol = (_tas.CitaGenisligi > 0 && _plan.Kenar1_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+            double ekstraSag = (_tas.CitaGenisligi > 0 && _plan.Kenar3_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+            double ekstraOn = (_tas.CitaGenisligi > 0 && _plan.Kenar2_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+            double ekstraArka = (_tas.CitaGenisligi > 0 && _plan.Kenar4_Cita) ? (_tas.CitaGenisligi + gap) : 0;
 
-            if (enIhtiyac > _tablaEn || boyIhtiyac > _tablaBoy)
+            double enIhtiyac = _ofsetX + _tas.En + _tas.TesterePayi + ekstraSag;
+            double boyIhtiyac = Math.Abs(_ofsetY) + _tas.Boy + _tas.TesterePayi + ekstraArka + ekstraOn;
+            bool solAlt = AyarYoneticisi.Yukle()?.ReferansNoktasi == ReferansNoktasi.SolAlt;
+            bool disariTasti = (_ofsetX - ekstraSol < -0.1) || (solAlt && (_ofsetY - ekstraOn < -0.1));
+
+            if (enIhtiyac > _tablaEn || boyIhtiyac > _tablaBoy || disariTasti)
             {
                 var sonuc = MessageBox.Show(
                     Dil.Al("slab_too_big") + $"\n" +
@@ -834,7 +860,18 @@ namespace EVYELI4TARAFADA
 
         private void DurumGuncelle()
         {
-            _lblOfset.Text = $"Ofset: X={_ofsetX:F1}  Y={_ofsetY:F1}  |  Açı: {_aci:F1}°";
+            string citaBilgi = "";
+            if (_tas != null && _plan != null && _tas.CitaGenisligi > 0)
+            {
+                var kenarlar = new List<string>();
+                if (_plan.Kenar1_Cita) kenarlar.Add(Dil.Al("left_short"));
+                if (_plan.Kenar2_Cita) kenarlar.Add(Dil.Al("front_short"));
+                if (_plan.Kenar3_Cita) kenarlar.Add(Dil.Al("right_short"));
+                if (_plan.Kenar4_Cita) kenarlar.Add(Dil.Al("back_short"));
+                if (kenarlar.Count > 0)
+                    citaBilgi = $"  |  {Dil.Al("strip")}: {_tas.CitaGenisligi:F0}mm ({string.Join(",", kenarlar)})";
+            }
+            _lblOfset.Text = $"Ofset: X={_ofsetX:F1}  Y={_ofsetY:F1}  |  Açı: {_aci:F1}°" + citaBilgi;
             _txtOfsetX.Text = _ofsetX.ToString("F1");
             _txtOfsetY.Text = _ofsetY.ToString("F1");
             _txtAci.Text = _aci.ToString("F1");
@@ -850,27 +887,34 @@ namespace EVYELI4TARAFADA
             return 0;
         }
 
-        /// <summary>
-        /// Tüm plakaların (mevcut + önceki) kapladığı alana göre
-        /// tabla boyutlarını otomatik hesaplar. En az 10mm (1cm) pay bırakır.
-        /// </summary>
         private void TablaOtomatikBoyutHesapla()
         {
-            double maxEn = _tas.En + _tas.TesterePayi * 2;
-            double maxBoy = _tas.Boy + _tas.TesterePayi * 2;
+            double gap = (_tas.TesterePayi / 2.0) + _cizici.CitaBoslugu;
+            double ekstraSol = (_tas.CitaGenisligi > 0 && _plan.Kenar1_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+            double ekstraSag = (_tas.CitaGenisligi > 0 && _plan.Kenar3_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+            double ekstraOn = (_tas.CitaGenisligi > 0 && _plan.Kenar2_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+            double ekstraArka = (_tas.CitaGenisligi > 0 && _plan.Kenar4_Cita) ? (_tas.CitaGenisligi + gap) : 0;
+
+            double maxEn = _ofsetX + _tas.En + _tas.TesterePayi * 2 + ekstraSag;
+            if (ekstraSol > _ofsetX) maxEn += (ekstraSol - _ofsetX);
+            double maxBoy = Math.Abs(_ofsetY) + _tas.Boy + _tas.TesterePayi * 2 + ekstraArka + ekstraOn;
 
             if (_oncekiGruplar != null)
             {
                 foreach (var grup in _oncekiGruplar)
                 {
-                    double gEn = grup.Tas.OfsetX + grup.Tas.En + grup.Tas.TesterePayi * 2;
-                    double gBoy = Math.Abs(grup.Tas.OfsetY) + grup.Tas.Boy + grup.Tas.TesterePayi * 2;
+                    double gGap = (grup.Tas.TesterePayi / 2.0) + _cizici.CitaBoslugu;
+                    double gEkstraSag = (grup.Tas.CitaGenisligi > 0 && grup.Plan.Kenar3_Cita) ? (grup.Tas.CitaGenisligi + gGap) : 0;
+                    double gEkstraArka = (grup.Tas.CitaGenisligi > 0 && grup.Plan.Kenar4_Cita) ? (grup.Tas.CitaGenisligi + gGap) : 0;
+                    double gEkstraOn = (grup.Tas.CitaGenisligi > 0 && grup.Plan.Kenar2_Cita) ? (grup.Tas.CitaGenisligi + gGap) : 0;
+
+                    double gEn = grup.Tas.OfsetX + grup.Tas.En + grup.Tas.TesterePayi * 2 + gEkstraSag;
+                    double gBoy = Math.Abs(grup.Tas.OfsetY) + grup.Tas.Boy + grup.Tas.TesterePayi * 2 + gEkstraArka + gEkstraOn;
                     if (gEn > maxEn) maxEn = gEn;
                     if (gBoy > maxBoy) maxBoy = gBoy;
                 }
             }
 
-            // 10mm (1cm) pay ekle, en az mevcut tabla değerlerini koru
             double hesaplananEn = maxEn + 10;
             double hesaplananBoy = maxBoy + 10;
 

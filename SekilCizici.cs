@@ -25,11 +25,15 @@ namespace EVYELI4TARAFADA
         private static readonly Color OlcuRenk = Color.FromArgb(200, 200, 200);
         private static readonly Color SifirNoktaRenk = Color.FromArgb(255, 50, 50);
         private static readonly Color MerkezRenk = Color.FromArgb(255, 215, 0); // Altın sarısı
+        private static readonly Color CitaRenk = Color.FromArgb(205, 150, 90);
+        private static readonly Color CitaKenarRenk = Color.FromArgb(160, 110, 50);
 
         private double _olcek;
         private int _marjX, _marjY;
         private double _tablaEn, _tablaBoy;
         private bool _solAlt = false;
+        private double _citaBoslugu = 3.0;
+        public double CitaBoslugu => _citaBoslugu;
 
         /// <summary>True ise fotoğraf arka planda var — şekiller yarı-saydam çizilir, taş deseni görünsün.</summary>
         public bool FotoAktif { get; set; } = false;
@@ -38,7 +42,9 @@ namespace EVYELI4TARAFADA
         {
             _tablaEn = tablaEn;
             _tablaBoy = tablaBoy;
-            _solAlt = AyarYoneticisi.Yukle()?.ReferansNoktasi == ReferansNoktasi.SolAlt;
+            var ayarlar = AyarYoneticisi.Yukle();
+            _solAlt = ayarlar?.ReferansNoktasi == ReferansNoktasi.SolAlt;
+            _citaBoslugu = (ayarlar != null && ayarlar.TezgahCitaBoslugu > 0) ? ayarlar.TezgahCitaBoslugu : 3.0;
 
             double olcekX = (panelW - 80) / tablaEn;
             double olcekY = (panelH - 80) / tablaBoy;
@@ -137,6 +143,7 @@ namespace EVYELI4TARAFADA
             PlakaCiz(g, tas, ofsetX, ofsetY);
             KenarlarCiz(g, tas, plan, ofsetX, ofsetY);
             EvyelerCiz(g, tas, ofsetX, ofsetY);
+            CitalarCiz(g, tas, plan, ofsetX, ofsetY);
 
             // Transform geri yükle
             g.Transform = savedTransform;
@@ -154,6 +161,174 @@ namespace EVYELI4TARAFADA
                     g.DrawEllipse(pen, mcx - 6, mcy - 6, 12, 12);
                 }
             }
+        }
+
+        private void CitalarCiz(Graphics g, TasBilgisi tas, KesimPlani plan, double ofsetX, double ofsetY, Color? ozelRenk = null)
+        {
+            if (tas == null || plan == null || tas.CitaGenisligi <= 0) return;
+            if (!plan.Kenar1_Cita && !plan.Kenar2_Cita && !plan.Kenar3_Cita && !plan.Kenar4_Cita) return;
+
+            double cw = tas.CitaGenisligi;
+            double tp = tas.TesterePayi;
+            double gap = (tp / 2.0) + _citaBoslugu;
+
+            Color dolguRenk = ozelRenk.HasValue
+                ? Color.FromArgb(100, ozelRenk.Value.R, ozelRenk.Value.G, ozelRenk.Value.B)
+                : (FotoAktif ? Color.FromArgb(70, CitaRenk.R, CitaRenk.G, CitaRenk.B) : CitaRenk);
+
+            Color kenarRenk = ozelRenk.HasValue
+                ? Color.FromArgb(180, ozelRenk.Value.R, ozelRenk.Value.G, ozelRenk.Value.B)
+                : (FotoAktif ? Color.FromArgb(180, CitaKenarRenk.R, CitaKenarRenk.G, CitaKenarRenk.B) : CitaKenarRenk);
+
+            double yArka = _solAlt ? (ofsetY + tas.Boy) : ofsetY;
+            double yOn = _solAlt ? ofsetY : (ofsetY - tas.Boy);
+
+            int syArka = ToScreenY(yArka);
+            int syOn = ToScreenY(yOn);
+            int syTop = Math.Min(syArka, syOn);
+            int shBoy = Math.Abs(syOn - syArka);
+            if (shBoy < 2) shBoy = 2;
+
+            int sxSol = ToScreenX(ofsetX);
+            int swEn = (int)(tas.En * _olcek);
+            if (swEn < 2) swEn = 2;
+
+            using (var fill = new SolidBrush(dolguRenk))
+            using (var border = new Pen(kenarRenk, 1.5f))
+            using (var pen45 = new Pen(Kesim45Renk, 2.5f))
+            using (var penDuz = new Pen(KesimDuzRenk, 2.5f))
+            using (var penTestere = new Pen(Color.FromArgb(120, 255, 255, 255), 1f) { DashStyle = DashStyle.Dash })
+            using (var font = new Font("Segoe UI", 7.5F, FontStyle.Bold))
+            using (var textBrush = new SolidBrush(Color.White))
+            {
+                string stripText = $"{Dil.Al("strip")} {cw:0} mm";
+
+                if (plan.Kenar1_Cita)
+                {
+                    double xOuter = ofsetX - gap - cw;
+                    int sx = ToScreenX(xOuter);
+                    int sw = (int)(cw * _olcek);
+                    if (sw < 2) sw = 2;
+
+                    g.FillRectangle(fill, sx, syTop, sw, shBoy);
+                    g.DrawRectangle(border, sx, syTop, sw, shBoy);
+                    g.DrawLine(pen45, sx + sw, syTop, sx + sw, syTop + shBoy);
+                    g.DrawLine(penDuz, sx, syTop, sx, syTop + shBoy);
+
+                    int sxGap = ToScreenX(ofsetX - gap / 2.0);
+                    g.DrawLine(penTestere, sxGap, syTop, sxGap, syTop + shBoy);
+
+                    CitaMetinDikeyCiz(g, stripText, cw, sx, syTop, sw, shBoy, font, textBrush);
+                }
+
+                if (plan.Kenar2_Cita)
+                {
+                    double yInner = yOn - gap;
+                    double yOuter = yOn - gap - cw;
+                    int syInner = ToScreenY(yInner);
+                    int syOuter = ToScreenY(yOuter);
+                    int sy = Math.Min(syInner, syOuter);
+                    int sh = Math.Abs(syInner - syOuter);
+                    if (sh < 2) sh = 2;
+
+                    g.FillRectangle(fill, sxSol, sy, swEn, sh);
+                    g.DrawRectangle(border, sxSol, sy, swEn, sh);
+
+                    int syCita45 = ToScreenY(yInner);
+                    int syCitaDuz = ToScreenY(yOuter);
+                    g.DrawLine(pen45, sxSol, syCita45, sxSol + swEn, syCita45);
+                    g.DrawLine(penDuz, sxSol, syCitaDuz, sxSol + swEn, syCitaDuz);
+
+                    int syGap = ToScreenY(yOn - gap / 2.0);
+                    g.DrawLine(penTestere, sxSol, syGap, sxSol + swEn, syGap);
+
+                    CitaMetinYatayCiz(g, stripText, cw, sxSol, sy, swEn, sh, font, textBrush);
+                }
+
+                if (plan.Kenar3_Cita)
+                {
+                    double xInner = ofsetX + tas.En + gap;
+                    int sx = ToScreenX(xInner);
+                    int sw = (int)(cw * _olcek);
+                    if (sw < 2) sw = 2;
+
+                    g.FillRectangle(fill, sx, syTop, sw, shBoy);
+                    g.DrawRectangle(border, sx, syTop, sw, shBoy);
+                    g.DrawLine(pen45, sx, syTop, sx, syTop + shBoy);
+                    g.DrawLine(penDuz, sx + sw, syTop, sx + sw, syTop + shBoy);
+
+                    int sxGap = ToScreenX(ofsetX + tas.En + gap / 2.0);
+                    g.DrawLine(penTestere, sxGap, syTop, sxGap, syTop + shBoy);
+
+                    CitaMetinDikeyCiz(g, stripText, cw, sx, syTop, sw, shBoy, font, textBrush);
+                }
+
+                if (plan.Kenar4_Cita)
+                {
+                    double yInner = yArka + gap;
+                    double yOuter = yArka + gap + cw;
+                    int syInner = ToScreenY(yInner);
+                    int syOuter = ToScreenY(yOuter);
+                    int sy = Math.Min(syInner, syOuter);
+                    int sh = Math.Abs(syInner - syOuter);
+                    if (sh < 2) sh = 2;
+
+                    g.FillRectangle(fill, sxSol, sy, swEn, sh);
+                    g.DrawRectangle(border, sxSol, sy, swEn, sh);
+
+                    int syCita45 = ToScreenY(yInner);
+                    int syCitaDuz = ToScreenY(yOuter);
+                    g.DrawLine(pen45, sxSol, syCita45, sxSol + swEn, syCita45);
+                    g.DrawLine(penDuz, sxSol, syCitaDuz, sxSol + swEn, syCitaDuz);
+
+                    int syGap = ToScreenY(yArka + gap / 2.0);
+                    g.DrawLine(penTestere, sxSol, syGap, sxSol + swEn, syGap);
+
+                    CitaMetinYatayCiz(g, stripText, cw, sxSol, sy, swEn, sh, font, textBrush);
+                }
+            }
+        }
+
+        private void CitaMetinYatayCiz(Graphics g, string text, double cw, int x, int y, int w, int h, Font font, Brush brush)
+        {
+            if (h < 9) return;
+            SizeF sz = g.MeasureString(text, font);
+            float cx = x + w / 2f;
+            float cy = y + h / 2f;
+            if (w > sz.Width + 4 && h >= sz.Height)
+            {
+                g.DrawString(text, font, brush, cx - sz.Width / 2f, cy - sz.Height / 2f);
+            }
+            else
+            {
+                string kisa = $"{cw:0}";
+                SizeF sz2 = g.MeasureString(kisa, font);
+                if (w > sz2.Width && h >= sz2.Height)
+                    g.DrawString(kisa, font, brush, cx - sz2.Width / 2f, cy - sz2.Height / 2f);
+            }
+        }
+
+        private void CitaMetinDikeyCiz(Graphics g, string text, double cw, int x, int y, int w, int h, Font font, Brush brush)
+        {
+            if (w < 9) return;
+            float cx = x + w / 2f;
+            float cy = y + h / 2f;
+            var state = g.Save();
+            g.TranslateTransform(cx, cy);
+            g.RotateTransform(-90);
+            SizeF sz = g.MeasureString(text, font);
+            if (h > sz.Width + 4 && w >= sz.Height)
+            {
+                g.DrawString(text, font, brush, -sz.Width / 2f, -sz.Height / 2f);
+            }
+            else
+            {
+                string kisa = $"{cw:0}";
+                SizeF sz2 = g.MeasureString(kisa, font);
+                if (h > sz2.Width && w >= sz2.Height)
+                    g.DrawString(kisa, font, brush, -sz2.Width / 2f, -sz2.Height / 2f);
+            }
+            g.Restore(state);
         }
 
         private void PlakaCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
@@ -543,8 +718,16 @@ namespace EVYELI4TARAFADA
                 double oX = tas.OfsetX;
                 double oY = tas.OfsetY;
 
-                // Plaka dolgusu (yarı-saydam)
-                // Plaka dolgusu (yarı-saydam)
+                var saved = g.Transform.Clone();
+                if (tas.DondurmeAcisi != 0)
+                {
+                    float pX = (float)((tas.DondurmeMerkeziX + oX) * _olcek) + _marjX;
+                    float pY = (float)(-(tas.DondurmeMerkeziY + oY) * _olcek) + _marjY;
+                    g.TranslateTransform(pX, pY);
+                    g.RotateTransform(-(float)tas.DondurmeAcisi);
+                    g.TranslateTransform(-pX, -pY);
+                }
+
                 int px = ToScreenX(oX);
                 int py = _solAlt ? ToScreenY(oY + tas.Boy) : ToScreenY(oY);
                 int pw = (int)(tas.En * _olcek);
@@ -557,7 +740,11 @@ namespace EVYELI4TARAFADA
                     g.DrawRectangle(border, px, py, pw, ph);
                 }
 
-                // Testere payı çizgileri (her kesilecek kenar için)
+                if (tas.CitaGenisligi > 0)
+                {
+                    CitalarCiz(g, tas, plan, oX, oY, plakaRenk);
+                }
+
                 double tp = tas.TesterePayi;
                 using (var testPen = new Pen(Color.FromArgb(150, 255, 100, 100), 1) { DashStyle = DashStyle.Dot })
                 {
@@ -593,7 +780,6 @@ namespace EVYELI4TARAFADA
                     }
                 }
 
-                // Evye dış hatları
                 if (tas.Evyeler != null)
                 {
                     foreach (var evye in tas.Evyeler)
@@ -614,7 +800,6 @@ namespace EVYELI4TARAFADA
                     }
                 }
 
-                // İsim etiketi
                 using (var font = new Font("Segoe UI", 8F, FontStyle.Bold))
                 using (var brush = new SolidBrush(Color.FromArgb(200, 255, 255, 255)))
                 {
@@ -622,16 +807,20 @@ namespace EVYELI4TARAFADA
                     SizeF ts = g.MeasureString(etiket, font);
                     g.DrawString(etiket, font, brush, px + pw / 2 - ts.Width / 2, py + ph / 2 - ts.Height / 2);
                 }
+
+                g.Transform = saved;
+                saved.Dispose();
             }
         }
 
         public void LejantCiz(Graphics g, int panelW, int panelH)
         {
-            int x = 10, y = panelH - 95;
+            int x = 10, y = panelH - 115;
             using (var font = new Font("Segoe UI", 8F))
             {
                 DrawLegendItem(g, x, y, Kesim45Renk, "45° Açılı Kesim", font); y += 18;
                 DrawLegendItem(g, x, y, KesimDuzRenk, "Düz Kesim", font); y += 18;
+                DrawLegendItem(g, x, y, CitaRenk, "Çıta", font); y += 18;
                 DrawLegendItem(g, x, y, EvyeRenk, "Evye", font); y += 18;
                 DrawLegendItem(g, x, y, SifirNoktaRenk, "Sıfır Noktası", font); y += 18;
                 DrawLegendItem(g, x, y, MerkezRenk, "Dönme Merkezi", font);
