@@ -51,7 +51,8 @@ namespace EVYELI4TARAFADA
         private int _seciliKenarIdx = 0; // 0=Sol, 1=Ön, 2=Sağ, 3=Arka
         private TextBox _txtBolmeNoktasi;
         private RadioButton _rbAciliOnce, _rbDuzOnce;
-        private bool _bolmeGuncelleniyor = false; // Re-entrancy guard
+        private CheckBox _chkAciliIptal, _chkDuzIptal;
+        private bool _bolmeGuncelleniyor = false;
 
         // Kamera (Ctrl+Shift+K buton görünürlüğünü açar/kapatır)
         private Image _cekilenFoto = null;          // Çekilen fotoğraf (null = kareli desen)
@@ -367,23 +368,53 @@ namespace EVYELI4TARAFADA
             _rbDuzOnce.CheckedChanged += (s, e) => { if (_rbDuzOnce.Checked) BolmeYonuDegisti(false); };
             splitPanel.Controls.Add(_rbDuzOnce);
 
-            // Bilgi etiketi
+            Label lblKesimIptal = new Label
+            {
+                Text = Dil.Al("cancel_cuts_title"),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(255, 193, 7),
+                Location = new Point(8, 218),
+                AutoSize = true
+            };
+            splitPanel.Controls.Add(lblKesimIptal);
+
+            _chkAciliIptal = new CheckBox
+            {
+                Text = Dil.Al("cancel_angled"),
+                ForeColor = Color.FromArgb(255, 120, 120),
+                Font = new Font("Segoe UI", 8F),
+                Location = new Point(8, 238),
+                AutoSize = true
+            };
+            _chkAciliIptal.CheckedChanged += (s, e) => BolmeIptalDegisti();
+            splitPanel.Controls.Add(_chkAciliIptal);
+
+            _chkDuzIptal = new CheckBox
+            {
+                Text = Dil.Al("cancel_straight"),
+                ForeColor = Color.FromArgb(255, 120, 120),
+                Font = new Font("Segoe UI", 8F),
+                Location = new Point(8, 260),
+                AutoSize = true
+            };
+            _chkDuzIptal.CheckedChanged += (s, e) => BolmeIptalDegisti();
+            splitPanel.Controls.Add(_chkDuzIptal);
+
             Label lblSplitInfo = new Label
             {
                 Text = Dil.Al("split_info"),
                 ForeColor = Color.Gray,
                 Font = new Font("Segoe UI", 7.5F),
-                Location = new Point(8, 222),
-                Size = new Size(160, 50)
+                Location = new Point(8, 288),
+                Size = new Size(160, 48)
             };
             splitPanel.Controls.Add(lblSplitInfo);
 
-            // Sıfırla butonu
             Button btnSplitSifirla = new Button
             {
                 Text = Dil.Al("no_split"),
                 Size = new Size(160, 28),
-                Location = new Point(8, 278),
+                Location = new Point(8, 342),
                 BackColor = Color.FromArgb(108, 117, 125),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -391,7 +422,13 @@ namespace EVYELI4TARAFADA
                 Cursor = Cursors.Hand
             };
             btnSplitSifirla.FlatAppearance.BorderSize = 0;
-            btnSplitSifirla.Click += (s, e) => { _txtBolmeNoktasi.Text = "0"; BolmeNoktasiDegisti(); };
+            btnSplitSifirla.Click += (s, e) => {
+                _txtBolmeNoktasi.Text = "0";
+                if (_chkAciliIptal != null) _chkAciliIptal.Checked = false;
+                if (_chkDuzIptal != null) _chkDuzIptal.Checked = false;
+                BolmeNoktasiDegisti();
+                BolmeIptalDegisti();
+            };
             splitPanel.Controls.Add(btnSplitSifirla);
 
             // ═══════════════════════════════════════
@@ -687,10 +724,34 @@ namespace EVYELI4TARAFADA
             _bolmeGuncelleniyor = true;
             switch (_seciliKenarIdx)
             {
-                case 0: _txtBolmeNoktasi.Text = _plan.Sol_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.Sol_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.Sol_IlkBolumAcili; break;
-                case 1: _txtBolmeNoktasi.Text = _plan.On_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.On_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.On_IlkBolumAcili; break;
-                case 2: _txtBolmeNoktasi.Text = _plan.Sag_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.Sag_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.Sag_IlkBolumAcili; break;
-                case 3: _txtBolmeNoktasi.Text = _plan.Arka_BolmeNoktasi.ToString(); _rbAciliOnce.Checked = _plan.Arka_IlkBolumAcili; _rbDuzOnce.Checked = !_plan.Arka_IlkBolumAcili; break;
+                case 0:
+                    _txtBolmeNoktasi.Text = _plan.Sol_BolmeNoktasi.ToString();
+                    _rbAciliOnce.Checked = _plan.Sol_IlkBolumAcili;
+                    _rbDuzOnce.Checked = !_plan.Sol_IlkBolumAcili;
+                    if (_chkAciliIptal != null) _chkAciliIptal.Checked = _plan.Sol_AciliIptal;
+                    if (_chkDuzIptal != null) _chkDuzIptal.Checked = _plan.Sol_DuzIptal;
+                    break;
+                case 1:
+                    _txtBolmeNoktasi.Text = _plan.On_BolmeNoktasi.ToString();
+                    _rbAciliOnce.Checked = _plan.On_IlkBolumAcili;
+                    _rbDuzOnce.Checked = !_plan.On_IlkBolumAcili;
+                    if (_chkAciliIptal != null) _chkAciliIptal.Checked = _plan.On_AciliIptal;
+                    if (_chkDuzIptal != null) _chkDuzIptal.Checked = _plan.On_DuzIptal;
+                    break;
+                case 2:
+                    _txtBolmeNoktasi.Text = _plan.Sag_BolmeNoktasi.ToString();
+                    _rbAciliOnce.Checked = _plan.Sag_IlkBolumAcili;
+                    _rbDuzOnce.Checked = !_plan.Sag_IlkBolumAcili;
+                    if (_chkAciliIptal != null) _chkAciliIptal.Checked = _plan.Sag_AciliIptal;
+                    if (_chkDuzIptal != null) _chkDuzIptal.Checked = _plan.Sag_DuzIptal;
+                    break;
+                case 3:
+                    _txtBolmeNoktasi.Text = _plan.Arka_BolmeNoktasi.ToString();
+                    _rbAciliOnce.Checked = _plan.Arka_IlkBolumAcili;
+                    _rbDuzOnce.Checked = !_plan.Arka_IlkBolumAcili;
+                    if (_chkAciliIptal != null) _chkAciliIptal.Checked = _plan.Arka_AciliIptal;
+                    if (_chkDuzIptal != null) _chkDuzIptal.Checked = _plan.Arka_DuzIptal;
+                    break;
             }
             _bolmeGuncelleniyor = false;
         }
@@ -719,6 +780,31 @@ namespace EVYELI4TARAFADA
                 case 1: _plan.On_IlkBolumAcili = ilkBolumAcili; break;
                 case 2: _plan.Sag_IlkBolumAcili = ilkBolumAcili; break;
                 case 3: _plan.Arka_IlkBolumAcili = ilkBolumAcili; break;
+            }
+            _cizimPanel?.Invalidate();
+        }
+
+        private void BolmeIptalDegisti()
+        {
+            if (_bolmeGuncelleniyor) return;
+            switch (_seciliKenarIdx)
+            {
+                case 0:
+                    _plan.Sol_AciliIptal = _chkAciliIptal?.Checked ?? false;
+                    _plan.Sol_DuzIptal = _chkDuzIptal?.Checked ?? false;
+                    break;
+                case 1:
+                    _plan.On_AciliIptal = _chkAciliIptal?.Checked ?? false;
+                    _plan.On_DuzIptal = _chkDuzIptal?.Checked ?? false;
+                    break;
+                case 2:
+                    _plan.Sag_AciliIptal = _chkAciliIptal?.Checked ?? false;
+                    _plan.Sag_DuzIptal = _chkDuzIptal?.Checked ?? false;
+                    break;
+                case 3:
+                    _plan.Arka_AciliIptal = _chkAciliIptal?.Checked ?? false;
+                    _plan.Arka_DuzIptal = _chkDuzIptal?.Checked ?? false;
+                    break;
             }
             _cizimPanel?.Invalidate();
         }

@@ -203,14 +203,33 @@ namespace EVYELI4TARAFADA
                 int x = ToScreenX(ofsetX);
                 if (plan.Sol_BolmeNoktasi > 0 && plan.Sol_BolmeNoktasi < tas.Boy)
                 {
-                    // Bölme var: kenarın başı=yArka, sonu=yOn, bölme noktası=yArka'dan BolmeNoktasi mm
                     double bolmeY = yArka - plan.Sol_BolmeNoktasi;
                     Color ilkRenk = plan.Sol_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
                     Color ikinciRenk = plan.Sol_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
-                    using (var pen1 = new Pen(ilkRenk, kalinlik))
-                        g.DrawLine(pen1, x, ToScreenY(yArka), x, ToScreenY(bolmeY));
-                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
-                        g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yOn));
+                    bool ilkIptal = plan.Sol_IlkBolumAcili ? plan.Sol_AciliIptal : plan.Sol_DuzIptal;
+                    bool ikinciIptal = plan.Sol_IlkBolumAcili ? plan.Sol_DuzIptal : plan.Sol_AciliIptal;
+
+                    if (!ilkIptal)
+                    {
+                        using (var pen1 = new Pen(ilkRenk, kalinlik))
+                            g.DrawLine(pen1, x, ToScreenY(yArka), x, ToScreenY(bolmeY));
+                    }
+                    else
+                    {
+                        using (var pen1 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen1, x, ToScreenY(yArka), x, ToScreenY(bolmeY));
+                    }
+
+                    if (!ikinciIptal)
+                    {
+                        using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                            g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yOn));
+                    }
+                    else
+                    {
+                        using (var pen2 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yOn));
+                    }
                     BolmeIsaretiCiz(g, x, ToScreenY(bolmeY));
                 }
                 else
@@ -230,10 +249,30 @@ namespace EVYELI4TARAFADA
                     double bolmeX = ofsetX + plan.On_BolmeNoktasi;
                     Color ilkRenk = plan.On_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
                     Color ikinciRenk = plan.On_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
-                    using (var pen1 = new Pen(ilkRenk, kalinlik))
-                        g.DrawLine(pen1, ToScreenX(ofsetX), y, ToScreenX(bolmeX), y);
-                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
-                        g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX + tas.En), y);
+                    bool ilkIptal = plan.On_IlkBolumAcili ? plan.On_AciliIptal : plan.On_DuzIptal;
+                    bool ikinciIptal = plan.On_IlkBolumAcili ? plan.On_DuzIptal : plan.On_AciliIptal;
+
+                    if (!ilkIptal)
+                    {
+                        using (var pen1 = new Pen(ilkRenk, kalinlik))
+                            g.DrawLine(pen1, ToScreenX(ofsetX), y, ToScreenX(bolmeX), y);
+                    }
+                    else
+                    {
+                        using (var pen1 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen1, ToScreenX(ofsetX), y, ToScreenX(bolmeX), y);
+                    }
+
+                    if (!ikinciIptal)
+                    {
+                        using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                            g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX + tas.En), y);
+                    }
+                    else
+                    {
+                        using (var pen2 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX + tas.En), y);
+                    }
                     BolmeIsaretiCiz(g, ToScreenX(bolmeX), y);
                 }
                 else
@@ -253,10 +292,30 @@ namespace EVYELI4TARAFADA
                     double bolmeY = yOn + plan.Sag_BolmeNoktasi;
                     Color ilkRenk = plan.Sag_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
                     Color ikinciRenk = plan.Sag_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
-                    using (var pen1 = new Pen(ilkRenk, kalinlik))
-                        g.DrawLine(pen1, x, ToScreenY(yOn), x, ToScreenY(bolmeY));
-                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
-                        g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yArka));
+                    bool ilkIptal = plan.Sag_IlkBolumAcili ? plan.Sag_AciliIptal : plan.Sag_DuzIptal;
+                    bool ikinciIptal = plan.Sag_IlkBolumAcili ? plan.Sag_DuzIptal : plan.Sag_AciliIptal;
+
+                    if (!ilkIptal)
+                    {
+                        using (var pen1 = new Pen(ilkRenk, kalinlik))
+                            g.DrawLine(pen1, x, ToScreenY(yOn), x, ToScreenY(bolmeY));
+                    }
+                    else
+                    {
+                        using (var pen1 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen1, x, ToScreenY(yOn), x, ToScreenY(bolmeY));
+                    }
+
+                    if (!ikinciIptal)
+                    {
+                        using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                            g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yArka));
+                    }
+                    else
+                    {
+                        using (var pen2 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen2, x, ToScreenY(bolmeY), x, ToScreenY(yArka));
+                    }
                     BolmeIsaretiCiz(g, x, ToScreenY(bolmeY));
                 }
                 else
@@ -276,10 +335,30 @@ namespace EVYELI4TARAFADA
                     double bolmeX = ofsetX + tas.En - plan.Arka_BolmeNoktasi;
                     Color ilkRenk = plan.Arka_IlkBolumAcili ? Kesim45Renk : KesimDuzRenk;
                     Color ikinciRenk = plan.Arka_IlkBolumAcili ? KesimDuzRenk : Kesim45Renk;
-                    using (var pen1 = new Pen(ilkRenk, kalinlik))
-                        g.DrawLine(pen1, ToScreenX(ofsetX + tas.En), y, ToScreenX(bolmeX), y);
-                    using (var pen2 = new Pen(ikinciRenk, kalinlik))
-                        g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX), y);
+                    bool ilkIptal = plan.Arka_IlkBolumAcili ? plan.Arka_AciliIptal : plan.Arka_DuzIptal;
+                    bool ikinciIptal = plan.Arka_IlkBolumAcili ? plan.Arka_DuzIptal : plan.Arka_AciliIptal;
+
+                    if (!ilkIptal)
+                    {
+                        using (var pen1 = new Pen(ilkRenk, kalinlik))
+                            g.DrawLine(pen1, ToScreenX(ofsetX + tas.En), y, ToScreenX(bolmeX), y);
+                    }
+                    else
+                    {
+                        using (var pen1 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen1, ToScreenX(ofsetX + tas.En), y, ToScreenX(bolmeX), y);
+                    }
+
+                    if (!ikinciIptal)
+                    {
+                        using (var pen2 = new Pen(ikinciRenk, kalinlik))
+                            g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX), y);
+                    }
+                    else
+                    {
+                        using (var pen2 = new Pen(Color.FromArgb(90, 90, 95), kalinlik) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot })
+                            g.DrawLine(pen2, ToScreenX(bolmeX), y, ToScreenX(ofsetX), y);
+                    }
                     BolmeIsaretiCiz(g, ToScreenX(bolmeX), y);
                 }
                 else

@@ -748,6 +748,18 @@ namespace EVYELI4TARAFADA
                 ["sq"] = "Skaji {0}: Ndarje në {1}mm ({2})",
                 ["mk"] = "Раб {0}: Делење на {1}мм ({2})"
             },
+            ["cancel_cuts_title"] = new Dictionary<string, string> {
+                ["tr"] = "Kesim İptal", ["en"] = "Cancel Cut",
+                ["sq"] = "Anulo Prerjen", ["mk"] = "Откажи Сечење"
+            },
+            ["cancel_angled"] = new Dictionary<string, string> {
+                ["tr"] = "Açılı Kesimi İptal", ["en"] = "Cancel Angled",
+                ["sq"] = "Anulo me Kënd", ["mk"] = "Откажи Аголно"
+            },
+            ["cancel_straight"] = new Dictionary<string, string> {
+                ["tr"] = "Düz Kesimi İptal", ["en"] = "Cancel Straight",
+                ["sq"] = "Anulo Drejtë", ["mk"] = "Откажи Право"
+            },
 
             // ═══════════════════════════════════════
             // 5. EVYE YÖNETİCİ FORMU

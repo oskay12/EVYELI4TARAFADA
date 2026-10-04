@@ -283,15 +283,23 @@ namespace EVYELI4TARAFADA
         // ═══════════════════════════════════════
         public double Sol_BolmeNoktasi { get; set; } = 0;
         public bool Sol_IlkBolumAcili { get; set; } = true;
+        public bool Sol_AciliIptal { get; set; } = false;
+        public bool Sol_DuzIptal { get; set; } = false;
 
         public double On_BolmeNoktasi { get; set; } = 0;
         public bool On_IlkBolumAcili { get; set; } = true;
+        public bool On_AciliIptal { get; set; } = false;
+        public bool On_DuzIptal { get; set; } = false;
 
         public double Sag_BolmeNoktasi { get; set; } = 0;
         public bool Sag_IlkBolumAcili { get; set; } = true;
+        public bool Sag_AciliIptal { get; set; } = false;
+        public bool Sag_DuzIptal { get; set; } = false;
 
         public double Arka_BolmeNoktasi { get; set; } = 0;
         public bool Arka_IlkBolumAcili { get; set; } = true;
+        public bool Arka_AciliIptal { get; set; } = false;
+        public bool Arka_DuzIptal { get; set; } = false;
     }
 
     /// <summary>
