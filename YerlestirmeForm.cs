@@ -83,19 +83,7 @@ namespace EVYELI4TARAFADA
             _tablaEn = (ayarlar != null && ayarlar.TablaEn > 0) ? ayarlar.TablaEn : 3200;
             _tablaBoy = (ayarlar != null && ayarlar.TablaBoy > 0) ? ayarlar.TablaBoy : 2100;
 
-            if (_tas != null && _plan != null && _tas.CitaGenisligi > 0)
-            {
-                double gap = (_tas.TesterePayi / 2.0) + _cizici.CitaBoslugu;
-                bool solAlt = ayarlar?.ReferansNoktasi == ReferansNoktasi.SolAlt;
-                if (_ofsetX == 0 && _plan.Kenar1_Cita)
-                {
-                    _ofsetX = Math.Round(_tas.CitaGenisligi + gap + 10, 1);
-                }
-                if (_ofsetY == 0 && solAlt && _plan.Kenar2_Cita)
-                {
-                    _ofsetY = Math.Round(_tas.CitaGenisligi + gap + 10, 1);
-                }
-            }
+
 
             TablaOtomatikBoyutHesapla();
             MerkeziGuncelle();
@@ -719,7 +707,7 @@ namespace EVYELI4TARAFADA
             double enIhtiyac = _ofsetX + _tas.En + _tas.TesterePayi + ekstraSag;
             double boyIhtiyac = Math.Abs(_ofsetY) + _tas.Boy + _tas.TesterePayi + ekstraArka + ekstraOn;
             bool solAlt = AyarYoneticisi.Yukle()?.ReferansNoktasi == ReferansNoktasi.SolAlt;
-            bool disariTasti = (_ofsetX - ekstraSol < -0.1) || (solAlt && (_ofsetY - ekstraOn < -0.1));
+            bool disariTasti = (_ofsetX < -0.1) || (solAlt && (_ofsetY < -0.1));
 
             if (enIhtiyac > _tablaEn || boyIhtiyac > _tablaBoy || disariTasti)
             {
