@@ -1405,8 +1405,8 @@ namespace EVYELI4TARAFADA
                 double machineZ = tasUstuZ - currentDepth;
                 _gcode.KodEkle($"(Z Seviyesi: -{currentDepth}mm | Absolute Z: {machineZ:F3})");
 
-                double currentOffset = 0;
-                bool isLastPass = false;
+                double currentOffset = Math.Min(stepOverXY, offsetWidth);
+                bool isLastPass = (currentOffset >= offsetWidth);
                 bool isFirstXYPass = true;
                 while (true)
                 {
@@ -1420,7 +1420,7 @@ namespace EVYELI4TARAFADA
                     double pathMinY = virtualMinY + toolRad;
                     double pathMaxY = virtualMaxY - toolRad;
 
-                    double effectiveCornerR = (cornerR + currentOffset) - toolRad;
+                    double effectiveCornerR = cornerR - toolRad;
                     if (effectiveCornerR < 0.1) effectiveCornerR = 0.1;
 
                     double cL = pathMinX + effectiveCornerR;

@@ -672,7 +672,18 @@ namespace EVYELI4TARAFADA
                     int cw = (int)(evye.CokertmeGenisligi * _olcek);
                     using (var pen = new Pen(CokertmeRenk, 1) { DashStyle = DashStyle.Dash })
                     {
-                        g.DrawRectangle(pen, sx - cw, sy - cw, sw + 2 * cw, sh + 2 * cw);
+                        if (evye.Tip == EvyeTipi.Radiuslu && evye.KoseRadiusu > 0)
+                        {
+                            int cr = (int)(evye.KoseRadiusu * _olcek);
+                            using (var path = RoundedRect(sx - cw, sy - cw, sw + 2 * cw, sh + 2 * cw, cr))
+                            {
+                                g.DrawPath(pen, path);
+                            }
+                        }
+                        else
+                        {
+                            g.DrawRectangle(pen, sx - cw, sy - cw, sw + 2 * cw, sh + 2 * cw);
+                        }
                     }
                 }
             }
