@@ -1,7 +1,16 @@
-# Çökertme Köşe Radiusu Güncellemesi
+# Çökertme Köşe Radiusu ve Boş Paso Güncellemesi
 
-### 1. [KesimMotoru.cs](file:///c:/Users/clabe/source/repos/4%20TARAFI%2045%20ADA%20EVYEL%C4%B0%20KES%C4%B0M/DORT45KESIM/KesimMotoru.cs#L1976)
-`CokertmeYazdir` metodu içinde takım yolu köşe radiusunun ofsetle büyümesi engellendi, sabit radius atandı:
+### 1. [KesimMotoru.cs](file:///c:/Users/clabe/source/repos/4%20TARAFI%2045%20ADA%20EVYEL%C4%B0%20KES%C4%B0M/DORT45KESIM/KesimMotoru.cs#L1961)
+- Takım yolu köşe radiusundan ofset artışı kaldırıldı, sabit köşe radiusu atandı.
+- `currentOffset = 0` olan iç delik boş hava kesimi kaldırıldı; doğrudan talaş adımından (`stepOverXY`) başlatıldı:
+
+```diff
+- double currentOffset = 0;
+- bool isLastPass = false;
++ double currentOffset = Math.Min(stepOverXY, offsetWidth);
++ bool isLastPass = (currentOffset >= offsetWidth);
+  bool isFirstXYPass = true;
+```
 
 ```diff
 - double effectiveCornerR = (cornerR + currentOffset) - toolRad;

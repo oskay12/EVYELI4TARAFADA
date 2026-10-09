@@ -1958,8 +1958,8 @@ namespace EVYELI4TARAFADA
                 double machineZ = tasUstuZ - currentDepth;
                 _gcode.KodEkle($"(Z Seviyesi: -{currentDepth}mm | Absolute Z: {machineZ:F3})");
 
-                double currentOffset = 0;
-                bool isLastPass = false;
+                double currentOffset = Math.Min(stepOverXY, offsetWidth);
+                bool isLastPass = (currentOffset >= offsetWidth);
                 bool isFirstXYPass = true;
                 while (true)
                 {
