@@ -35,14 +35,10 @@ namespace EVYELI4TARAFADA
             double tanAci = Math.Tan(aciRadyan);
 
             // Tam kinematik formüller (yatay motor ofseti dahil)
-            // d_x=0 olduğunda eski formüllerle birebir aynı sonucu verir.
             double tipXKaymasi = -d_x * birEksiCos + L_dikey * sinA;
             double tipZKaymasi = d_x * sinA + L_dikey * birEksiCos;
 
-            // Taş kalınlığı X kompanzasyonu (KalibrasyonTasKalinligi korunuyor)
-            double kalibrasyonRef = ayar.KalibrasyonTasKalinligi > 0 ? ayar.KalibrasyonTasKalinligi : 0;
-            double kalinlikFarki = mevcutTasKalinligi - kalibrasyonRef;
-            double telafiX = kalinlikFarki * tanAci;
+            double telafiX = mevcutTasKalinligi * tanAci;
 
             sonuc.X_Kaymasi = tipXKaymasi - telafiX;
             sonuc.Z_Kaymasi = tipZKaymasi;

@@ -14,8 +14,7 @@ namespace EVYELI4TARAFADA
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
         private TextBox txtDuzGuvenlik;
         private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatikDalma, txtYatayKesimYaklasmaMesafesi;
-        private TextBox txtKalibTasKalinligi;
-        private TextBox txtDaireHizAzaltma; // Daire kesim hız azaltma oranı (%)
+        private TextBox txtDaireHizAzaltma;
 
         // YENİ: Giriş/Çıkış ve Manuel Z
         private TextBox txtGirisOfset, txtCikisOfset;
@@ -160,7 +159,6 @@ namespace EVYELI4TARAFADA
             txtTahtayaDaldir.Text = _ayarlar.DalmaMiktari.ToString();
             if (txtYatikDalma != null) txtYatikDalma.Text = _ayarlar.YatikDalmaMiktari.ToString();
             txtYatayKesimYaklasmaMesafesi.Text = _ayarlar.YatayKesimYaklasmaMesafesi.ToString();
-            txtKalibTasKalinligi.Text = _ayarlar.KalibrasyonTasKalinligi.ToString(); // <--- YENİ: Veriyi Yükle
 
             // Yeni Alanlar
             txtManuelYatikZ.Text = _ayarlar.ManuelYatikZ.ToString();
@@ -252,7 +250,6 @@ namespace EVYELI4TARAFADA
             _ayarlar.PivotMesafesi = Oku(txtPivot);
             _ayarlar.YatayMotorOfseti = (txtYatayOfset != null) ? Oku(txtYatayOfset) : 0;
             _ayarlar.DevirHizi = Oku(txtDevir);
-            _ayarlar.KalibrasyonTasKalinligi = Oku(txtKalibTasKalinligi); // <--- YENİ: Veriyi Kaydet
             _ayarlar.IlerlemeHizi = Oku(txtIlerleme);
             _ayarlar.DalmaHizi = Oku(txtDalma);
             _ayarlar.GuvenlikMesafesi = Oku(txtGuvenlikMesafe);
@@ -585,7 +582,6 @@ namespace EVYELI4TARAFADA
             AddModernInput(cardKinematik, Dil.Al("tilt_angle"), "°", ref txtKesimAcisi, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("z_safety_45"), "mm", ref txtGuvenlikMesafe, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("z_safety_straight"), "mm", ref txtDuzGuvenlik, cardY); cardY += 50;
-            AddModernInput(cardKinematik, Dil.Al("calib_thickness"), "mm", ref txtKalibTasKalinligi, cardY); cardY += 50;
             cardKinematik.Height = cardY + 20;
             mainPanel.Controls.Add(cardKinematik);
             yPos += cardKinematik.Height + 20;
@@ -1116,7 +1112,6 @@ namespace EVYELI4TARAFADA
 
             // Event'leri bağla
             txtPivot.TextChanged += Input_TextChanged;
-            txtKalibTasKalinligi.TextChanged += (s, e) => GuncelTeorikZyiHesaplaVeGoster();
             txtKesimAcisi.TextChanged += Input_TextChanged;
             txtManuelYatikZ.TextChanged += Input_TextChanged;
             txtCalibCap.TextChanged += Input_TextChanged;
