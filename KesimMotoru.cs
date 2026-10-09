@@ -1973,7 +1973,7 @@ namespace EVYELI4TARAFADA
                     double pathMinY = virtualMinY + toolRad;
                     double pathMaxY = virtualMaxY - toolRad;
 
-                    double effectiveCornerR = (cornerR + currentOffset) - toolRad;
+                    double effectiveCornerR = cornerR - toolRad;
                     if (effectiveCornerR < 0.1) effectiveCornerR = 0.1;
 
                     double cL = pathMinX + effectiveCornerR;
