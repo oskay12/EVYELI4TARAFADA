@@ -1,0 +1,579 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace EVYELI4TARAFADA
+{
+    public class YerlestirmeForm : Form
+    {
+        private TasBilgisi _tas;
+        private KesimPlani _plan;
+        private SekilCizici _cizici;
+        private List<TezgahKesimGrubu> _oncekiGruplar;
+
+        // Tabla boyutları (mm)
+        private double _tablaEn = 3200;
+        private double _tablaBoy = 2100;
+
+        // Çıktılar: Ofset (makine koordinat)
+        public double SonOfsetX { get; private set; } = 0;
+        public double SonOfsetY { get; private set; } = 0;
+
+        // Çıktılar: Döndürme
+        public double SonAci { get; private set; } = 0;
+        public double SonMerkezX { get; private set; } = 0;
+        public double SonMerkezY { get; private set; } = 0;
+
+        // İç durum
+        private double _ofsetX = 0;
+        private double _ofsetY = 0;
+        private double _aci = 0;             // Derece (-360 ↔ +360)
+        private double _merkezX = 0;         // Döndürme merkezi (makine koord.)
+        private double _merkezY = 0;
+        private int _merkezTipi = 0;         // 0=Plaka Merkezi, 1=Sol-Arka Köşe, 2=Özel
+
+        private bool _surukluyor = false;
+        private Point _sonMousePx;
+
+        // Kontroller
+        private Panel _cizimPanel;
+        private TextBox _txtTablaEn, _txtTablaBoy;
+        private TextBox _txtOfsetX, _txtOfsetY;
+        private TextBox _txtAci;
+        private ComboBox _cmbMerkez;
+        private Label _lblOfset, _lblTalimat;
+
+        public YerlestirmeForm(TasBilgisi tas, KesimPlani plan)
+            : this(tas, plan, null)
+        {
+        }
+
+        public YerlestirmeForm(TasBilgisi tas, KesimPlani plan, List<TezgahKesimGrubu> oncekiGruplar)
+        {
+            _tas = tas;
+            _plan = plan;
+            _cizici = new SekilCizici();
+            _oncekiGruplar = oncekiGruplar ?? new List<TezgahKesimGrubu>();
+
+            // Otomatik tabla boyutu: tüm plakaların max boyutundan 10mm büyük
+            TablaOtomatikBoyutHesapla();
+
+            // Varsayılan merkez: plaka merkezi
+            MerkeziGuncelle();
+            InitializeUI();
+        }
+
+        private void InitializeUI()
+        {
+            this.Text = Dil.Al("placement_title");
+            this.Size = new Size(1100, 780);
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.BackColor = Color.FromArgb(25, 25, 30);
+            this.KeyPreview = true;
+            this.DoubleBuffered = true;
+
+            // ═══════════════════════════════════════
+            // ÜST PANEL: Tabla + Ofset + Açı
+            // ═══════════════════════════════════════
+            Panel ustPanel = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 95,
+                BackColor = Color.FromArgb(33, 37, 41),
+                Padding = new Padding(10, 5, 10, 5)
+            };
+            this.Controls.Add(ustPanel);
+
+            // --- SATIR 1: Tabla + Ofset ---
+            int px = 10, py = 8;
+            var lblFont = new Font("Segoe UI", 9F, FontStyle.Bold);
+            var txtFont = new Font("Segoe UI", 9.5F);
+            Color lblColor = Color.White;
+            Color cyan = Color.FromArgb(13, 202, 240);
+
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("table_width"), px, py, lblFont, lblColor)); px += 65;
+            _txtTablaEn = MakeTextBox(_tablaEn.ToString(), px, py, 60, txtFont); ustPanel.Controls.Add(_txtTablaEn); px += 68;
+
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("table_length"), px, py, lblFont, lblColor)); px += 35;
+            _txtTablaBoy = MakeTextBox(_tablaBoy.ToString(), px, py, 60, txtFont); ustPanel.Controls.Add(_txtTablaBoy); px += 80;
+
+            ustPanel.Controls.Add(MakeLabel("│", px, py - 4, new Font("Segoe UI", 12F), Color.Gray)); px += 18;
+
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("offset_x"), px, py, lblFont, cyan)); px += 58;
+            _txtOfsetX = MakeTextBox("0", px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetX); px += 68;
+
+            ustPanel.Controls.Add(MakeLabel("Y:", px, py, lblFont, cyan)); px += 20;
+            _txtOfsetY = MakeTextBox("0", px, py, 60, txtFont, cyan); ustPanel.Controls.Add(_txtOfsetY); px += 75;
+
+            // Uygula butonu (her iki satır için de)
+            Button btnUygula = new Button
+            {
+                Text = Dil.Al("apply_btn"),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Size = new Size(80, 65),
+                Location = new Point(ustPanel.Width - 100, 8),
+                Anchor = AnchorStyles.Right | AnchorStyles.Top,
+                BackColor = Color.FromArgb(13, 110, 253),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            btnUygula.FlatAppearance.BorderSize = 0;
+            btnUygula.Click += BtnUygula_Click;
+            ustPanel.Controls.Add(btnUygula);
+
+            // --- SATIR 2: Döndürme ---
+            px = 10; py = 48;
+            Color gold = Color.FromArgb(255, 215, 0);
+
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("angle_deg"), px, py, lblFont, gold)); px += 55;
+            _txtAci = MakeTextBox("0", px, py, 55, txtFont, gold); ustPanel.Controls.Add(_txtAci); px += 70;
+
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("center_label"), px, py, lblFont, gold)); px += 55;
+            _cmbMerkez = new ComboBox
+            {
+                Location = new Point(px, py - 2),
+                Width = 140,
+                Font = txtFont,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(52, 58, 64),
+                ForeColor = Color.White
+            };
+            _cmbMerkez.Items.AddRange(new string[] { Dil.Al("center_slab"), Dil.Al("center_corner"), Dil.Al("center_origin") });
+            _cmbMerkez.SelectedIndex = 0;
+            _cmbMerkez.SelectedIndexChanged += (s, e) => { _merkezTipi = _cmbMerkez.SelectedIndex; MerkeziGuncelle(); _cizimPanel.Invalidate(); };
+            ustPanel.Controls.Add(_cmbMerkez);
+            px += 155;
+
+            ustPanel.Controls.Add(MakeLabel(Dil.Al("clock_neg_cw"), px, py, new Font("Segoe UI", 8F), Color.Gray));
+
+            // TextBox'lara Enter ile uygulama
+            _txtTablaEn.KeyDown += TxtKeyDown_Uygula;
+            _txtTablaBoy.KeyDown += TxtKeyDown_Uygula;
+            _txtOfsetX.KeyDown += TxtKeyDown_Uygula;
+            _txtOfsetY.KeyDown += TxtKeyDown_Uygula;
+            _txtAci.KeyDown += TxtKeyDown_Uygula;
+
+            _txtTablaEn.TextChanged += TablaBoyu_Changed;
+            _txtTablaBoy.TextChanged += TablaBoyu_Changed;
+
+            // ═══════════════════════════════════════
+            // ALT PANEL
+            // ═══════════════════════════════════════
+            Panel altPanel = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 65,
+                BackColor = Color.FromArgb(33, 37, 41),
+                Padding = new Padding(10)
+            };
+            this.Controls.Add(altPanel);
+
+            _lblOfset = new Label
+            {
+                Text = "Ofset: X=0  Y=0  |  " + Dil.Al("angle_deg") + " 0°",
+                ForeColor = Color.FromArgb(13, 202, 240),
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Location = new Point(15, 8),
+                AutoSize = true
+            };
+            altPanel.Controls.Add(_lblOfset);
+
+            _lblTalimat = new Label
+            {
+                Text = Dil.Al("instructions"),
+                ForeColor = Color.FromArgb(150, 150, 150),
+                Font = new Font("Segoe UI", 8.5F),
+                Location = new Point(15, 35),
+                AutoSize = true
+            };
+            altPanel.Controls.Add(_lblTalimat);
+
+            Button btnOnayla = new Button
+            {
+                Text = Dil.Al("confirm_btn"),
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Size = new Size(180, 45),
+                Location = new Point(altPanel.Width - 200, 8),
+                Anchor = AnchorStyles.Right | AnchorStyles.Top,
+                BackColor = Color.FromArgb(40, 167, 69),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            btnOnayla.FlatAppearance.BorderSize = 0;
+            btnOnayla.Click += BtnOnayla_Click;
+            altPanel.Controls.Add(btnOnayla);
+
+            Button btnIptal = new Button
+            {
+                Text = Dil.Al("cancel"),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Size = new Size(100, 45),
+                Location = new Point(altPanel.Width - 320, 8),
+                Anchor = AnchorStyles.Right | AnchorStyles.Top,
+                BackColor = Color.FromArgb(220, 53, 69),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            btnIptal.FlatAppearance.BorderSize = 0;
+            btnIptal.Click += (s, e) => { this.DialogResult = DialogResult.Cancel; this.Close(); };
+            altPanel.Controls.Add(btnIptal);
+
+            // ═══════════════════════════════════════
+            // ORTA: Çizim Paneli
+            // ═══════════════════════════════════════
+            _cizimPanel = new DoubleBufferedPanel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(18, 18, 22),
+                Cursor = Cursors.SizeAll
+            };
+            _cizimPanel.Paint += CizimPanel_Paint;
+            _cizimPanel.MouseDown += CizimPanel_MouseDown;
+            _cizimPanel.MouseMove += CizimPanel_MouseMove;
+            _cizimPanel.MouseUp += CizimPanel_MouseUp;
+            _cizimPanel.MouseWheel += CizimPanel_MouseWheel;
+            this.Controls.Add(_cizimPanel);
+            _cizimPanel.BringToFront();
+        }
+
+        // ═══════════════════════════════════════
+        // ÇİZİM
+        // ═══════════════════════════════════════
+        private void CizimPanel_Paint(object sender, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+            _cizici.OlcekHesapla(_cizimPanel.Width, _cizimPanel.Height, _tablaEn, _tablaBoy);
+
+            // 1. Tabla
+            _cizici.TablaCiz(e.Graphics);
+
+            // 2. ÖNCEKİ PLAKALAR (yarı-saydam, testere payı dahil)
+            _cizici.OncekiPlakalarCiz(e.Graphics, _oncekiGruplar);
+
+            // 3. AKTİF Plaka + kenarlar + evyeler (döndürülmüş)
+            _cizici.DondurulmusCiz(e.Graphics, _tas, _plan, _ofsetX, _ofsetY, _aci, _merkezX, _merkezY);
+
+            // 4. Lejant
+            _cizici.LejantCiz(e.Graphics, _cizimPanel.Width, _cizimPanel.Height);
+        }
+
+        // ═══════════════════════════════════════
+        // FARE
+        // ═══════════════════════════════════════
+        private void CizimPanel_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                _surukluyor = true;
+                _sonMousePx = e.Location;
+                _cizimPanel.Cursor = Cursors.Hand;
+            }
+        }
+
+        private void CizimPanel_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_surukluyor) return;
+            double olcek = _cizici.Olcek;
+            if (olcek <= 0) return;
+
+            double deltaX_mm = (e.X - _sonMousePx.X) / olcek;
+            double deltaY_mm = -(e.Y - _sonMousePx.Y) / olcek;
+
+            _ofsetX += deltaX_mm;
+            _ofsetY += deltaY_mm;
+            _sonMousePx = e.Location;
+
+            if (_merkezTipi == 0) MerkeziGuncelle(); // Plaka merkezi ofsetle birlikte hareket eder
+            DurumGuncelle();
+            _cizimPanel.Invalidate();
+        }
+
+        private void CizimPanel_MouseUp(object sender, MouseEventArgs e)
+        {
+            _surukluyor = false;
+            _cizimPanel.Cursor = Cursors.SizeAll;
+        }
+
+        private void CizimPanel_MouseWheel(object sender, MouseEventArgs e)
+        {
+            // Scroll yukarı = +1° (CCW/saat tersi), Scroll aşağı = -1° (CW/saat yönü)
+            _aci += (e.Delta > 0) ? 1.0 : -1.0;
+            DurumGuncelle();
+            _cizimPanel.Invalidate();
+        }
+
+        // ═══════════════════════════════════════
+        // KLAVYE
+        // ═══════════════════════════════════════
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Left:
+                    _ofsetX -= 1; if (_merkezTipi == 0) MerkeziGuncelle(); DurumGuncelle(); _cizimPanel.Invalidate(); return true;
+                case Keys.Right:
+                    _ofsetX += 1; if (_merkezTipi == 0) MerkeziGuncelle(); DurumGuncelle(); _cizimPanel.Invalidate(); return true;
+                case Keys.Up:
+                    _ofsetY += 1; if (_merkezTipi == 0) MerkeziGuncelle(); DurumGuncelle(); _cizimPanel.Invalidate(); return true;
+                case Keys.Down:
+                    _ofsetY -= 1; if (_merkezTipi == 0) MerkeziGuncelle(); DurumGuncelle(); _cizimPanel.Invalidate(); return true;
+
+                case Keys.M:
+                case Keys.M | Keys.Shift:
+                    HassasOtelemeGoster(); return true;
+
+                case Keys.R:
+                case Keys.R | Keys.Shift:
+                    HassasAciGoster(); return true;
+
+                case Keys.Enter:
+                    BtnOnayla_Click(null, null); return true;
+
+                case Keys.Escape:
+                    this.DialogResult = DialogResult.Cancel; this.Close(); return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        // ═══════════════════════════════════════
+        // M TUŞU: HASSAS ÖTELEME
+        // ═══════════════════════════════════════
+        private void HassasOtelemeGoster()
+        {
+            using (Form f = new Form())
+            {
+                f.Text = Dil.Al("precise_offset"); f.Size = new Size(320, 200);
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.BackColor = Color.FromArgb(33, 37, 41);
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.MaximizeBox = false; f.MinimizeBox = false;
+
+                var fnt = new Font("Segoe UI", 10F);
+                var bfnt = new Font("Segoe UI", 10F, FontStyle.Bold);
+
+                f.Controls.Add(new Label { Text = Dil.Al("x_translate"), ForeColor = Color.White, Font = bfnt, Location = new Point(20, 20), AutoSize = true });
+                TextBox txtX = MakeTextBox("0", 130, 18, 120, fnt); f.Controls.Add(txtX);
+
+                f.Controls.Add(new Label { Text = Dil.Al("y_translate"), ForeColor = Color.White, Font = bfnt, Location = new Point(20, 58), AutoSize = true });
+                TextBox txtY = MakeTextBox("0", 130, 56, 120, fnt); f.Controls.Add(txtY);
+
+                f.Controls.Add(new Label { Text = Dil.Al("offset_info"), ForeColor = Color.Gray, Font = new Font("Segoe UI", 8F), Location = new Point(20, 90), AutoSize = true });
+
+                Button btn = new Button { Text = Dil.Al("apply_btn"), Font = bfnt, Size = new Size(230, 35), Location = new Point(20, 115), BackColor = Color.FromArgb(13, 110, 253), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+                btn.FlatAppearance.BorderSize = 0;
+                btn.Click += (s, e) =>
+                {
+                    _ofsetX += ParseSafe(txtX.Text);
+                    _ofsetY += ParseSafe(txtY.Text);
+                    f.DialogResult = DialogResult.OK; f.Close();
+                };
+                f.Controls.Add(btn); f.AcceptButton = btn;
+                txtX.Focus(); txtX.SelectAll();
+
+                if (f.ShowDialog() == DialogResult.OK)
+                {
+                    if (_merkezTipi == 0) MerkeziGuncelle();
+                    DurumGuncelle(); _cizimPanel.Invalidate();
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // R TUŞU: HASSAS AÇI
+        // ═══════════════════════════════════════
+        private void HassasAciGoster()
+        {
+            using (Form f = new Form())
+            {
+                f.Text = Dil.Al("precise_rotation"); f.Size = new Size(320, 160);
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.BackColor = Color.FromArgb(33, 37, 41);
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.MaximizeBox = false; f.MinimizeBox = false;
+
+                var fnt = new Font("Segoe UI", 10F);
+                var bfnt = new Font("Segoe UI", 10F, FontStyle.Bold);
+
+                f.Controls.Add(new Label { Text = Dil.Al("angle_degrees"), ForeColor = Color.White, Font = bfnt, Location = new Point(20, 20), AutoSize = true });
+                TextBox txtA = MakeTextBox(_aci.ToString("F1"), 140, 18, 120, fnt, Color.FromArgb(255, 215, 0)); f.Controls.Add(txtA);
+
+                f.Controls.Add(new Label { Text = Dil.Al("clock_info"), ForeColor = Color.Gray, Font = new Font("Segoe UI", 8F), Location = new Point(20, 55), AutoSize = true });
+
+                Button btn = new Button { Text = Dil.Al("apply_btn"), Font = bfnt, Size = new Size(230, 35), Location = new Point(20, 80), BackColor = Color.FromArgb(255, 215, 0), ForeColor = Color.Black, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+                btn.FlatAppearance.BorderSize = 0;
+                btn.Click += (s, e) =>
+                {
+                    _aci = ParseSafe(txtA.Text);
+                    f.DialogResult = DialogResult.OK; f.Close();
+                };
+                f.Controls.Add(btn); f.AcceptButton = btn;
+                txtA.Focus(); txtA.SelectAll();
+
+                if (f.ShowDialog() == DialogResult.OK)
+                {
+                    DurumGuncelle(); _cizimPanel.Invalidate();
+                }
+            }
+        }
+
+        // ═══════════════════════════════════════
+        // TOOLBAR
+        // ═══════════════════════════════════════
+        private void TablaBoyu_Changed(object sender, EventArgs e)
+        {
+            double en = ParseSafe(_txtTablaEn.Text);
+            double boy = ParseSafe(_txtTablaBoy.Text);
+            if (en > 0) _tablaEn = en;
+            if (boy > 0) _tablaBoy = boy;
+            _cizimPanel.Invalidate();
+        }
+
+        private void BtnUygula_Click(object sender, EventArgs e)
+        {
+            _ofsetX = ParseSafe(_txtOfsetX.Text);
+            _ofsetY = ParseSafe(_txtOfsetY.Text);
+            _aci = ParseSafe(_txtAci.Text);
+            MerkeziGuncelle();
+            DurumGuncelle();
+            _cizimPanel.Invalidate();
+        }
+
+        private void TxtKeyDown_Uygula(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter) { BtnUygula_Click(sender, e); e.Handled = true; e.SuppressKeyPress = true; }
+        }
+
+        // ═══════════════════════════════════════
+        // ONAY
+        // ═══════════════════════════════════════
+        private void BtnOnayla_Click(object sender, EventArgs e)
+        {
+            // Plaka tablaya sığıyor mu kontrol et
+            double enIhtiyac = _ofsetX + _tas.En + _tas.TesterePayi;
+            double boyIhtiyac = Math.Abs(_ofsetY) + _tas.Boy + _tas.TesterePayi;
+
+            if (enIhtiyac > _tablaEn || boyIhtiyac > _tablaBoy)
+            {
+                var sonuc = MessageBox.Show(
+                    Dil.Al("slab_too_big") + $"\n" +
+                    $"{enIhtiyac:F0} x {boyIhtiyac:F0} mm\n" +
+                    $"{_tablaEn:F0} x {_tablaBoy:F0} mm\n\n" +
+                    Dil.Al("continue_anyway"),
+                    Dil.Al("table_size_warning"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (sonuc == DialogResult.No) return;
+            }
+
+            SonOfsetX = Math.Round(_ofsetX, 3);
+            SonOfsetY = Math.Round(_ofsetY, 3);
+            SonAci = Math.Round(_aci, 3);
+            SonMerkezX = Math.Round(_merkezX, 3);
+            SonMerkezY = Math.Round(_merkezY, 3);
+            this.DialogResult = DialogResult.OK;
+            this.Close();
+        }
+
+        // ═══════════════════════════════════════
+        // YARDIMCI
+        // ═══════════════════════════════════════
+        private void MerkeziGuncelle()
+        {
+            switch (_merkezTipi)
+            {
+                case 0: // Plaka Merkezi
+                    _merkezX = _tas.En / 2.0;
+                    _merkezY = -_tas.Boy / 2.0;
+                    break;
+                case 1: // Sol-Arka Köşe (orijin)
+                    _merkezX = 0;
+                    _merkezY = 0;
+                    break;
+                case 2: // Sıfır Noktası (makine orijin)
+                    _merkezX = 0;
+                    _merkezY = 0;
+                    break;
+            }
+        }
+
+        private void DurumGuncelle()
+        {
+            _lblOfset.Text = $"Ofset: X={_ofsetX:F1}  Y={_ofsetY:F1}  |  Açı: {_aci:F1}°";
+            _txtOfsetX.Text = _ofsetX.ToString("F1");
+            _txtOfsetY.Text = _ofsetY.ToString("F1");
+            _txtAci.Text = _aci.ToString("F1");
+        }
+
+        private double ParseSafe(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return 0;
+            if (double.TryParse(text.Replace(",", "."),
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out double val))
+                return val;
+            return 0;
+        }
+
+        /// <summary>
+        /// Tüm plakaların (mevcut + önceki) kapladığı alana göre
+        /// tabla boyutlarını otomatik hesaplar. En az 10mm (1cm) pay bırakır.
+        /// </summary>
+        private void TablaOtomatikBoyutHesapla()
+        {
+            double maxEn = _tas.En + _tas.TesterePayi * 2;
+            double maxBoy = _tas.Boy + _tas.TesterePayi * 2;
+
+            if (_oncekiGruplar != null)
+            {
+                foreach (var grup in _oncekiGruplar)
+                {
+                    double gEn = grup.Tas.OfsetX + grup.Tas.En + grup.Tas.TesterePayi * 2;
+                    double gBoy = Math.Abs(grup.Tas.OfsetY) + grup.Tas.Boy + grup.Tas.TesterePayi * 2;
+                    if (gEn > maxEn) maxEn = gEn;
+                    if (gBoy > maxBoy) maxBoy = gBoy;
+                }
+            }
+
+            // 10mm (1cm) pay ekle, en az mevcut tabla değerlerini koru
+            double hesaplananEn = maxEn + 10;
+            double hesaplananBoy = maxBoy + 10;
+
+            if (hesaplananEn > _tablaEn) _tablaEn = hesaplananEn;
+            if (hesaplananBoy > _tablaBoy) _tablaBoy = hesaplananBoy;
+        }
+
+        private Label MakeLabel(string text, int x, int y, Font font, Color color)
+        {
+            return new Label { Text = text, ForeColor = color, Font = font, Location = new Point(x, y + 3), AutoSize = true };
+        }
+
+        private TextBox MakeTextBox(string text, int x, int y, int w, Font font, Color? foreColor = null)
+        {
+            return new TextBox
+            {
+                Text = text,
+                Location = new Point(x, y),
+                Width = w,
+                Font = font,
+                BackColor = Color.FromArgb(52, 58, 64),
+                ForeColor = foreColor ?? Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+        }
+    }
+
+    internal class DoubleBufferedPanel : Panel
+    {
+        public DoubleBufferedPanel()
+        {
+            this.DoubleBuffered = true;
+            this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            this.UpdateStyles();
+        }
+    }
+}

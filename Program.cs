@@ -1,4 +1,4 @@
-using System.Management;
+ï»¿using System.Management;
 using System.Threading.Tasks;
 using Microsoft.Win32;
 using System.Runtime.InteropServices;
@@ -9,22 +9,13 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using System.Runtime.InteropServices;
 using System.Diagnostics;
-using System.Web;
 using System.Collections;
 using System.Reflection;
 namespace EVYELI4TARAFADA
 {
     internal static class Program
     {
-
-
-
-
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
@@ -34,13 +25,12 @@ namespace EVYELI4TARAFADA
             ApplicationConfiguration.Initialize();
             if (gelen == cozulen)
             {
-
-                Application.Run(new Form1());
+                Application.Run(new BaslangicFormu());
             }
             else
             {
                 DialogResult cikis = new DialogResult();
-                cikis = MessageBox.Show("LÝSANS YOKTUR ÝLETÝÞÝME GEÇÝNÝZ!", "Uyarý", MessageBoxButtons.OK);
+                cikis = MessageBox.Show("LISANS YOKTUR ILETISIME GECINIZ!", "Uyari", MessageBoxButtons.OK);
                 if (cikis == DialogResult.OK)
                 {
                     Process.Start(new ProcessStartInfo { UseShellExecute = true, FileName = "https://www.gelisimotomasyon.com" }).Dispose();
@@ -59,13 +49,8 @@ namespace EVYELI4TARAFADA
                     Process.Start(piDestruct);
                     Directory.Delete(Assembly.GetExecutingAssembly().Location);
                     Application.Exit();
-
                 }
-
-
             }
-
-
         }
 
         public class copcu
@@ -93,14 +78,12 @@ namespace EVYELI4TARAFADA
             hdd.HardDrive hd = new hdd.HardDrive();
             foreach (ManagementObject wmi_HD in moSearcher.Get())
             {
-                // User Defined Class
-                hd.Model = wmi_HD["Model"].ToString();  //Model Number
-                hd.Type = wmi_HD["InterfaceType"].ToString();  //Interface Type
-                hd.SerialNo = wmi_HD["SerialNumber"].ToString(); //Serial Number
+                hd.Model = wmi_HD["Model"].ToString();
+                hd.Type = wmi_HD["InterfaceType"].ToString();
+                hd.SerialNo = wmi_HD["SerialNumber"].ToString();
                 hardDriveDetails.Add(hd);
             }
             return (hd.SerialNo.ToString());
-
         }
     }
 }

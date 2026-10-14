@@ -1,0 +1,465 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+
+namespace EVYELI4TARAFADA
+{
+    /// <summary>
+    /// Plaka, kenarlar ve evyeleri Graphics ile çizen yardımcı sınıf.
+    /// Koordinat sistemi: Makine (X sağa, Y yukarı = arka) → Ekran (X sağa, Y aşağı)
+    /// </summary>
+    public class SekilCizici
+    {
+        // Renkler
+        private static readonly Color TablaRenk = Color.FromArgb(60, 63, 65);
+        private static readonly Color TablaKenarRenk = Color.FromArgb(100, 100, 100);
+        private static readonly Color PlakaRenk = Color.FromArgb(180, 160, 140);
+        private static readonly Color PlakaKenarRenk = Color.FromArgb(120, 100, 80);
+        private static readonly Color Kesim45Renk = Color.FromArgb(40, 167, 69);
+        private static readonly Color KesimDuzRenk = Color.FromArgb(220, 53, 69);
+        private static readonly Color EvyeRenk = Color.FromArgb(255, 165, 0);
+        private static readonly Color EvyeDolguRenk = Color.FromArgb(40, 255, 165, 0);
+        private static readonly Color CokertmeRenk = Color.FromArgb(150, 100, 200);
+        private static readonly Color IzgaraRenk = Color.FromArgb(40, 255, 255, 255);
+        private static readonly Color OlcuRenk = Color.FromArgb(200, 200, 200);
+        private static readonly Color SifirNoktaRenk = Color.FromArgb(255, 50, 50);
+        private static readonly Color MerkezRenk = Color.FromArgb(255, 215, 0); // Altın sarısı
+
+        private double _olcek;
+        private int _marjX, _marjY;
+        private double _tablaEn, _tablaBoy;
+
+        public void OlcekHesapla(int panelW, int panelH, double tablaEn, double tablaBoy)
+        {
+            _tablaEn = tablaEn;
+            _tablaBoy = tablaBoy;
+
+            double olcekX = (panelW - 80) / tablaEn;
+            double olcekY = (panelH - 80) / tablaBoy;
+            _olcek = Math.Min(olcekX, olcekY);
+
+            _marjX = (int)((panelW - tablaEn * _olcek) / 2);
+            _marjY = (int)((panelH - tablaBoy * _olcek) / 2);
+        }
+
+        public double Olcek => _olcek;
+
+        private int ToScreenX(double mm) => (int)(mm * _olcek) + _marjX;
+        private int ToScreenY(double mm) => (int)(-mm * _olcek) + _marjY;
+
+        public double ToMachineX(int screenX) => (screenX - _marjX) / _olcek;
+        public double ToMachineY(int screenY) => -(screenY - _marjY) / _olcek;
+
+        /// <summary>Tabla alanını çizer.</summary>
+        public void TablaCiz(Graphics g)
+        {
+            int x = ToScreenX(0);
+            int y = ToScreenY(0);
+            int w = (int)(_tablaEn * _olcek);
+            int h = (int)(_tablaBoy * _olcek);
+
+            using (var fill = new SolidBrush(TablaRenk))
+            using (var border = new Pen(TablaKenarRenk, 2))
+            {
+                g.FillRectangle(fill, x, y, w, h);
+                g.DrawRectangle(border, x, y, w, h);
+            }
+
+            using (var pen = new Pen(IzgaraRenk, 1))
+            {
+                for (double mx = 100; mx < _tablaEn; mx += 100)
+                {
+                    int sx = ToScreenX(mx);
+                    g.DrawLine(pen, sx, y, sx, y + h);
+                }
+                for (double my = -100; my > -_tablaBoy; my -= 100)
+                {
+                    int sy = ToScreenY(my);
+                    g.DrawLine(pen, x, sy, x + w, sy);
+                }
+            }
+
+            // Sıfır noktası
+            using (var pen = new Pen(SifirNoktaRenk, 2))
+            {
+                int sx = ToScreenX(0);
+                int sy = ToScreenY(0);
+                g.DrawLine(pen, sx - 8, sy, sx + 8, sy);
+                g.DrawLine(pen, sx, sy - 8, sx, sy + 8);
+            }
+        }
+
+        /// <summary>
+        /// Plaka + Kenarlar + Evyeleri döndürülmüş olarak çizer.
+        /// Graphics transform kullanarak döndürme uygular.
+        /// </summary>
+        public void DondurulmusCiz(Graphics g, TasBilgisi tas, KesimPlani plan,
+            double ofsetX, double ofsetY, double aciDerece, double merkezX, double merkezY)
+        {
+            // Döndürme merkezinin ekran koordinatlarını hesapla
+            float pivotSX = (float)((merkezX + ofsetX) * _olcek) + _marjX;
+            float pivotSY = (float)(-(merkezY + ofsetY) * _olcek) + _marjY;
+
+            // Transform kaydet
+            var savedTransform = g.Transform.Clone();
+
+            // Döndürme uygula (ekran koordinatlarında, saat yönü tersi = pozitif)
+            // Ekranda Y ters olduğu için açıyı tersine çeviriyoruz
+            g.TranslateTransform(pivotSX, pivotSY);
+            g.RotateTransform(-(float)aciDerece); // Ekran Y ters → açı da ters
+            g.TranslateTransform(-pivotSX, -pivotSY);
+
+            // Çiz
+            PlakaCiz(g, tas, ofsetX, ofsetY);
+            KenarlarCiz(g, tas, plan, ofsetX, ofsetY);
+            EvyelerCiz(g, tas, ofsetX, ofsetY);
+
+            // Transform geri yükle
+            g.Transform = savedTransform;
+            savedTransform.Dispose();
+
+            // Döndürme merkezi işareti (transform dışında, her zaman sabit)
+            if (aciDerece != 0)
+            {
+                using (var pen = new Pen(MerkezRenk, 2))
+                {
+                    int mcx = (int)pivotSX;
+                    int mcy = (int)pivotSY;
+                    g.DrawLine(pen, mcx - 10, mcy, mcx + 10, mcy);
+                    g.DrawLine(pen, mcx, mcy - 10, mcx, mcy + 10);
+                    g.DrawEllipse(pen, mcx - 6, mcy - 6, 12, 12);
+                }
+            }
+        }
+
+        private void PlakaCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
+        {
+            int x = ToScreenX(ofsetX);
+            int y = ToScreenY(ofsetY);
+            int w = (int)(tas.En * _olcek);
+            int h = (int)(tas.Boy * _olcek);
+
+            using (var fill = new SolidBrush(PlakaRenk))
+            using (var border = new Pen(PlakaKenarRenk, 2))
+            {
+                g.FillRectangle(fill, x, y, w, h);
+                g.DrawRectangle(border, x, y, w, h);
+            }
+
+            using (var font = new Font("Segoe UI", 9F, FontStyle.Bold))
+            using (var brush = new SolidBrush(OlcuRenk))
+            {
+                string enText = $"{tas.En:0} mm";
+                SizeF enSize = g.MeasureString(enText, font);
+                g.DrawString(enText, font, brush, x + w / 2 - enSize.Width / 2, y - enSize.Height - 2);
+
+                string boyText = $"{tas.Boy:0} mm";
+                SizeF boySize = g.MeasureString(boyText, font);
+                g.DrawString(boyText, font, brush, x + w + 4, y + h / 2 - boySize.Height / 2);
+            }
+        }
+
+        private void KenarlarCiz(Graphics g, TasBilgisi tas, KesimPlani plan, double ofsetX, double ofsetY)
+        {
+            float kalinlik = 3f;
+
+            if (plan.Sol_Kesilecek)
+            {
+                Color renk = plan.Kenar1_45Derece ? Kesim45Renk : KesimDuzRenk;
+                using (var pen = new Pen(renk, kalinlik))
+                {
+                    int x = ToScreenX(ofsetX);
+                    g.DrawLine(pen, x, ToScreenY(ofsetY), x, ToScreenY(ofsetY - tas.Boy));
+                }
+            }
+
+            if (plan.On_Kesilecek)
+            {
+                Color renk = plan.Kenar2_45Derece ? Kesim45Renk : KesimDuzRenk;
+                using (var pen = new Pen(renk, kalinlik))
+                {
+                    int y = ToScreenY(ofsetY - tas.Boy);
+                    g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
+                }
+            }
+
+            if (plan.Sag_Kesilecek)
+            {
+                Color renk = plan.Kenar3_45Derece ? Kesim45Renk : KesimDuzRenk;
+                using (var pen = new Pen(renk, kalinlik))
+                {
+                    int x = ToScreenX(ofsetX + tas.En);
+                    g.DrawLine(pen, x, ToScreenY(ofsetY), x, ToScreenY(ofsetY - tas.Boy));
+                }
+            }
+
+            if (plan.Arka_Kesilecek)
+            {
+                Color renk = plan.Kenar4_45Derece ? Kesim45Renk : KesimDuzRenk;
+                using (var pen = new Pen(renk, kalinlik))
+                {
+                    int y = ToScreenY(ofsetY);
+                    g.DrawLine(pen, ToScreenX(ofsetX), y, ToScreenX(ofsetX + tas.En), y);
+                }
+            }
+        }
+
+         private void EvyelerCiz(Graphics g, TasBilgisi tas, double ofsetX, double ofsetY)
+        {
+            if (tas.Evyeler == null) return;
+
+            foreach (var evye in tas.Evyeler)
+            {
+                double evyeX = ofsetX + evye.BaslangicX + tas.TesterePayi;
+                double evyeY = ofsetY - evye.BaslangicY - tas.TesterePayi;
+
+                // Batarya Tapası → dairesel çizim
+                if (evye.Tip == EvyeTipi.BataryaTapasi)
+                {
+                    int cap = (int)(evye.En * _olcek);
+                    int cx = ToScreenX(evyeX) + cap / 2;
+                    int cy = ToScreenY(evyeY) + cap / 2;
+
+                    using (var fill = new SolidBrush(Color.FromArgb(50, 0, 200, 255)))
+                    using (var border = new Pen(Color.FromArgb(0, 200, 255), 2))
+                    {
+                        g.FillEllipse(fill, cx - cap / 2, cy - cap / 2, cap, cap);
+                        g.DrawEllipse(border, cx - cap / 2, cy - cap / 2, cap, cap);
+                    }
+
+                    // Çapraz çizgi (merkez göstergesi)
+                    using (var pen = new Pen(Color.FromArgb(120, 0, 200, 255), 1))
+                    {
+                        g.DrawLine(pen, cx - 4, cy, cx + 4, cy);
+                        g.DrawLine(pen, cx, cy - 4, cx, cy + 4);
+                    }
+
+                    using (var font = new Font("Segoe UI", 7F, FontStyle.Bold))
+                    using (var brush = new SolidBrush(Color.FromArgb(0, 200, 255)))
+                    {
+                        string text = $"BT ⌀{evye.En:0}";
+                        SizeF ts = g.MeasureString(text, font);
+                        g.DrawString(text, font, brush, cx - ts.Width / 2, cy - ts.Height / 2);
+                    }
+                    continue;
+                }
+
+                // Dairesel Evye → turuncu daire
+                if (evye.Tip == EvyeTipi.DaireselEvye)
+                {
+                    int cap = (int)(evye.En * _olcek);
+                    int cx = ToScreenX(evyeX) + cap / 2;
+                    int cy = ToScreenY(evyeY) + cap / 2;
+
+                    using (var fill = new SolidBrush(Color.FromArgb(50, 255, 165, 0)))
+                    using (var border = new Pen(Color.FromArgb(255, 165, 0), 2.5f))
+                    {
+                        g.FillEllipse(fill, cx - cap / 2, cy - cap / 2, cap, cap);
+                        g.DrawEllipse(border, cx - cap / 2, cy - cap / 2, cap, cap);
+                    }
+
+                    // Merkez göstergesi
+                    using (var pen = new Pen(Color.FromArgb(180, 255, 165, 0), 1.5f))
+                    {
+                        g.DrawLine(pen, cx - 6, cy, cx + 6, cy);
+                        g.DrawLine(pen, cx, cy - 6, cx, cy + 6);
+                    }
+
+                    using (var font = new Font("Segoe UI", 7F, FontStyle.Bold))
+                    using (var brush = new SolidBrush(Color.FromArgb(255, 165, 0)))
+                    {
+                        string yontem = evye.DaireKesimYontemi == DaireselKesimYontemi.Freze ? "F" : "T";
+                        string text = $"{yontem} ⌀{evye.En:0}";
+                        SizeF ts = g.MeasureString(text, font);
+                        g.DrawString(text, font, brush, cx - ts.Width / 2, cy - ts.Height / 2);
+                    }
+                    continue;
+                }
+
+                int sx = ToScreenX(evyeX);
+                int sy = ToScreenY(evyeY);
+                int sw = (int)(evye.En * _olcek);
+                int sh = (int)(evye.Boy * _olcek);
+
+                using (var fill = new SolidBrush(EvyeDolguRenk))
+                using (var border = new Pen(EvyeRenk, 2))
+                {
+                    if (evye.Tip == EvyeTipi.Radiuslu && evye.KoseRadiusu > 0)
+                    {
+                        int r = (int)(evye.KoseRadiusu * _olcek);
+                        if (r > sw / 2) r = sw / 2;
+                        if (r > sh / 2) r = sh / 2;
+                        using (var path = RoundedRect(sx, sy, sw, sh, r))
+                        {
+                            g.FillPath(fill, path);
+                            g.DrawPath(border, path);
+                        }
+                    }
+                    else
+                    {
+                        g.FillRectangle(fill, sx, sy, sw, sh);
+                        g.DrawRectangle(border, sx, sy, sw, sh);
+                    }
+                }
+
+                using (var font = new Font("Segoe UI", 7.5F))
+                using (var brush = new SolidBrush(EvyeRenk))
+                {
+                    string tip = evye.Tip == EvyeTipi.Radiuslu ? "R" : evye.Tip == EvyeTipi.Kose45 ? "45°" : "D";
+                    string text = $"{tip} {evye.En:0}x{evye.Boy:0}";
+                    SizeF ts = g.MeasureString(text, font);
+                    g.DrawString(text, font, brush, sx + sw / 2 - ts.Width / 2, sy + sh / 2 - ts.Height / 2);
+                }
+
+                if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0)
+                {
+                    int cw = (int)(evye.CokertmeGenisligi * _olcek);
+                    using (var pen = new Pen(CokertmeRenk, 1) { DashStyle = DashStyle.Dash })
+                    {
+                        g.DrawRectangle(pen, sx - cw, sy - cw, sw + 2 * cw, sh + 2 * cw);
+                    }
+                }
+            }
+        }
+
+        private GraphicsPath RoundedRect(int x, int y, int w, int h, int r)
+        {
+            int d = r * 2;
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(x, y, d, d, 180, 90);
+            path.AddArc(x + w - d, y, d, d, 270, 90);
+            path.AddArc(x + w - d, y + h - d, d, d, 0, 90);
+            path.AddArc(x, y + h - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
+        /// <summary>
+        /// Önceki yerleştirilmiş plakaları yarı-saydam çizer.
+        /// Testere payı çizgileri ve evye dış hatları dahil.
+        /// </summary>
+        public void OncekiPlakalarCiz(Graphics g, List<TezgahKesimGrubu> oncekiGruplar)
+        {
+            if (oncekiGruplar == null || oncekiGruplar.Count == 0) return;
+
+            // Her plaka için farklı renk
+            Color[] renkler = new Color[]
+            {
+                Color.FromArgb(100, 100, 149, 237), // Cornflower blue
+                Color.FromArgb(100, 144, 238, 144), // Light green
+                Color.FromArgb(100, 255, 182, 193), // Light pink
+                Color.FromArgb(100, 255, 218, 185), // Peach
+                Color.FromArgb(100, 173, 216, 230), // Light blue
+                Color.FromArgb(100, 221, 160, 221), // Plum
+            };
+
+            for (int gi = 0; gi < oncekiGruplar.Count; gi++)
+            {
+                var grup = oncekiGruplar[gi];
+                var tas = grup.Tas;
+                var plan = grup.Plan;
+                Color plakaRenk = renkler[gi % renkler.Length];
+                double oX = tas.OfsetX;
+                double oY = tas.OfsetY;
+
+                // Plaka dolgusu (yarı-saydam)
+                int px = ToScreenX(oX);
+                int py = ToScreenY(oY);
+                int pw = (int)(tas.En * _olcek);
+                int ph = (int)(tas.Boy * _olcek);
+
+                using (var fill = new SolidBrush(plakaRenk))
+                using (var border = new Pen(Color.FromArgb(180, plakaRenk.R, plakaRenk.G, plakaRenk.B), 2))
+                {
+                    g.FillRectangle(fill, px, py, pw, ph);
+                    g.DrawRectangle(border, px, py, pw, ph);
+                }
+
+                // Testere payı çizgileri (her kesilecek kenar için)
+                double tp = tas.TesterePayi;
+                using (var testPen = new Pen(Color.FromArgb(150, 255, 100, 100), 1) { DashStyle = DashStyle.Dot })
+                {
+                    if (plan.Sol_Kesilecek)
+                    {
+                        int xL = ToScreenX(oX - tp / 2);
+                        int xR = ToScreenX(oX + tp / 2);
+                        g.DrawLine(testPen, xL, py, xL, py + ph);
+                        g.DrawLine(testPen, xR, py, xR, py + ph);
+                    }
+                    if (plan.Sag_Kesilecek)
+                    {
+                        int xL = ToScreenX(oX + tas.En - tp / 2);
+                        int xR = ToScreenX(oX + tas.En + tp / 2);
+                        g.DrawLine(testPen, xL, py, xL, py + ph);
+                        g.DrawLine(testPen, xR, py, xR, py + ph);
+                    }
+                    if (plan.Arka_Kesilecek)
+                    {
+                        int yT = ToScreenY(oY + tp / 2);
+                        int yB = ToScreenY(oY - tp / 2);
+                        g.DrawLine(testPen, px, yT, px + pw, yT);
+                        g.DrawLine(testPen, px, yB, px + pw, yB);
+                    }
+                    if (plan.On_Kesilecek)
+                    {
+                        int yT = ToScreenY(oY - tas.Boy + tp / 2);
+                        int yB = ToScreenY(oY - tas.Boy - tp / 2);
+                        g.DrawLine(testPen, px, yT, px + pw, yT);
+                        g.DrawLine(testPen, px, yB, px + pw, yB);
+                    }
+                }
+
+                // Evye dış hatları
+                if (tas.Evyeler != null)
+                {
+                    foreach (var evye in tas.Evyeler)
+                    {
+                        double evyeX = oX + evye.BaslangicX + tp;
+                        double evyeY = oY - evye.BaslangicY - tp;
+                        int ex = ToScreenX(evyeX);
+                        int ey = ToScreenY(evyeY);
+                        int ew = (int)(evye.En * _olcek);
+                        int eh = (int)(evye.Boy * _olcek);
+
+                        using (var evyePen = new Pen(Color.FromArgb(150, 255, 165, 0), 1.5f) { DashStyle = DashStyle.Dash })
+                        {
+                            g.DrawRectangle(evyePen, ex, ey, ew, eh);
+                        }
+                    }
+                }
+
+                // İsim etiketi
+                using (var font = new Font("Segoe UI", 8F, FontStyle.Bold))
+                using (var brush = new SolidBrush(Color.FromArgb(200, 255, 255, 255)))
+                {
+                    string etiket = $"{grup.Ad} ({tas.En:0}x{tas.Boy:0})";
+                    SizeF ts = g.MeasureString(etiket, font);
+                    g.DrawString(etiket, font, brush, px + pw / 2 - ts.Width / 2, py + ph / 2 - ts.Height / 2);
+                }
+            }
+        }
+
+        public void LejantCiz(Graphics g, int panelW, int panelH)
+        {
+            int x = 10, y = panelH - 95;
+            using (var font = new Font("Segoe UI", 8F))
+            {
+                DrawLegendItem(g, x, y, Kesim45Renk, "45° Açılı Kesim", font); y += 18;
+                DrawLegendItem(g, x, y, KesimDuzRenk, "Düz Kesim", font); y += 18;
+                DrawLegendItem(g, x, y, EvyeRenk, "Evye", font); y += 18;
+                DrawLegendItem(g, x, y, SifirNoktaRenk, "Sıfır Noktası", font); y += 18;
+                DrawLegendItem(g, x, y, MerkezRenk, "Dönme Merkezi", font);
+            }
+        }
+
+        private void DrawLegendItem(Graphics g, int x, int y, Color color, string text, Font font)
+        {
+            using (var brush = new SolidBrush(color))
+            {
+                g.FillRectangle(brush, x, y + 2, 12, 12);
+                g.DrawString(text, font, Brushes.White, x + 18, y);
+            }
+        }
+    }
+}

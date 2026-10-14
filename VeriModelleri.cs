@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EVYELI4TARAFADA
@@ -7,20 +7,72 @@ namespace EVYELI4TARAFADA
     {
         Radiuslu,
         Kose45,
-        Duz
+        Duz,
+        BataryaTapasi,   // Dairesel freze kesim (batarya tapası deliği)
+        DaireselEvye     // Yuvarlak evye (testere veya freze ile)
+    }
+
+    /// <summary>
+    /// Dairesel evye kesim yöntemi
+    /// </summary>
+    public enum DaireselKesimYontemi
+    {
+        Testere,   // Testere ile kademeli dalarak C ekseni ile dairesel kesim
+        Freze      // Freze ucu ile batarya tapası mantığında kesim
+    }
+
+    /// <summary>
+    /// Evye ölçüsünün alındığı nokta: kenarına mı yoksa merkezine mi?
+    /// </summary>
+    public enum OlcuNoktasi
+    {
+        Kenar,   // Ölçü evyenin en yakın kenarına
+        Merkez   // Ölçü evyenin merkezine
+    }
+
+    /// <summary>
+    /// X ekseninde ölçünün hangi taş kenarından alındığı
+    /// </summary>
+    public enum YatayYon
+    {
+        Soldan,
+        Sagdan
+    }
+
+    /// <summary>
+    /// Y ekseninde ölçünün hangi taş kenarından alındığı
+    /// </summary>
+    public enum DikeyYon
+    {
+        Arkadan,  // Üstten (arka kenardan)
+        Onden     // Alttan (ön kenardan)
+    }
+
+    /// <summary>
+    /// Batarya tapasının evye üzerindeki X konumu
+    /// </summary>
+    public enum BataryaXKonum
+    {
+        EvyeMerkezi,   // Evyenin tam ortasında
+        EvyeSolundan,  // Evyenin sol kenarından mesafe
+        EvyeSagindan   // Evyenin sağ kenarından mesafe
     }
 
     public class TasBilgisi
     {
         public double En { get; set; }
         public double Boy { get; set; }
-        public double Kalinlik { get; set; } // Nominal (Örn: 20)
-        public double GercekKalinlik { get; set; } // Ölçülen (Örn: 19.5) - Damar takibi için
-        public double GuvenlikMesafesi { get; set; } // 45 Derece Kesimler için Yüksek Güvenlik
+        public double OfsetX { get; set; } = 0;  // Plaka yerleştirme X ofseti (mm)
+        public double OfsetY { get; set; } = 0;  // Plaka yerleştirme Y ofseti (mm)
+        public double DondurmeAcisi { get; set; } = 0;      // Döndürme açısı (-360 ↔ +360 derece)
+        public double DondurmeMerkeziX { get; set; } = 0;   // Döndürme merkezi X (mm)
+        public double DondurmeMerkeziY { get; set; } = 0;   // Döndürme merkezi Y (mm)
+        public double GercekKalinlik { get; set; }
+        public double GuvenlikMesafesi { get; set; }
         public double TesterePayi { get; set; }
         public double TablaReferansMesafesi { get; set; }
         public double DalmaMiktari { get; set; }
-        public double CitaGenisligi { get; set; } // Damar Takibi Çıta Genişliği
+        public double CitaGenisligi { get; set; }
 
         public List<EvyeBilgisi> Evyeler { get; set; } = new List<EvyeBilgisi>();
     }
@@ -34,10 +86,18 @@ namespace EVYELI4TARAFADA
         public double Boy { get; set; }
         public double KoseRadiusu { get; set; }
         public double FrezeCapi { get; set; }
-
-        // Çökertme (Flush Mount)
         public double CokertmeGenisligi { get; set; }
         public double CokertmeDerinligi { get; set; }
+
+        // Batarya tapası evyeye bağlı konumlandırma
+        public int BagliEvyeIndex { get; set; } = -1;         // -1 = bağımsız, 0+ = bağlı evye indeksi
+        public BataryaXKonum BataryaXModu { get; set; } = BataryaXKonum.EvyeMerkezi;
+        public double BataryaEvyedenX { get; set; } = 0;      // X ofset (Soldan/Sağdan modunda)
+        public double BataryaEvyedenY { get; set; } = 50;     // Evyenin arka kenarından mesafe
+
+        // Dairesel evye parametreleri
+        public DaireselKesimYontemi DaireKesimYontemi { get; set; } = DaireselKesimYontemi.Freze;
+        public int DaireAdimSayisi { get; set; } = 5;         // Testere ile step sayısı
     }
 
     public class MakineAyarlari
@@ -47,20 +107,46 @@ namespace EVYELI4TARAFADA
         public double DalmaHizi { get; set; }
         public double DevirHizi { get; set; }
         public double PivotMesafesi { get; set; }
+
         public double KesimAcisi { get; set; } = 45.0;
+         
+        public double ManuelYatikZ { get; set; } = 0; // Sahada elle girilen Z
+        public double GirisOfseti { get; set; } = 50.0; // Taşa girmeden önceki güvenli mesafe
+        public double CikisOfseti { get; set; } = 20.0; // Taştan çıktıktan sonraki mesafe
+        // ---------------------------------------
 
-        public double GuvenlikMesafesi { get; set; } = 50.0; // 45'lik işler için
-        public double DuzKesimGuvenlikMesafesi { get; set; } = 20.0; // Düz işler ve Freze için (Daha alçak)
+        public bool MotorluAciEkseni { get; set; } = false;
+        public PnomatikAyarlari Pnomatik { get; set; } = new PnomatikAyarlari();
 
-        public double EvyeIcOfset { get; set; } = 0; // Kullanıcı tanımlı iç ofset
+        public double GuvenlikMesafesi { get; set; } = 50.0;
+        public double DuzKesimGuvenlikMesafesi { get; set; } = 20.0;
+
+        public double EvyeIcOfset { get; set; } = 0;
         public bool FrezeModuAktif { get; set; } = true;
-        public double TezgahCitaBoslugu { get; set; } = 3.0; // Çıta ile tezgah arası boşluk
+        public double TezgahCitaBoslugu { get; set; } = 3.0;
+        public double YatayKesimYaklasmaMesafesi { get; set; } = 10.0;
 
-        // Varsayılan dalma miktarı ayarı (Opsiyonel)
+        // Daire kesim hız azaltma oranı (%, 0-100 arası)
+        // Daire kesimde ilerleme ve dalma hızı bu oranda düşürülür
+        public double DaireKesimHizAzaltmaOrani { get; set; } = 30.0;  // %30 azaltma varsayılan
         public double DalmaMiktari { get; set; } = 2.0;
 
         public Toleranslar Kalibrasyon { get; set; } = new Toleranslar();
+        public double KalibrasyonTasKalinligi { get; set; } = 20.0;
         public FrezeAyarlari Freze { get; set; } = new FrezeAyarlari();
+        public MotorMerkezOfseti MotorMerkez { get; set; } = new MotorMerkezOfseti();
+
+        /// <summary>Seçili dil kodu: tr, en, sq, mk</summary>
+        public string Dil { get; set; } = "tr";
+    }
+
+    public class PnomatikAyarlari
+    {
+        public double BeklemeSuresi { get; set; } = 2.0;
+        public string Kod_Yatir_Tetik { get; set; } = "M61";
+        public string Kod_Yatir_Islem { get; set; } = "M60";
+        public string Kod_Kaldir_Tetik { get; set; } = "M62";
+        public string Kod_Kaldir_Islem { get; set; } = "M63";
     }
 
     public class FrezeAyarlari
@@ -71,6 +157,31 @@ namespace EVYELI4TARAFADA
         public double Y_Ofseti { get; set; }
         public double Z_Ofseti { get; set; }
         public double Cap { get; set; }
+        public double UzatmaMesafesi { get; set; } = 10.0;
+        
+        // YENİ: Frezeye Özel Hızlar
+        public double IlerlemeHizi { get; set; } = 1000.0;
+        public double DalmaHizi { get; set; } = 300.0;
+        public double DevirHizi { get; set; } = 8000.0;
+    }
+
+    /// <summary>
+    /// Motor merkez kompanzasyonu: Kafa döndüğünde motorun tam merkeze oturmamasından
+    /// kaynaklanan kayıklığı düzeltmek için kullanılır.
+    /// </summary>
+    public class MotorMerkezOfseti
+    {
+        /// <summary>
+        /// C ekseni +180° döndüğündeki Y-ekseni kayıklık kompanzasyonu (mm).
+        /// + değer = yukarı öteleme (Y+), - değer = aşağı öteleme (Y-)
+        /// </summary>
+        public double Ofset_180 { get; set; } = 0;
+
+        /// <summary>
+        /// C ekseni +90° döndüğündeki X-ekseni kayıklık kompanzasyonu (mm).
+        /// + değer = sağa öteleme (X+), - değer = sola öteleme (X-)
+        /// </summary>
+        public double Ofset_90 { get; set; } = 0;
     }
 
     public class Toleranslar
@@ -91,10 +202,47 @@ namespace EVYELI4TARAFADA
         public bool Kenar2_45Derece { get; set; }
         public bool Kenar3_45Derece { get; set; }
         public bool Kenar4_45Derece { get; set; }
+        public bool Kenar1_Cita { get; set; }
+        public bool Kenar2_Cita { get; set; }
+        public bool Kenar3_Cita { get; set; }
+        public bool Kenar4_Cita { get; set; }
 
-        public bool Kenar1_Cita { get; set; } // Sol
-        public bool Kenar2_Cita { get; set; } // Ön
-        public bool Kenar3_Cita { get; set; } // Sağ
-        public bool Kenar4_Cita { get; set; } // Arka
+        public bool Sol_Kesilecek { get; set; } = true;
+        public int Sol_Sira { get; set; } = 1;
+
+        public bool On_Kesilecek { get; set; } = true;
+        public int On_Sira { get; set; } = 2;
+
+        public bool Sag_Kesilecek { get; set; } = true;
+        public int Sag_Sira { get; set; } = 3;
+
+        public bool Arka_Kesilecek { get; set; } = true;
+        public int Arka_Sira { get; set; } = 4;
+
+        public bool Evye_Kesilecek { get; set; } = true;
+        public int Evye_Sira { get; set; } = 5;
+    }
+
+    /// <summary>
+    /// Tek bir tezgah parçasının tüm bilgilerini tutan konteyner
+    /// </summary>
+    public class TezgahKesimGrubu
+    {
+        public string Ad { get; set; } = "Tezgah 1";
+        public int GlobalSira { get; set; } = 1;
+        public TasBilgisi Tas { get; set; } = new TasBilgisi();
+        public KesimPlani Plan { get; set; } = new KesimPlani();
+
+        // Yerleştirme durumu
+        public bool Yerlestirildi { get; set; } = false;
+        public bool SiraSecildi { get; set; } = false;
+    }
+
+    /// <summary>
+    /// Çoklu kesim listesinin tamamı
+    /// </summary>
+    public class CokluKesimListesi
+    {
+        public List<TezgahKesimGrubu> Gruplar { get; set; } = new List<TezgahKesimGrubu>();
     }
 }

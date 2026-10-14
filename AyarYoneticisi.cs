@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
-using Newtonsoft.Json; // NuGet'ten yüklediğimiz paket
-using System.Windows.Forms; // MessageBox için
+using Newtonsoft.Json;
+using System.Windows.Forms;
 
 namespace EVYELI4TARAFADA
 {
@@ -10,14 +10,19 @@ namespace EVYELI4TARAFADA
         // Ayarların tutulacağı dosya adı
         private static string dosyaYolu = "makine_ayarlari.json";
 
-        // Ayarları diske kaydeder
+        // Varsayılan dosya yoluna kaydeder
         public static void Kaydet(MakineAyarlari ayarlar)
+        {
+            Kaydet(ayarlar, dosyaYolu);
+        }
+
+        // Belirtilen dosya yoluna kaydeder (Export için)
+        public static void Kaydet(MakineAyarlari ayarlar, string hedefYol)
         {
             try
             {
-                // Nesneyi JSON string'e çevir (okunabilir olması için Formatting.Indented kullandık)
                 string json = JsonConvert.SerializeObject(ayarlar, Formatting.Indented);
-                File.WriteAllText(dosyaYolu, json);
+                File.WriteAllText(hedefYol, json);
             }
             catch (Exception ex)
             {
@@ -25,19 +30,24 @@ namespace EVYELI4TARAFADA
             }
         }
 
-        // Diskten ayarları okur, eğer dosya yoksa varsayılan ayar döner
+        // Varsayılan dosyadan ayarları okur
         public static MakineAyarlari Yukle()
+        {
+            return Yukle(dosyaYolu);
+        }
+
+        // Belirtilen dosyadan ayarları okur (Import için)
+        public static MakineAyarlari Yukle(string kaynakYol)
         {
             try
             {
-                if (File.Exists(dosyaYolu))
+                if (File.Exists(kaynakYol))
                 {
-                    string json = File.ReadAllText(dosyaYolu);
+                    string json = File.ReadAllText(kaynakYol);
                     return JsonConvert.DeserializeObject<MakineAyarlari>(json);
                 }
                 else
                 {
-                    // Dosya henüz yoksa (ilk çalıştırış), varsayılan boş bir ayar oluştur
                     return VarsayilanAyarlariGetir();
                 }
             }
@@ -48,7 +58,7 @@ namespace EVYELI4TARAFADA
             }
         }
 
-        // Program ilk açıldığında veya dosya silindiyse standart değerler
+        // Varsayılan Fabrika Ayarları
         private static MakineAyarlari VarsayilanAyarlariGetir()
         {
             return new MakineAyarlari
@@ -57,8 +67,18 @@ namespace EVYELI4TARAFADA
                 IlerlemeHizi = 2000,
                 DalmaHizi = 500,
                 DevirHizi = 2800,
-                PivotMesafesi = 0, // Bunu daha sonra ölçeceğiz
-         
+                PivotMesafesi = 0,
+
+                // Varsayılan olarak Pnömatik sistem ve M61-M60 sıralaması
+                MotorluAciEkseni = false,
+                Pnomatik = new PnomatikAyarlari
+                {
+                    BeklemeSuresi = 2.0,
+                    Kod_Yatir_Tetik = "M61",
+                    Kod_Yatir_Islem = "M60",
+                    Kod_Kaldir_Tetik = "M62",
+                    Kod_Kaldir_Islem = "M63"
+                }
             };
         }
     }
