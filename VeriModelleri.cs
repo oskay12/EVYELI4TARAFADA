@@ -125,6 +125,7 @@ namespace EVYELI4TARAFADA
     public class MakineAyarlari
     {
         public double TestereCapi { get; set; }
+        public double KalibrasyonTestereCapi { get; set; } = 345.0;
         public double IlerlemeHizi { get; set; }
         public double DalmaHizi { get; set; }
         public double DevirHizi { get; set; }

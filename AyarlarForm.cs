@@ -114,13 +114,14 @@ namespace EVYELI4TARAFADA
                 double cap = (capInput > 0) ? capInput : ayarCapi;
 
                 double R = cap / 2.0;
-                double L_dikey = pivot + R;
+                double refCap = (_ayarlar != null && _ayarlar.KalibrasyonTestereCapi > 0) ? _ayarlar.KalibrasyonTestereCapi : cap;
+                double R_ref = refCap / 2.0;
+                double L_Z = pivot + R_ref - (R - R_ref);
 
                 double aciRadyan = aci * (Math.PI / 180.0);
                 double sinA = Math.Sin(aciRadyan);
                 double cosA = Math.Cos(aciRadyan);
-                // Tam kinematik: Z = d_x*sin(θ) + L*(1-cos(θ))
-                double deltaZ = d_x * sinA + L_dikey * (1.0 - cosA);
+                double deltaZ = d_x * sinA + L_Z * (1.0 - cosA);
 
                 double sonucZ = zDikReferans + (deltaZ * yon);
 
@@ -411,6 +412,7 @@ namespace EVYELI4TARAFADA
                     // L_dikey = (Z_shift - d_x × sin(θ)) / (1-cos(θ))
                     double L_dikey = (zFarki - d_x * sinA) / birEksiCos;
                     double pivot = L_dikey - yaricap;
+                    _ayarlar.KalibrasyonTestereCapi = cap;
 
                     txtPivot.Text = pivot.ToString("F2");
                     if (txtYatayOfset != null) txtYatayOfset.Text = d_x.ToString("F2");
@@ -421,8 +423,8 @@ namespace EVYELI4TARAFADA
                 }
                 else
                 {
-                    // === ESKİ: Sadece Z ile pivot hesabı (d_x = 0 varsayılır) ===
                     double pivot = (zFarki / birEksiCos) - yaricap;
+                    _ayarlar.KalibrasyonTestereCapi = cap;
 
                     txtPivot.Text = pivot.ToString("F2");
                     if (txtYatayOfset != null) txtYatayOfset.Text = "0";

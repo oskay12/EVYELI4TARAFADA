@@ -18,14 +18,14 @@ namespace EVYELI4TARAFADA
         {
             OfsetSonucu sonuc = new OfsetSonucu();
 
-            // Her iki eksen (X ve Z) için MEVCUT testere yarıçapını kullan.
-            // Operatör her testere değişiminde Z sıfırlaması (40mm prosedürü) yapıyor.
-            // Sıfırlama yeni testerenin ucunu referans alarak koordinat sistemini yeniden kurar.
             double testereYaricap = ayar.TestereCapi / 2.0;
-            double d_x = ayar.YatayMotorOfseti; // Yatay motor ofseti (pivot ekseninden yatay uzaklık)
-            double L_dikey = ayar.PivotMesafesi + testereYaricap; // Dikey kol uzunluğu (gerçek pivot + R)
+            double d_x = ayar.YatayMotorOfseti;
+            double refCap = (ayar.KalibrasyonTestereCapi > 0) ? ayar.KalibrasyonTestereCapi : ayar.TestereCapi;
+            double R_ref = refCap / 2.0;
+            double L_X = ayar.PivotMesafesi + testereYaricap;
+            double L_Z = ayar.PivotMesafesi + R_ref - (testereYaricap - R_ref);
 
-            if (L_dikey <= 0) return sonuc;
+            if (L_X <= 0) return sonuc;
 
             double aciDerece = ayar.KesimAcisi > 0 ? ayar.KesimAcisi : 45.0;
             double aciRadyan = aciDerece * (Math.PI / 180.0);
@@ -34,9 +34,8 @@ namespace EVYELI4TARAFADA
             double birEksiCos = 1.0 - cosA;
             double tanAci = Math.Tan(aciRadyan);
 
-            // Tam kinematik formüller (yatay motor ofseti dahil)
-            double tipXKaymasi = -d_x * birEksiCos + L_dikey * sinA;
-            double tipZKaymasi = d_x * sinA + L_dikey * birEksiCos;
+            double tipXKaymasi = -d_x * birEksiCos + L_X * sinA;
+            double tipZKaymasi = d_x * sinA + L_Z * birEksiCos;
 
             double telafiX = mevcutTasKalinligi * tanAci;
 
