@@ -1048,8 +1048,6 @@ namespace EVYELI4TARAFADA
                             _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
                         }
 
-                        _gcode.KodEkle("G4 X1");
-
                         // ADIM KALİTESİ: step = 1 olarak güncellendi
                         _gcode.KodEkle("(--- FREZE KÖŞE PATLATMA İŞLEMİ BAŞLANGICI ---)");
                         
@@ -1129,7 +1127,6 @@ namespace EVYELI4TARAFADA
                     _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                     if (_ayarlar.Freze.DevirHizi > 0)
                         _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
-                    _gcode.KodEkle("G4 X1");
 
                     _gcode.KodEkle($"(BATARYA TAPASI ÇAP={tapaCapi:F1} MM, MERKEZ X={merkezX:F1} Y={merkezY:F1})");
 
@@ -1188,7 +1185,6 @@ namespace EVYELI4TARAFADA
                         _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                         if (_ayarlar.Freze.DevirHizi > 0)
                             _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
-                        _gcode.KodEkle("G4 X1");
 
                         _gcode.KodEkle($"(DAİRESEL EVYE FREZE ÇAP={tapaCapi:F1} MM, MERKEZ X={merkezX:F1} Y={merkezY:F1})");
 
@@ -1319,7 +1315,6 @@ namespace EVYELI4TARAFADA
                             _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
                             if (_ayarlar.Freze.DevirHizi > 0)
                                 _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
-                            _gcode.KodEkle("G4 X1");
 
                             double rSink = evye.En / 2.0;
                             double cX = evyeAbsX + rSink;
