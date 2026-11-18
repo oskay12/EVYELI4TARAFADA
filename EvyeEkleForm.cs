@@ -517,9 +517,11 @@ namespace EVYELI4TARAFADA
 
             lblCokertmeGen = AddLabelInPanel(Dil.Al("recess_width"), 0, 26, fNormal, pnlCokertmeGroup);
             txtCokertmeGen = AddTextBoxInPanel("", 100, 23, 100, fNormal, pnlCokertmeGroup);
+            txtCokertmeGen.TextChanged += (s, e) => OnizlemeGuncelle();
 
             lblCokertmeDer = AddLabelInPanel(Dil.Al("recess_depth"), 220, 26, fNormal, pnlCokertmeGroup);
             txtCokertmeDer = AddTextBoxInPanel("", 320, 23, 100, fNormal, pnlCokertmeGroup);
+            txtCokertmeDer.TextChanged += (s, e) => OnizlemeGuncelle();
 
             lblCokertmeBilgi = new Label
             {
@@ -809,6 +811,14 @@ namespace EVYELI4TARAFADA
                             g.FillEllipse(fill, cx - ew / 2, cy - eh / 2, ew, eh);
                             g.DrawEllipse(border, cx - ew / 2, cy - eh / 2, ew, eh);
                         }
+                        if (ev.CokertmeGenisligi > 0)
+                        {
+                            int cw = (int)(ev.CokertmeGenisligi * olcek);
+                            using (var pen = new Pen(Color.FromArgb(180, 100, 200), 1.2f) { DashStyle = DashStyle.Dash })
+                            {
+                                g.DrawEllipse(pen, cx - ew / 2 - cw, cy - eh / 2 - cw, ew + cw * 2, eh + cw * 2);
+                            }
+                        }
                     }
                     else
                     {
@@ -839,6 +849,16 @@ namespace EVYELI4TARAFADA
                 {
                     g.FillEllipse(fill, cx - capPx / 2, cy - capPx / 2, capPx, capPx);
                     g.DrawEllipse(border, cx - capPx / 2, cy - capPx / 2, capPx, capPx);
+                }
+
+                double.TryParse(txtCokertmeGen.Text.Replace(",", "."), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double cokGen);
+                if (cokGen > 0)
+                {
+                    int cokCapPx = (int)((evyeCap + cokGen * 2.0) * olcek);
+                    using (var cokBorder = new Pen(Color.FromArgb(180, 100, 200), 1.5f) { DashStyle = DashStyle.Dash })
+                    {
+                        g.DrawEllipse(cokBorder, cx - cokCapPx / 2, cy - cokCapPx / 2, cokCapPx, cokCapPx);
+                    }
                 }
 
                 // Merkez çizgisi
@@ -1591,7 +1611,7 @@ namespace EVYELI4TARAFADA
                 txtRadius.BackColor = Color.FromArgb(38, 40, 44);
                 lblRadius.Visible = false;
                 txtRadius.Visible = false;
-                pnlCokertmeGroup.Visible = false;
+                pnlCokertmeGroup.Visible = true;
 
                 // Standart konumlandırmayı göster (Soldan/Sağdan/Kenar/Merkez)
                 pnlStandartKonum.Visible = true;

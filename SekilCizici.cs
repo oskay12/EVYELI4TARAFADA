@@ -614,6 +614,16 @@ namespace EVYELI4TARAFADA
                         g.DrawEllipse(border, cx - cap / 2, cy - cap / 2, cap, cap);
                     }
 
+                    if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0)
+                    {
+                        int cw = (int)(evye.CokertmeGenisligi * _olcek);
+                        int cokCap = cap + 2 * cw;
+                        using (var pen = new Pen(CokertmeRenk, 1) { DashStyle = DashStyle.Dash })
+                        {
+                            g.DrawEllipse(pen, cx - cokCap / 2, cy - cokCap / 2, cokCap, cokCap);
+                        }
+                    }
+
                     // Merkez göstergesi
                     using (var pen = new Pen(Color.FromArgb(180, 255, 165, 0), 1.5f))
                     {

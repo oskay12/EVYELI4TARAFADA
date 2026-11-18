@@ -1236,6 +1236,13 @@ namespace EVYELI4TARAFADA
                         List<PointD> daireNoktalar = GetArcPoints(merkezX, merkezY, netRadius, 0, 360, 2);
                         ZigzagKesimYap(daireNoktalar, fX, fY, frezeDalmaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, false, 0);
 
+                        if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0)
+                        {
+                            _gcode.KodEkle("(--- DAİRESEL ÇÖKERTME BAŞLIYOR ---)");
+                            DaireselCokertmeYazdir(evyeAbsX + tapaYaricap, evyeAbsY + tapaYaricap, tapaYaricap, evye.CokertmeGenisligi, evye.CokertmeDerinligi, _ayarlar.Freze.Cap, fX, fY, fZ, tahtaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, solAlt, yReferansArka);
+                            _gcode.KodEkle("(--- DAİRESEL ÇÖKERTME BİTTİ ---)");
+                        }
+
                         _gcode.HizliGit(z: frezeGuvenliZ);
                         _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
                         _gcode.HizliGit(z: frezeGuvenlikZ);
@@ -1327,6 +1334,49 @@ namespace EVYELI4TARAFADA
                         _gcode.HizliGit(z: kafaYatmaGuvenlikZ);
                         _gcode.HizliGit(c: 0);
                         _gcode.KodEkle("(--- DAİRESEL EVYE TESTERE KESİMİ BİTİŞİ ---)");
+
+                        if (evye.CokertmeGenisligi > 0 && evye.CokertmeDerinligi > 0 && _ayarlar.FrezeModuAktif)
+                        {
+                            double frezeGuvenlikZ = _ayarlar.Freze.GuvenlikMesafesi > 0 ? _ayarlar.Freze.GuvenlikMesafesi : kafaYatmaGuvenlikZ;
+                            _gcode.KodEkle("(--- DAİRESEL EVYE ÇÖKERTME FREZE BAŞLANGICI ---)");
+                            _gcode.HizliGit(z: frezeGuvenlikZ);
+                            KafayiKaldir(0);
+
+                            double fX = _ayarlar.Freze.X_Ofseti;
+                            double fY = _ayarlar.Freze.Y_Ofseti;
+                            double fZ = _ayarlar.Freze.Z_Ofseti;
+                            double frezeGuvenliZ = duzGuvenliZ + fZ;
+                            if (frezeGuvenliZ > frezeGuvenlikZ) frezeGuvenliZ = frezeGuvenlikZ;
+                            double fDalma = _ayarlar.Freze.DalmaHizi * hizOrani;
+                            double fIlerleme = _ayarlar.Freze.IlerlemeHizi * hizOrani;
+
+                            _gcode.KodEkle("M5");
+                            if (_ayarlar.Freze.SpindleDurmaSuresi > 0)
+                                _gcode.KodEkle($"G4 P{_ayarlar.Freze.SpindleDurmaSuresi.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+                            _gcode.HizliGit(c: 0);
+                            if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                                _gcode.HizliGit(a: -90);
+                            _gcode.HizliGit(z: frezeGuvenliZ);
+                            _gcode.KodEkle(_ayarlar.Freze.AktifEtmeKodu);
+                            if (_ayarlar.Freze.DevirHizi > 0)
+                                _gcode.KodEkle($"S{_ayarlar.Freze.DevirHizi:0}");
+                            _gcode.KodEkle("G4 X1");
+
+                            double rSink = evye.En / 2.0;
+                            double cX = evyeAbsX + rSink;
+                            double cY = evyeAbsY + rSink;
+
+                            _gcode.KodEkle("(--- DAİRESEL ÇÖKERTME BAŞLIYOR ---)");
+                            DaireselCokertmeYazdir(cX, cY, rSink, evye.CokertmeGenisligi, evye.CokertmeDerinligi, _ayarlar.Freze.Cap, fX, fY, fZ, tahtaZ, tas.GercekKalinlik, frezeGuvenliZ, fDalma, fIlerleme, solAlt, yReferansArka);
+                            _gcode.KodEkle("(--- DAİRESEL ÇÖKERTME BİTTİ ---)");
+
+                            _gcode.HizliGit(z: frezeGuvenliZ);
+                            _gcode.KodEkle(_ayarlar.Freze.PasifEtmeKodu);
+                            _gcode.HizliGit(z: frezeGuvenlikZ);
+                            if (_ayarlar.Freze.SistemTipi == FrezeSistemi.TestereMilinde && _ayarlar.MotorluAciEkseni)
+                                _gcode.HizliGit(a: 0);
+                            _gcode.KodEkle("(--- DAİRESEL EVYE ÇÖKERTME FREZE BİTİŞİ ---)");
+                        }
                     }
                 }
             }
@@ -1460,6 +1510,77 @@ namespace EVYELI4TARAFADA
                         isLastPass = true;
                     }
                 }
+                _gcode.HizliGit(z: guvenliZ);
+            }
+        }
+
+        private void DaireselCokertmeYazdir(double merkezX, double merkezY, double rSink, double offsetWidth, double targetDepth, double toolDia, double fX, double fY, double fZ, double tablaZ, double tasKalinligi, double guvenliZ, double dalmaHizi, double ilerlemeHizi, bool solAlt = false, double yRef = 0)
+        {
+            double toolRad = toolDia / 2.0;
+            double stepDownZ = 3.0;
+            double stepOverXY = toolDia * 0.6;
+            double tasUstuZ = (tablaZ + tasKalinligi) + fZ;
+
+            List<double> radiuslar = new List<double>();
+            double rEnd = rSink + offsetWidth - toolRad;
+            if (rEnd < 0) rEnd = 0;
+            double rStart = rSink + toolRad - 1.0;
+            if (rStart < rSink) rStart = rSink;
+
+            if (rStart >= rEnd)
+            {
+                radiuslar.Add(rEnd);
+            }
+            else
+            {
+                double rCur = rStart;
+                while (rCur < rEnd - 0.05)
+                {
+                    radiuslar.Add(rCur);
+                    rCur += stepOverXY;
+                }
+                radiuslar.Add(rEnd);
+            }
+
+            double currentDepth = 0;
+            while (currentDepth < targetDepth)
+            {
+                currentDepth += stepDownZ;
+                if (currentDepth > targetDepth) currentDepth = targetDepth;
+                double machineZ = tasUstuZ - currentDepth;
+                _gcode.KodEkle($"(DAİRESEL ÇÖKERTME Z: -{currentDepth:F1}mm | Absolute Z: {machineZ:F3})");
+
+                for (int i = 0; i < radiuslar.Count; i++)
+                {
+                    double r = radiuslar[i];
+                    double pX0 = merkezX + r;
+                    double pY0 = merkezY;
+                    double machX0 = pX0 - fX;
+                    double machY0 = solAlt ? (yRef - Math.Abs(pY0) - fY) : (-Math.Abs(pY0) - fY);
+
+                    if (i == 0)
+                    {
+                        _gcode.HizliGit(z: guvenliZ);
+                        _gcode.HizliGit(x: machX0, y: machY0);
+                        _gcode.KesimYap(z: machineZ, f: dalmaHizi);
+                    }
+                    else
+                    {
+                        _gcode.KesimYap(x: machX0, y: machY0, f: ilerlemeHizi);
+                    }
+
+                    for (int aci = 1; aci <= 360; aci += 2)
+                    {
+                        double rad = aci * (Math.PI / 180.0);
+                        double px = merkezX + r * Math.Cos(rad);
+                        double py = merkezY + r * Math.Sin(rad);
+                        double mx = px - fX;
+                        double my = solAlt ? (yRef - Math.Abs(py) - fY) : (-Math.Abs(py) - fY);
+                        _gcode.KesimYap(x: mx, y: my, f: ilerlemeHizi);
+                    }
+                    _gcode.KesimYap(x: machX0, y: machY0, f: ilerlemeHizi);
+                }
+
                 _gcode.HizliGit(z: guvenliZ);
             }
         }
