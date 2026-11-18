@@ -12,6 +12,7 @@ namespace EVYELI4TARAFADA
         // --- KONTROLLER ---
         // 1. Genel
         private TextBox txtPivot, txtDevir, txtIlerleme, txtDalma, txtKesimAcisi, txtGuvenlikMesafe;
+        private TextBox txtAktifCap;
         private TextBox txtDuzGuvenlik;
         private TextBox txtCitaBoslugu, txtTahtayaDaldir, txtYatikDalma, txtYatayKesimYaklasmaMesafesi;
         private TextBox txtDaireHizAzaltma;
@@ -109,12 +110,13 @@ namespace EVYELI4TARAFADA
                 double zYatikKutu = OkuGuvenli(txtCalibZ_Yatik);
                 int yon = (zYatikKutu >= zDikReferans) ? 1 : -1;
 
-                double capInput = OkuGuvenli(txtCalibCap);
+                double aktifCapInput = OkuGuvenli(txtAktifCap);
+                double calibCapInput = OkuGuvenli(txtCalibCap);
                 double ayarCapi = (_ayarlar != null) ? _ayarlar.TestereCapi : 350;
-                double cap = (capInput > 0) ? capInput : ayarCapi;
+                double cap = (aktifCapInput > 0) ? aktifCapInput : ((calibCapInput > 0) ? calibCapInput : ayarCapi);
 
                 double R = cap / 2.0;
-                double refCap = (_ayarlar != null && _ayarlar.KalibrasyonTestereCapi > 0) ? _ayarlar.KalibrasyonTestereCapi : cap;
+                double refCap = (calibCapInput > 0) ? calibCapInput : ((_ayarlar != null && _ayarlar.KalibrasyonTestereCapi > 0) ? _ayarlar.KalibrasyonTestereCapi : cap);
                 double R_ref = refCap / 2.0;
                 double L_Z = pivot + R_ref - (R - R_ref);
 
@@ -175,11 +177,11 @@ namespace EVYELI4TARAFADA
             txtIcOfset.Text = _ayarlar.EvyeIcOfset.ToString();
             txtDaireHizAzaltma.Text = _ayarlar.DaireKesimHizAzaltmaOrani.ToString();
 
-            // Tabla
             if (txtTablaEn != null) txtTablaEn.Text = _ayarlar.TablaEn.ToString();
             if (txtTablaBoy != null) txtTablaBoy.Text = _ayarlar.TablaBoy.ToString();
 
-            txtCalibCap.Text = _ayarlar.TestereCapi.ToString();
+            if (txtAktifCap != null) txtAktifCap.Text = _ayarlar.TestereCapi.ToString();
+            txtCalibCap.Text = (_ayarlar.KalibrasyonTestereCapi > 0 ? _ayarlar.KalibrasyonTestereCapi : _ayarlar.TestereCapi).ToString();
 
             chkMotorlu.Checked = _ayarlar.MotorluAciEkseni;
             txtPnoBekleme.Text = _ayarlar.Pnomatik.BeklemeSuresi.ToString();
@@ -245,8 +247,10 @@ namespace EVYELI4TARAFADA
         {
             double Oku(TextBox t) => double.TryParse(t.Text, out double v) ? v : 0;
 
-            double capInput = Oku(txtCalibCap);
-            _ayarlar.TestereCapi = (capInput > 0) ? capInput : _ayarlar.TestereCapi;
+            double aktifCapInput = (txtAktifCap != null) ? Oku(txtAktifCap) : 0;
+            double calibCapInput = Oku(txtCalibCap);
+            _ayarlar.TestereCapi = (aktifCapInput > 0) ? aktifCapInput : ((calibCapInput > 0) ? calibCapInput : _ayarlar.TestereCapi);
+            if (calibCapInput > 0) _ayarlar.KalibrasyonTestereCapi = calibCapInput;
 
             _ayarlar.PivotMesafesi = Oku(txtPivot);
             _ayarlar.YatayMotorOfseti = (txtYatayOfset != null) ? Oku(txtYatayOfset) : 0;
@@ -351,7 +355,9 @@ namespace EVYELI4TARAFADA
                 {
                     MessageBox.Show(Dil.Al("enter_thickness")); return;
                 }
-                double.TryParse(txtCalibCap.Text, out double testereCapiTXT);
+                double testereCapiTXT = 0;
+                if (txtAktifCap == null || !double.TryParse(txtAktifCap.Text, out testereCapiTXT) || testereCapiTXT <= 0)
+                    double.TryParse(txtCalibCap.Text, out testereCapiTXT);
                 double testereCapi = testereCapiTXT > 0 ? testereCapiTXT : _ayarlar.TestereCapi;
                 
                 double.TryParse(txtTahtayaDaldir.Text, out double dalmaTXT);
@@ -409,10 +415,11 @@ namespace EVYELI4TARAFADA
                     // d_x = [Z_shift × sin(θ)/(1-cos(θ)) - X_shift] / 2
                     double d_x = (zFarki * sinA / birEksiCos - xFarki) / 2.0;
 
-                    // L_dikey = (Z_shift - d_x × sin(θ)) / (1-cos(θ))
                     double L_dikey = (zFarki - d_x * sinA) / birEksiCos;
                     double pivot = L_dikey - yaricap;
                     _ayarlar.KalibrasyonTestereCapi = cap;
+                    _ayarlar.TestereCapi = cap;
+                    if (txtAktifCap != null) txtAktifCap.Text = cap.ToString();
 
                     txtPivot.Text = pivot.ToString("F2");
                     if (txtYatayOfset != null) txtYatayOfset.Text = d_x.ToString("F2");
@@ -425,6 +432,8 @@ namespace EVYELI4TARAFADA
                 {
                     double pivot = (zFarki / birEksiCos) - yaricap;
                     _ayarlar.KalibrasyonTestereCapi = cap;
+                    _ayarlar.TestereCapi = cap;
+                    if (txtAktifCap != null) txtAktifCap.Text = cap.ToString();
 
                     txtPivot.Text = pivot.ToString("F2");
                     if (txtYatayOfset != null) txtYatayOfset.Text = "0";
@@ -576,9 +585,9 @@ namespace EVYELI4TARAFADA
             mainPanel.Controls.Add(cardRef);
             yPos += cardRef.Height + 20;
 
-            // Kinematik Parametreler Kartı
             Panel cardKinematik = CreateCard(Dil.Al("kinematic_params"), yPos);
             cardY = 40;
+            AddModernInput(cardKinematik, Dil.Al("saw_diameter"), "mm", ref txtAktifCap, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("pivot_distance"), "mm", ref txtPivot, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("horizontal_motor_offset"), "mm", ref txtYatayOfset, cardY); cardY += 50;
             AddModernInput(cardKinematik, Dil.Al("tilt_angle"), "°", ref txtKesimAcisi, cardY); cardY += 50;
@@ -1112,7 +1121,8 @@ namespace EVYELI4TARAFADA
             this.Controls.Add(tabs);
             this.Controls.Add(bottomPanel);
 
-            // Event'leri bağla
+            if (txtAktifCap != null) txtAktifCap.TextChanged += Input_TextChanged;
+            if (txtYatayOfset != null) txtYatayOfset.TextChanged += Input_TextChanged;
             txtPivot.TextChanged += Input_TextChanged;
             txtKesimAcisi.TextChanged += Input_TextChanged;
             txtManuelYatikZ.TextChanged += Input_TextChanged;

@@ -37,7 +37,7 @@ namespace EVYELI4TARAFADA
             double tipXKaymasi = -d_x * birEksiCos + L_X * sinA;
             double tipZKaymasi = d_x * sinA + L_Z * birEksiCos;
 
-            double telafiX = mevcutTasKalinligi * tanAci;
+            double telafiX = (mevcutTasKalinligi + ayar.YatikDalmaMiktari) * tanAci;
 
             sonuc.X_Kaymasi = tipXKaymasi - telafiX;
             sonuc.Z_Kaymasi = tipZKaymasi;

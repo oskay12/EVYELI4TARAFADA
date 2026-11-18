@@ -195,17 +195,14 @@ namespace EVYELI4TARAFADA
 
         private void GorselGuncelle()
         {
-            // Başlık güncellemesi
             string frezeDurumu = _ayarlar.FrezeModuAktif ? Dil.Al("milling_active") : Dil.Al("saw_only");
             this.Text = $"{Dil.Al("cnc_marble")} ({frezeDurumu}) - {Dil.Al("saw_label")}: {_ayarlar.TestereCapi}mm";
 
-            // TextBox varsayılanları (Boşsa doldur)
-            if (string.IsNullOrEmpty(testereHizi.Text)) testereHizi.Text = _ayarlar.DevirHizi.ToString();
-            if (string.IsNullOrEmpty(ilerlemeHizi.Text)) ilerlemeHizi.Text = _ayarlar.IlerlemeHizi.ToString();
-            if (string.IsNullOrEmpty(dalmaHizi.Text)) dalmaHizi.Text = _ayarlar.DalmaHizi.ToString();
-            if (string.IsNullOrEmpty(testerecap.Text)) testerecap.Text = _ayarlar.TestereCapi.ToString();
+            testereHizi.Text = _ayarlar.DevirHizi.ToString();
+            ilerlemeHizi.Text = _ayarlar.IlerlemeHizi.ToString();
+            dalmaHizi.Text = _ayarlar.DalmaHizi.ToString();
+            testerecap.Text = _ayarlar.TestereCapi.ToString();
 
-            // Geçici Ofset Kutuları
             if (string.IsNullOrEmpty(yuzSeksenZsifir.Text)) yuzSeksenZsifir.Text = "40";
             if (string.IsNullOrEmpty(zKacikligi.Text)) zKacikligi.Text = "0";
             if (string.IsNullOrEmpty(xyKacikligi.Text)) xyKacikligi.Text = "0";
@@ -391,14 +388,7 @@ namespace EVYELI4TARAFADA
 
         private void EkrannVerileriniAyarlaraIsle()
         {
-            // Ana ekrandaki kutulardan değerleri okuyup _ayarlar nesnesini günceller
-            if (double.TryParse(testereHizi.Text, out double devir)) _ayarlar.DevirHizi = devir;
-            if (double.TryParse(ilerlemeHizi.Text, out double ilerleme)) _ayarlar.IlerlemeHizi = ilerleme;
-            if (double.TryParse(dalmaHizi.Text, out double dalma)) _ayarlar.DalmaHizi = dalma;
-            if (double.TryParse(testerecap.Text, out double cap)) _ayarlar.TestereCapi = cap;
-
-            // Ofset Hesaplamaları (Geçici kaçıklık düzeltmeleri)
-            var teorik = KinematikHesaplayici.OfsetleriHesapla(_ayarlar,Convert.ToDouble(realstone.Text));
+            var teorik = KinematikHesaplayici.OfsetleriHesapla(_ayarlar, Convert.ToDouble(realstone.Text));
 
             if (double.TryParse(zKacikligi.Text, out double manuelZ) && manuelZ != 0)
             {

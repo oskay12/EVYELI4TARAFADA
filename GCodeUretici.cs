@@ -90,15 +90,14 @@ namespace EVYELI4TARAFADA
             y += _motorOfsetY;
         }
 
-        // Programın başına standart güvenlik ve başlangıç kodlarını ekler
         public void BaslangicKodlari(double devir, double ilerlemeHizi, double enTepe)
         {
             _kodlar.Clear();
-            _sonX = 0; _sonY = 0; // Pozisyon takibini sıfırla
-            _kodlar.AppendLine("%"); // Dosya başı (bazı makineler ister)
-            _kodlar.AppendLine("G90"); // Mutlak koordinat sistemi (Absolute)
-            _kodlar.AppendLine("M3 S" + DegerFormatla(devir)); // Spindle Başlat
-            _kodlar.AppendLine("F" + DegerFormatla(ilerlemeHizi)); // Hız ata
+            _sonX = 0; _sonY = 0;
+            _kodlar.AppendLine("G21");
+            _kodlar.AppendLine("G90");
+            _kodlar.AppendLine("M3 S" + DegerFormatla(devir));
+            _kodlar.AppendLine("F" + DegerFormatla(ilerlemeHizi));
             _kodlar.AppendLine("G0 Z" + DegerFormatla(enTepe));
         }
 
@@ -188,18 +187,50 @@ namespace EVYELI4TARAFADA
                 _kodlar.AppendLine(kod);
         }
 
-        // Programı bitir (KodEkle ile yazılır → dönüşümden ETKİLENMEZ → makine orijine döner)
         public void Bitir()
         {
-            _kodlar.AppendLine("G0X0Y0C0A0");
-            _kodlar.AppendLine("M5");  // Motor durdur
-            _kodlar.AppendLine("M30"); // Program sonu ve başa dön
+            _kodlar.AppendLine("G0 X0 Y0 C0 A0");
+            _kodlar.AppendLine("M5");
+            _kodlar.AppendLine("M30");
         }
 
-        // Oluşan kodları dosyaya kaydeder
         public void DosyayaKaydet(string dosyaYolu)
         {
-            File.WriteAllText(dosyaYolu, _kodlar.ToString());
+            string icerik = AsciiTemizle(_kodlar.ToString());
+            string txtYolu = Path.ChangeExtension(dosyaYolu, ".txt");
+            string ncYolu = Path.ChangeExtension(dosyaYolu, ".nc");
+            File.WriteAllText(txtYolu, icerik, Encoding.ASCII);
+            File.WriteAllText(ncYolu, icerik, Encoding.ASCII);
+        }
+
+        private static string AsciiTemizle(string metin)
+        {
+            if (string.IsNullOrEmpty(metin)) return string.Empty;
+
+            StringBuilder sb = new StringBuilder(metin.Length);
+            foreach (char c in metin)
+            {
+                switch (c)
+                {
+                    case 'Ç': sb.Append('C'); break;
+                    case 'ç': sb.Append('c'); break;
+                    case 'Ğ': sb.Append('G'); break;
+                    case 'ğ': sb.Append('g'); break;
+                    case 'İ': sb.Append('I'); break;
+                    case 'ı': sb.Append('i'); break;
+                    case 'Ö': sb.Append('O'); break;
+                    case 'ö': sb.Append('o'); break;
+                    case 'Ş': sb.Append('S'); break;
+                    case 'ş': sb.Append('s'); break;
+                    case 'Ü': sb.Append('U'); break;
+                    case 'ü': sb.Append('u'); break;
+                    default:
+                        if (c <= 127)
+                            sb.Append(c);
+                        break;
+                }
+            }
+            return sb.ToString();
         }
 
         // Yardımcı Fonksiyon: Sayıları her zaman nokta (.) ile formatlar (Örn: 12.500)
