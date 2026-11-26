@@ -240,12 +240,20 @@ namespace EVYELI4TARAFADA
     {
         public double On_Z_Farki { get; set; } = 0;
         public double On_Kaciklik_Farki { get; set; } = 0;
+        public double On_Acili_C_Tolerans { get; set; } = 0;
+        public double On_Duz_C_Tolerans { get; set; } = 0;
         public double Sag_Z_Farki { get; set; } = 0;
         public double Sag_Kaciklik_Farki { get; set; } = 0;
+        public double Sag_Acili_C_Tolerans { get; set; } = 0;
+        public double Sag_Duz_C_Tolerans { get; set; } = 0;
         public double Arka_Z_Farki { get; set; } = 0;
         public double Arka_Kaciklik_Farki { get; set; } = 0;
+        public double Arka_Acili_C_Tolerans { get; set; } = 0;
+        public double Arka_Duz_C_Tolerans { get; set; } = 0;
         public double Sol_Z_Farki { get; set; } = 0;
         public double Sol_Kaciklik_Farki { get; set; } = 0;
+        public double Sol_Acili_C_Tolerans { get; set; } = 0;
+        public double Sol_Duz_C_Tolerans { get; set; } = 0;
     }
 
     public class KesimPlani

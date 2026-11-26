@@ -36,8 +36,10 @@ namespace EVYELI4TARAFADA
 
 
         // 4. Toleranslar
-        private TextBox txtOnZ, txtOnKacik, txtArkaZ, txtArkaKacik;
-        private TextBox txtSagZ, txtSagKacik, txtSolZ, txtSolKacik;
+        private TextBox txtOnZ, txtOnKacik, txtOnAciliC, txtOnDuzC;
+        private TextBox txtArkaZ, txtArkaKacik, txtArkaAciliC, txtArkaDuzC;
+        private TextBox txtSagZ, txtSagKacik, txtSagAciliC, txtSagDuzC;
+        private TextBox txtSolZ, txtSolKacik, txtSolAciliC, txtSolDuzC;
 
         // 5. Motor Merkez Kompanzasyonu
         private TextBox txtMotorOfset180, txtMotorOfset90;
@@ -217,12 +219,20 @@ namespace EVYELI4TARAFADA
 
             txtOnZ.Text = _ayarlar.Kalibrasyon.On_Z_Farki.ToString();
             txtOnKacik.Text = _ayarlar.Kalibrasyon.On_Kaciklik_Farki.ToString();
+            txtOnAciliC.Text = _ayarlar.Kalibrasyon.On_Acili_C_Tolerans.ToString();
+            txtOnDuzC.Text = _ayarlar.Kalibrasyon.On_Duz_C_Tolerans.ToString();
             txtArkaZ.Text = _ayarlar.Kalibrasyon.Arka_Z_Farki.ToString();
             txtArkaKacik.Text = _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki.ToString();
+            txtArkaAciliC.Text = _ayarlar.Kalibrasyon.Arka_Acili_C_Tolerans.ToString();
+            txtArkaDuzC.Text = _ayarlar.Kalibrasyon.Arka_Duz_C_Tolerans.ToString();
             txtSagZ.Text = _ayarlar.Kalibrasyon.Sag_Z_Farki.ToString();
             txtSagKacik.Text = _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki.ToString();
+            txtSagAciliC.Text = _ayarlar.Kalibrasyon.Sag_Acili_C_Tolerans.ToString();
+            txtSagDuzC.Text = _ayarlar.Kalibrasyon.Sag_Duz_C_Tolerans.ToString();
             txtSolZ.Text = _ayarlar.Kalibrasyon.Sol_Z_Farki.ToString();
             txtSolKacik.Text = _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki.ToString();
+            txtSolAciliC.Text = _ayarlar.Kalibrasyon.Sol_Acili_C_Tolerans.ToString();
+            txtSolDuzC.Text = _ayarlar.Kalibrasyon.Sol_Duz_C_Tolerans.ToString();
 
             // Motor Merkez Kompanzasyonu
             if (txtMotorOfset180 != null) txtMotorOfset180.Text = _ayarlar.MotorMerkez.Ofset_180.ToString();
@@ -313,12 +323,20 @@ namespace EVYELI4TARAFADA
             if (_ayarlar.Kalibrasyon == null) _ayarlar.Kalibrasyon = new Toleranslar();
             _ayarlar.Kalibrasyon.On_Z_Farki = Oku(txtOnZ);
             _ayarlar.Kalibrasyon.On_Kaciklik_Farki = Oku(txtOnKacik);
+            _ayarlar.Kalibrasyon.On_Acili_C_Tolerans = Oku(txtOnAciliC);
+            _ayarlar.Kalibrasyon.On_Duz_C_Tolerans = Oku(txtOnDuzC);
             _ayarlar.Kalibrasyon.Arka_Z_Farki = Oku(txtArkaZ);
             _ayarlar.Kalibrasyon.Arka_Kaciklik_Farki = Oku(txtArkaKacik);
+            _ayarlar.Kalibrasyon.Arka_Acili_C_Tolerans = Oku(txtArkaAciliC);
+            _ayarlar.Kalibrasyon.Arka_Duz_C_Tolerans = Oku(txtArkaDuzC);
             _ayarlar.Kalibrasyon.Sag_Z_Farki = Oku(txtSagZ);
             _ayarlar.Kalibrasyon.Sag_Kaciklik_Farki = Oku(txtSagKacik);
+            _ayarlar.Kalibrasyon.Sag_Acili_C_Tolerans = Oku(txtSagAciliC);
+            _ayarlar.Kalibrasyon.Sag_Duz_C_Tolerans = Oku(txtSagDuzC);
             _ayarlar.Kalibrasyon.Sol_Z_Farki = Oku(txtSolZ);
             _ayarlar.Kalibrasyon.Sol_Kaciklik_Farki = Oku(txtSolKacik);
+            _ayarlar.Kalibrasyon.Sol_Acili_C_Tolerans = Oku(txtSolAciliC);
+            _ayarlar.Kalibrasyon.Sol_Duz_C_Tolerans = Oku(txtSolDuzC);
 
             // Motor Merkez Kompanzasyonu
             if (_ayarlar.MotorMerkez == null) _ayarlar.MotorMerkez = new MotorMerkezOfseti();
@@ -952,38 +970,42 @@ namespace EVYELI4TARAFADA
 
             yPos = 20;
 
-            // Ön Toleranslar
             Panel cardOn = CreateCard(Dil.Al("front_tolerances"), yPos);
             cardY = 40;
             AddModernInput(cardOn, Dil.Al("z_diff"), "mm", ref txtOnZ, cardY); cardY += 50;
             AddModernInput(cardOn, Dil.Al("offset_diff"), "mm", ref txtOnKacik, cardY); cardY += 50;
+            AddModernInput(cardOn, Dil.Al("angled_c_tol"), "°", ref txtOnAciliC, cardY); cardY += 50;
+            AddModernInput(cardOn, Dil.Al("straight_c_tol"), "°", ref txtOnDuzC, cardY); cardY += 50;
             cardOn.Height = cardY + 20;
             panelTol.Controls.Add(cardOn);
             yPos += cardOn.Height + 20;
 
-            // Arka Toleranslar
             Panel cardArka = CreateCard(Dil.Al("back_tolerances"), yPos);
             cardY = 40;
             AddModernInput(cardArka, Dil.Al("z_diff"), "mm", ref txtArkaZ, cardY); cardY += 50;
             AddModernInput(cardArka, Dil.Al("offset_diff"), "mm", ref txtArkaKacik, cardY); cardY += 50;
+            AddModernInput(cardArka, Dil.Al("angled_c_tol"), "°", ref txtArkaAciliC, cardY); cardY += 50;
+            AddModernInput(cardArka, Dil.Al("straight_c_tol"), "°", ref txtArkaDuzC, cardY); cardY += 50;
             cardArka.Height = cardY + 20;
             panelTol.Controls.Add(cardArka);
             yPos += cardArka.Height + 20;
 
-            // Sağ Toleranslar
             Panel cardSag = CreateCard(Dil.Al("right_tolerances"), yPos);
             cardY = 40;
             AddModernInput(cardSag, Dil.Al("z_diff"), "mm", ref txtSagZ, cardY); cardY += 50;
             AddModernInput(cardSag, Dil.Al("offset_diff"), "mm", ref txtSagKacik, cardY); cardY += 50;
+            AddModernInput(cardSag, Dil.Al("angled_c_tol"), "°", ref txtSagAciliC, cardY); cardY += 50;
+            AddModernInput(cardSag, Dil.Al("straight_c_tol"), "°", ref txtSagDuzC, cardY); cardY += 50;
             cardSag.Height = cardY + 20;
             panelTol.Controls.Add(cardSag);
             yPos += cardSag.Height + 20;
 
-            // Sol Toleranslar
             Panel cardSol = CreateCard(Dil.Al("left_tolerances"), yPos);
             cardY = 40;
             AddModernInput(cardSol, Dil.Al("z_diff"), "mm", ref txtSolZ, cardY); cardY += 50;
             AddModernInput(cardSol, Dil.Al("offset_diff"), "mm", ref txtSolKacik, cardY); cardY += 50;
+            AddModernInput(cardSol, Dil.Al("angled_c_tol"), "°", ref txtSolAciliC, cardY); cardY += 50;
+            AddModernInput(cardSol, Dil.Al("straight_c_tol"), "°", ref txtSolDuzC, cardY); cardY += 50;
             cardSol.Height = cardY + 20;
             panelTol.Controls.Add(cardSol);
 

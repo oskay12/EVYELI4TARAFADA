@@ -16,81 +16,85 @@ namespace EVYELI4TARAFADA
             _gcode = new GCodeUretici();
         }
 
-        // --- KAFA HAREKETLERİ ---
+        private double CToleransAl(double cAcisi, bool acili)
+        {
+            if (_ayarlar?.Kalibrasyon == null) return 0;
+            var k = _ayarlar.Kalibrasyon;
+            if (Math.Abs(cAcisi) < 0.1)
+                return acili ? k.On_Acili_C_Tolerans : k.On_Duz_C_Tolerans;
+            if (Math.Abs(cAcisi - 90) < 0.1)
+                return acili ? k.Sag_Acili_C_Tolerans : k.Sag_Duz_C_Tolerans;
+            if (Math.Abs(cAcisi - 180) < 0.1 || Math.Abs(cAcisi + 180) < 0.1)
+                return acili ? k.Arka_Acili_C_Tolerans : k.Arka_Duz_C_Tolerans;
+            if (Math.Abs(cAcisi + 90) < 0.1)
+                return acili ? k.Sol_Acili_C_Tolerans : k.Sol_Duz_C_Tolerans;
+            return 0;
+        }
+
         private void KafayiYatir(double cAcisi, double hedefAci)
         {
             MotorMerkezKompanzasyonuUygula(cAcisi);
+            double gercekC = cAcisi + CToleransAl(cAcisi, true);
             if (_ayarlar.MotorluAciEkseni)
             {
-                _gcode.HizliGit(c: cAcisi, a: -hedefAci); // C+A eşzamanlı
+                _gcode.HizliGit(c: gercekC, a: -hedefAci);
             }
             else
             {
-                _gcode.HizliGit(c: cAcisi);
+                _gcode.HizliGit(c: gercekC);
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Yatir_Tetik);
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Yatir_Islem} ");
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
             }
         }
 
-        private void KafayiKaldir(double cAcisi)
+        private void KafayiKaldir(double cAcisi, bool toleransUygula = false)
         {
+            double gercekC = toleransUygula ? cAcisi + CToleransAl(cAcisi, false) : cAcisi;
             if (_ayarlar.MotorluAciEkseni)
             {
-                _gcode.HizliGit(a: 0, c: cAcisi); // A+C eşzamanlı
+                _gcode.HizliGit(a: 0, c: gercekC);
             }
             else
             {
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Kaldir_Tetik);
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Kaldir_Islem}");
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
-                _gcode.HizliGit(c: cAcisi);
+                _gcode.HizliGit(c: gercekC);
             }
             MotorMerkezKompanzasyonuUygula(cAcisi);
         }
 
-        /// <summary>
-        /// Kafayı yatırır VE XY konumlandırmasını tek G0 satırında yapar.
-        /// Z GÜVENLİ MESAFEDE OLMALI! Bu fonksiyon Z kontrol etmez.
-        /// Motorlu: G0 C... A... X... Y... (hepsi eşzamanlı)
-        /// Pnömatik: G0 C... → pnömatik tilt → G4 bekleme → G0 X... Y...
-        /// </summary>
         private void KafayiYatirVeKonumlan(double cAcisi, double hedefAci, double x, double y)
         {
             MotorMerkezKompanzasyonuUygula(cAcisi);
+            double gercekC = cAcisi + CToleransAl(cAcisi, true);
             if (_ayarlar.MotorluAciEkseni)
             {
-                _gcode.HizliGit(c: cAcisi, a: -hedefAci, x: x, y: y); // C+A+XY eşzamanlı
+                _gcode.HizliGit(c: gercekC, a: -hedefAci, x: x, y: y);
             }
             else
             {
-                // C+XY eşzamanlı pozisyona git (C servo, pnömatik değil)
-                // Varışta pnömatik yatır (Z güvenli mesafede)
-                _gcode.HizliGit(c: cAcisi, x: x, y: y);
+                _gcode.HizliGit(c: gercekC, x: x, y: y);
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Yatir_Tetik);
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Yatir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Yatir_Islem} ");
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
             }
         }
 
-        /// <summary>
-        /// Kafayı kaldırır VE XY konumlandırmasını birleştirir.
-        /// Z GÜVENLİ MESAFEDE OLMALI!
-        /// Motorlu: G0 A0 C... X... Y... (hepsi eşzamanlı)
-        /// Pnömatik: pnömatik lift → G4 bekleme → G0 C... X... Y...
-        /// </summary>
         private void KafayiKaldirVeKonumlan(double cAcisi, double x, double y)
         {
+            double gercekC = cAcisi + CToleransAl(cAcisi, false);
             if (_ayarlar.MotorluAciEkseni)
             {
-                _gcode.HizliGit(a: 0, c: cAcisi, x: x, y: y); // A+C+XY eşzamanlı
+                _gcode.HizliGit(a: 0, c: gercekC, x: x, y: y);
             }
             else
             {
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Tetik)) _gcode.KodEkle(_ayarlar.Pnomatik.Kod_Kaldir_Tetik);
                 if (!string.IsNullOrEmpty(_ayarlar.Pnomatik.Kod_Kaldir_Islem)) _gcode.KodEkle($"{_ayarlar.Pnomatik.Kod_Kaldir_Islem}");
                 if (_ayarlar.Pnomatik.BeklemeSuresi > 0) _gcode.KodEkle($"G4 P{_ayarlar.Pnomatik.BeklemeSuresi}");
-                _gcode.HizliGit(c: cAcisi, x: x, y: y); // Pnömatik sonra C+XY eşzamanlı
+                _gcode.HizliGit(c: gercekC, x: x, y: y);
             }
             MotorMerkezKompanzasyonuUygula(cAcisi);
         }
@@ -984,35 +988,31 @@ namespace EVYELI4TARAFADA
                     double dMinY = solAlt ? (yReferansArka - minY) : (-minY);
                     double dMaxY = solAlt ? (yReferansArka - maxY) : (-maxY);
 
-                    // 1. SOL (Düz) -> X + tp2 (Firenin içine, sağa kayar)
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Başlangıcı ---)");
-                    _gcode.HizliGit(c: -90, x: minX + tp2, y: dMinY - guvenlikPayiY);
+                    _gcode.HizliGit(c: -90 + CToleransAl(-90, false), x: minX + tp2, y: dMinY - guvenlikPayiY);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(y: dMaxY + guvenlikPayiY, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SOL Kesimi Bitişi ---)");
-                    // 2. ALT (Düz) -> Y -(minY + tp2) (Firenin içine, aşağıya kayar)
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Başlangıcı ---)");
                     double dMinYtp = solAlt ? (yReferansArka - (minY + tp2)) : (-(minY + tp2));
-                    _gcode.HizliGit(c: 0, x: minX + guvenlikPayiX, y: dMinYtp);
+                    _gcode.HizliGit(c: 0 + CToleransAl(0, false), x: minX + guvenlikPayiX, y: dMinYtp);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayiX, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz ALT Kesimi Bitişi ---)");
-                    // 3. SAĞ (Düz) -> X - tp2 (Firenin içine, sola kayar)
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Başlangıcı ---)");
-                    _gcode.HizliGit(c: -90, x: maxX - tp2, y: dMinY - guvenlikPayiY);
+                    _gcode.HizliGit(c: -90 + CToleransAl(-90, false), x: maxX - tp2, y: dMinY - guvenlikPayiY);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(y: dMaxY + guvenlikPayiY, f: _ayarlar.IlerlemeHizi);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KodEkle("(--- Evye Düz SAĞ Kesimi Bitişi ---)");
-                    // 4. ÜST (Düz) -> Y -(maxY - tp2) (Firenin içine, yukarıya kayar)
                     _gcode.KodEkle("(--- Evye Düz ÜST Kesimi Başlangıcı ---)");
                     double dMaxYtp = solAlt ? (yReferansArka - (maxY - tp2)) : (-(maxY - tp2));
-                    _gcode.HizliGit(c: 0, x: minX + guvenlikPayiX, y: dMaxYtp);
+                    _gcode.HizliGit(c: 0 + CToleransAl(0, false), x: minX + guvenlikPayiX, y: dMaxYtp);
                     _gcode.HizliGit(z: duzGuvenliZ);
                     _gcode.KesimYap(z: duzKesimZ, f: _ayarlar.DalmaHizi);
                     _gcode.KesimYap(x: maxX - guvenlikPayiX, f: _ayarlar.IlerlemeHizi);

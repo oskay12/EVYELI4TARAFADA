@@ -1739,6 +1739,14 @@ namespace EVYELI4TARAFADA
                 ["tr"] = "Kaçıklık Farkı", ["en"] = "Offset Difference",
                 ["sq"] = "Ndryshimi i Devijimit", ["mk"] = "Разлика на Девијација"
             },
+            ["angled_c_tol"] = new Dictionary<string, string> {
+                ["tr"] = "Açılı C Tolerans", ["en"] = "Angled C Tolerance",
+                ["sq"] = "Toleranca C me Kënd", ["mk"] = "Аголна C Толеранција"
+            },
+            ["straight_c_tol"] = new Dictionary<string, string> {
+                ["tr"] = "Düz C Tolerans", ["en"] = "Straight C Tolerance",
+                ["sq"] = "Toleranca C e Drejtë", ["mk"] = "Рамна C Толеранција"
+            },
             ["export_done"] = new Dictionary<string, string> {
                 ["tr"] = "Export Başarılı", ["en"] = "Export Successful",
                 ["sq"] = "Eksportimi i Suksesshëm", ["mk"] = "Извозот Успешен"
