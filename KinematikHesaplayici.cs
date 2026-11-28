@@ -67,5 +67,17 @@ namespace EVYELI4TARAFADA
 
             return ofset;
         }
+
+        public static double EvyeIcOfset45Hesapla(double testereCapi, double tasKalinligi, double yatikDalmaMiktari, double kesimAcisiDerece)
+        {
+            double yaricap = testereCapi / 2.0;
+            double aciDerece = kesimAcisiDerece > 0 ? kesimAcisiDerece : 45.0;
+            double cosA = Math.Cos(aciDerece * (Math.PI / 180.0));
+            if (cosA <= 0.01) cosA = Math.Cos(45.0 * (Math.PI / 180.0));
+            double egikDerinlik = (tasKalinligi + yatikDalmaMiktari) / cosA;
+            double dikeyMesafe = Math.Abs(yaricap - egikDerinlik);
+            if (dikeyMesafe >= yaricap) return yaricap;
+            return Math.Sqrt(Math.Pow(yaricap, 2) - Math.Pow(dikeyMesafe, 2));
+        }
     }
 }
